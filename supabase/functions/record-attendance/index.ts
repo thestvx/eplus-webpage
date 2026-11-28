@@ -109,6 +109,9 @@ function attendanceSubjectKey(v: unknown): string {
     return 'اللغه الانجليزيه';
   }
   if (k === 'رياضيات' || k === 'الرياضيات') return 'رياضيات';
+  if (k === 'العلوم الفيزياييه' || k === 'الفيزياء' || k === 'الفيزياءوالتكنولوجيا' || k === 'العلوم الفيزياييهوالتكنولوجيا') {
+    return 'العلوم الفيزياييهوالتكنولوجيا';
+  }
   return attendanceMatchKey(v);
 }
 
