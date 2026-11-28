@@ -27491,14 +27491,29 @@ function attRestoreDb(attId, periodId, refund) {
   function atcNorm(name) {
     return String(name || '').replace(/\s+/g, '').toLowerCase();
   }
-  function atcMatchNorm(name) {
-    var s = window.canonTeacherName(name).replace(/\s+/g, ' ').trim().toLowerCase();
+  function atcMatchRaw(name) {
+    var s = String(name || '').trim();
+    s = s.replace(/[ًٌٍَُِّْٰـ]/g, '');
+    s = s.replace(/نصبة\s+فاطمة\s+الزهراء/g, 'نصبة فاطمة');
+    s = s.replace(/خادم\s+الله\s+نور\s+الهدى/g, 'خادم الله نور');
+    s = s.replace(/علالي/g, 'علال');
     s = s.replace(/عبد\s+الرحمان/g, 'عبدالرحمان');
     s = s.replace(/عبد\s+ال/g, 'عبدال');
-    return s.split(' ').sort().join(' ');
+    s = s.replace(/\s+و\s+/g, 'و');
+    s = s.replace(/[أإآ]/g, 'ا');
+    s = s.replace(/[ىئ]/g, 'ي');
+    s = s.replace(/ؤ/g, 'و');
+    s = s.replace(/ة/g, 'ه');
+    return s.replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function atcMatchNorm(name) {
+    return atcMatchRaw(window.canonTeacherName(name)).split(' ').filter(Boolean).sort().join(' ');
   }
   function atcSubjNorm(name) {
-    return window.canonSubjectName(name).replace(/\s+/g, ' ').trim().toLowerCase();
+    var s = atcMatchRaw(window.canonSubjectName(name));
+    if (/(^| )(ال)?انجليزيه$/.test(s) || /(^| )اللغه (ال)?انجليزيه$/.test(s) || /(^| )(ال)?انجليزيه اللغه$/.test(s)) return 'اللغه الانجليزيه';
+    if (s === 'رياضيات' || s === 'الرياضيات') return 'رياضيات';
+    return s.split(' ').filter(Boolean).sort().join(' ');
   }
   function atcDocId(teacherName, subjectName) {
     var key = atcNorm(teacherName);
@@ -27542,6 +27557,8 @@ function attRestoreDb(attId, periodId, refund) {
         subjectId: r.subject_id || r.subjectId || '',
         sessionId: r.id || r.sessionId || '',
         isOpen: r.is_open === true || r.isOpen === true,
+        isTest: r.is_test === true || r.isTest === true,
+        testRunId: r.test_run_id || r.testRunId || '',
         openedAt: r.opened_at || r.openedAt || '',
         closedAt: r.closed_at || r.closedAt || ''
       };
@@ -27554,10 +27571,16 @@ function attRestoreDb(attId, periodId, refund) {
   }
 
   function atcStatusForEntry(entry, rows) {
+    var entryTeacherKey = atcMatchNorm(entry.teacherName);
+    var entrySubjectKey = atcSubjNorm(entry.subjectName || '');
     var matches = (Array.isArray(rows) ? rows : []).filter(function (r) {
+      if (r.isTest === true || r.testRunId) return false;
       var teacherMatch = !!(entry.teacherId && r.teacherId && entry.teacherId === r.teacherId)
-        || atcMatchNorm(entry.teacherName) === atcMatchNorm(r.teacherName);
-      var subjectMatch = atcSubjNorm(entry.subjectName || '') === atcSubjNorm(r.subjectName || '');
+        || (!!entryTeacherKey && entryTeacherKey === atcMatchNorm(r.teacherName));
+      var rowSubjectKey = atcSubjNorm(r.subjectName || '');
+      var subjectMatch = (!!entrySubjectKey && entrySubjectKey === rowSubjectKey)
+        || (!!entry.subjectId && !!r.subjectId && entry.subjectId === r.subjectId)
+        || (!entrySubjectKey && !entry.subjectId && !rowSubjectKey && !r.subjectId);
       return teacherMatch && subjectMatch;
     });
     return matches.find(function (r) { return r.isOpen === true; }) || matches[0] || null;

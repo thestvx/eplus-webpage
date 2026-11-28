@@ -83,6 +83,35 @@ function normalizeTeacherName(v: unknown): string {
   return s.split(' ').sort().join(' ');
 }
 
+function attendanceMatchRaw(v: unknown): string {
+  let s = str(v).trim();
+  s = s.replace(/[ًٌٍَُِّْٰـ]/g, '');
+  s = s.replace(/نصبة\s+فاطمة\s+الزهراء/g, 'نصبة فاطمة');
+  s = s.replace(/خادم\s+الله\s+نور\s+الهدى/g, 'خادم الله نور');
+  s = s.replace(/علالي/g, 'علال');
+  s = s.replace(/عبد\s+الرحمان/g, 'عبدالرحمان');
+  s = s.replace(/عبد\s+ال/g, 'عبدال');
+  s = s.replace(/\s+و\s+/g, 'و');
+  s = s.replace(/[أإآ]/g, 'ا');
+  s = s.replace(/[ىئ]/g, 'ي');
+  s = s.replace(/ؤ/g, 'و');
+  s = s.replace(/ة/g, 'ه');
+  return s.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function attendanceMatchKey(v: unknown): string {
+  return attendanceMatchRaw(v).split(' ').filter(Boolean).sort().join(' ');
+}
+
+function attendanceSubjectKey(v: unknown): string {
+  const k = attendanceMatchRaw(v);
+  if (/(^| )(ال)?انجليزيه$/.test(k) || /(^| )اللغه (ال)?انجليزيه$/.test(k) || /(^| )(ال)?انجليزيه اللغه$/.test(k)) {
+    return 'اللغه الانجليزيه';
+  }
+  if (k === 'رياضيات' || k === 'الرياضيات') return 'رياضيات';
+  return attendanceMatchKey(v);
+}
+
 function algiersParts(d: Date): Record<string, string> {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Africa/Algiers',
@@ -368,11 +397,15 @@ function allowDocId(studentId: string, teacherId: string, subjectId: string, sub
 
 function mapControlRow(row: any): any {
   return {
+    id: str(row.id || row.sessionId || row.session_id),
     date: str(row.date || row.date_value),
     teacherName: str(row.teacherName || row.teacher_name),
     subjectName: str(row.subjectName || row.subject_name),
     teacherId: str(row.teacherId || row.teacher_id),
+    subjectId: str(row.subjectId || row.subject_id),
     isOpen: row.isOpen === true || row.is_open === true,
+    isTest: row.isTest === true || row.is_test === true,
+    testRunId: str(row.testRunId || row.test_run_id),
     openedAt: str(row.openedAt || row.opened_at),
     closedAt: str(row.closedAt || row.closed_at),
     updatedAt: str(row.updatedAt || row.updated_at),
@@ -448,7 +481,99 @@ async function checkSessionState(
     err.code = 'CONTROL_UNAVAILABLE';
     throw err;
   }
+  if (data.open === true) return data;
+
+  const code = str(data.code || '');
+  if (code === 'SESSION_CLOSED' || code === 'ATTENDANCE_CLOSED' || requestedSessionId) return data;
+
+  try {
+    const fallbackRow = await findOpenControlRowFallback(supabase, date, item, requestId, testRunId);
+    if (fallbackRow) {
+      logEvent({
+        operation: 'session-status.fallback-open',
+        phase: 'matched',
+        requestId,
+        teacherId: item.teacherId,
+        subjectId: item.subjectId,
+        reasonCode: code,
+        foundSessionId: fallbackRow.id,
+        backendReached: true,
+      });
+      return {
+        ...data,
+        ok: true,
+        open: true,
+        dbState: 'open',
+        code: 'ATTENDANCE_OPEN',
+        reason: 'الأستاذ فتح جلسة الحضور',
+        matchedBy: 'canonical-name-fallback',
+        sessionId: fallbackRow.id,
+        foundSessionId: fallbackRow.id,
+        teacherId: fallbackRow.teacherId,
+        teacherName: fallbackRow.teacherName,
+        subjectId: fallbackRow.subjectId,
+        subjectName: fallbackRow.subjectName,
+        isTest: fallbackRow.isTest,
+        testRunId: fallbackRow.testRunId,
+        checkedAt: new Date().toISOString(),
+      };
+    }
+  } catch (e: any) {
+    logEvent({
+      operation: 'control.session.fallback',
+      phase: 'unavailable',
+      requestId,
+      detail: str(e?.message || e).slice(0, 240),
+      backendReached: true,
+    });
+  }
   return data;
+}
+
+function controlRowMatches(row: any, item: any, testRunId: string): boolean {
+  const rowTestId = str(row.testRunId);
+  const looksTest = row.isTest === true || str(row.id).includes('_test_');
+  if (testRunId !== '') {
+    if (rowTestId !== testRunId) return false;
+  } else if (rowTestId !== '' || looksTest) {
+    return false;
+  }
+
+  const teacherKey = attendanceMatchKey(item?.teacherName);
+  const subjectKey = attendanceSubjectKey(item?.subjectName);
+  const rowTeacherKey = attendanceMatchKey(row.teacherName);
+  const rowSubjectKey = attendanceSubjectKey(row.subjectName);
+  const teacherOk = !!teacherKey && teacherKey === rowTeacherKey
+    || !!str(item?.teacherId) && str(item.teacherId) === str(row.teacherId);
+  const subjectOk = !!subjectKey && subjectKey === rowSubjectKey
+    || !!str(item?.subjectId) && str(item.subjectId) === str(row.subjectId)
+    || (!subjectKey && !str(item?.subjectId) && !rowSubjectKey && !str(row.subjectId));
+  return teacherOk && subjectOk;
+}
+
+async function findOpenControlRowFallback(
+  supabase: any,
+  date: string,
+  item: any,
+  requestId: string,
+  testRunId: string
+): Promise<any | null> {
+  const result = await withRetry('control.session.fallback', async () => {
+    const res = await supabase.rpc('get_attendance_control_state', { p_date: date });
+    if (res.error) throw res.error;
+    return res.data;
+  }, 2);
+  const rows = (Array.isArray(result) ? result : [])
+    .map(mapControlRow)
+    .filter((row: any) => row.isOpen === true);
+  logEvent({
+    operation: 'control.session.fallback',
+    phase: 'scanned',
+    requestId,
+    rowCount: rows.length,
+    backendReached: true,
+  });
+  return rows.find((row: any) => controlRowMatches(row, item, str(testRunId))) || null;
 }
 
 async function loadAllowKeys(supabase: any, studentId: string, requestId: string): Promise<Record<string, boolean>> {
