@@ -91,7 +91,7 @@ function attendanceMatchRaw(v: unknown): string {
   s = s.replace(/علالي/g, 'علال');
   s = s.replace(/عبد\s+الرحمان/g, 'عبدالرحمان');
   s = s.replace(/عبد\s+ال/g, 'عبدال');
-  s = s.replace(/\s+و\s+/g, 'و');
+  s = s.replace(/\s*و\s*/g, 'و');
   s = s.replace(/[أإآ]/g, 'ا');
   s = s.replace(/[ىئ]/g, 'ي');
   s = s.replace(/ؤ/g, 'و');
