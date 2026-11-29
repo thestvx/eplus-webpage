@@ -27345,7 +27345,7 @@ function attRestoreDb(attId, periodId, refund) {
     allSubs.forEach(row => {
       const s = row.subscription || {};
       if (s.status !== 'cancelled') revenue += (s.total_price || 0);
-      const st = SubscriptionService.subscriptionStatus(s, today);
+      const st = SubscriptionService.subscriptionStatus(s, today, row.eligibility);
       if (st === 'active') active++;
     });
     $x('subx-total').textContent = allSubs.length;
@@ -27389,7 +27389,7 @@ function attRestoreDb(attId, periodId, refund) {
     let total = 0;
     allSubs.forEach(row => {
       const s = row.subscription || {};
-      const st = SubscriptionService.subscriptionStatus(s, today);
+      const st = SubscriptionService.subscriptionStatus(s, today, row.eligibility);
       const sid = String(s.student_id || '');
       const isCancelled = s.status === 'cancelled';
       if (!isCancelled) total += (s.total_price || 0);
@@ -27426,7 +27426,7 @@ function attRestoreDb(attId, periodId, refund) {
     let total = 0;
     allSubs.forEach(row => {
       const s = row.subscription || {};
-      const st = SubscriptionService.subscriptionStatus(s, today);
+      const st = SubscriptionService.subscriptionStatus(s, today, row.eligibility);
       const sid = String(s.student_id || '');
       const name = _subxRevName(sid);
       if (f) {
@@ -27468,7 +27468,7 @@ function attRestoreDb(attId, periodId, refund) {
     const rows = [];
     allSubs.forEach(row => {
       const s = row.subscription || {};
-      const st = SubscriptionService.subscriptionStatus(s, today);
+      const st = SubscriptionService.subscriptionStatus(s, today, row.eligibility);
       const sid = String(s.student_id || '');
       rows.push([_subxRevName(sid), sid, s.subject_name || '', s.teacher_name || '', s.status || st, s.total_price || 0]);
     });
@@ -27948,7 +27948,7 @@ function attRestoreDb(attId, periodId, refund) {
       const s = row.subscription || {};
       const sid = String(s.student_id || '');
       if (!sid) return;
-      const st = SubscriptionService.subscriptionStatus(s, today);
+      const st = SubscriptionService.subscriptionStatus(s, today, row.eligibility);
       if (f && st !== f) return;
       if (tf && String(s.teacher_name || '').trim() !== tf) return;
       const reg = regs.find(rr => String(rr.id) === sid);
@@ -28048,7 +28048,7 @@ function attRestoreDb(attId, periodId, refund) {
       const used = periods.reduce((a, p) => a + ((p.used_sessions || 0)), 0);
       const total = sub.total_sessions || (sub.months || 1) * 8;
       if (!sub.periods && periods.length) sub.periods = periods;
-      const stNow = SubscriptionService.isPermanent(sub) ? 'permanent' : SubscriptionService.subscriptionStatus(sub, today);
+      const stNow = SubscriptionService.isPermanent(sub) ? 'permanent' : SubscriptionService.subscriptionStatus(sub, today, d.eligibility);
       const perm = SubscriptionService.isPermanent(sub);
       const stLabel = SubscriptionService.subscriptionStatusLabel(stNow);
       const stBg = stNow === 'active' ? 'background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.25)'
@@ -29416,7 +29416,7 @@ function attRestoreDb(attId, periodId, refund) {
       const rem = Math.max(0, total - used);
       const pkg = SubscriptionService.packageByMonths(sub.months);
       const permI = SubscriptionService.isPermanent(sub);
-      const st = permI ? 'permanent' : SubscriptionService.subscriptionStatus(sub, SubscriptionService.today());
+      const st = permI ? 'permanent' : SubscriptionService.subscriptionStatus(sub, SubscriptionService.today(), d.eligibility);
       const stLbl = SubscriptionService.subscriptionStatusLabel(st);
       const price = (Number(sub.total_price) || 0).toLocaleString('en-US') + ' دج';
       const words = _numArWords(sub.total_price);
@@ -29602,7 +29602,7 @@ function attRestoreDb(attId, periodId, refund) {
       const used = periods.reduce((a, p) => a + ((p.used_sessions || 0)), 0);
       const total = sub.total_sessions || (sub.months || 1) * 8;
       const permI = SubscriptionService.isPermanent(sub);
-      const st = permI ? 'permanent' : SubscriptionService.subscriptionStatus(sub, SubscriptionService.today());
+      const st = permI ? 'permanent' : SubscriptionService.subscriptionStatus(sub, SubscriptionService.today(), d.eligibility);
       const _stClean = { active: 'نشط', permanent: 'دائم', upcoming: 'لم يبدأ', done: 'مكتمل الحصص', expired: 'انتهى', cancelled: 'ملغى', paused: 'موقوف مؤقتاً' };
       const stLbl = _stClean[st] || '—';
       const words = _numArWords(sub.total_price);
@@ -29710,7 +29710,7 @@ function attRestoreDb(attId, periodId, refund) {
         const pkg = SubscriptionService.packageByMonths(sub.months);
         const used = periods.reduce((a, p) => a + (p.used_sessions || 0), 0);
         const total = sub.total_sessions || (sub.months || 1) * 8;
-        const st = SubscriptionService.isPermanent(sub) ? 'permanent' : SubscriptionService.subscriptionStatus(sub, today);
+        const st = SubscriptionService.isPermanent(sub) ? 'permanent' : SubscriptionService.subscriptionStatus(sub, today, d.eligibility);
         const permI = SubscriptionService.isPermanent(sub);
         const rem = Math.max(0, total - used);
         const pct = total ? Math.round((used / total) * 100) : 0;

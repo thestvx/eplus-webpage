@@ -1024,13 +1024,31 @@ Deno.serve(async (req) => {
           item.subscriptionId = cycleId;
           allowKeys[cycleId] = true;
         } else {
-          if (!subscription || !pick || !pick.allowed) throw new Error('انتهى الاشتراك لهذه المادة');
-          item.subscriptionId = str(subscription.id || '');
-          item.permanent = pick.permanent === true;
+          let elig: any = null;
+          try {
+            const eligResult = await withRetry('subscriptions.eligibility', async () => {
+              const res = await supabase.rpc('subscription_eligibility', {
+                p_student_id: studentId,
+                p_subject_id: subjectName,
+                p_teacher_id: teacherName,
+                p_subject_name: subjectName,
+                p_teacher_name: teacherName,
+                p_date: date,
+              });
+              if (res.error) throw res.error;
+              return res;
+            });
+            elig = Array.isArray(eligResult.data) ? eligResult.data[0] : eligResult.data;
+          } catch (e: any) {
+            logEvent({ operation: 'subscriptions.eligibility', phase: 'failed', requestId, studentRef, detail: str(e?.message || e).slice(0, 240), backendReached: true });
+            throw new Error('تعذر التحقق من حالة الاشتراك');
+          }
+          if (!elig || elig.allowed !== true) throw new Error(str(elig && elig.message) || 'انتهى الاشتراك لهذه المادة');
+          item.subscriptionId = str(elig.subscription_id || '');
+          item.permanent = elig.permanent === true;
           if (!item.permanent) {
-            const period = pick.period;
-            item.periodId = str(period && (period.period_id || period.id));
-            item.monthNumber = Number((period && period.month_number) || 0) || 0;
+            item.periodId = str(elig.period_id || '');
+            item.monthNumber = Number(elig.period_month || 0) || 0;
             if (!item.periodId) throw new Error('تعذر تحديد فترة الاشتراك الصالحة');
           }
         }

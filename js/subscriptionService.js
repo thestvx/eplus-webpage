@@ -213,6 +213,31 @@ const SubscriptionService = (function () {
     }
   }
 
+  async function checkEligibility(studentId, subjectId, teacherId, subjectName, teacherName, refDate) {
+    const data = await _rpc('subscription_eligibility', {
+      p_student_id: String(studentId || ''),
+      p_subject_id: String(subjectId || ''),
+      p_teacher_id: String(teacherId || ''),
+      p_subject_name: String(subjectName || ''),
+      p_teacher_name: String(teacherName || ''),
+      p_date: refDate || today()
+    });
+    if (Array.isArray(data)) return data[0] || null;
+    return data && typeof data === 'object' ? data : null;
+  }
+
+  function eligibilityStatus(status) {
+    switch (status) {
+      case 'active': return 'active';
+      case 'not_started': return 'upcoming';
+      case 'no_balance': return 'done';
+      case 'expired': return 'expired';
+      case 'paused': return 'paused';
+      case 'cancelled': return 'cancelled';
+      default: return null;
+    }
+  }
+
   // الاشتراك الفعّال في تاريخ معيّن؛ إن لم يوجد فعّال نعيد آخر اشتراك غير ملغى
   async function getActiveSubscription(studentId, refDate) {
     const rows = await getSubscriptions(studentId);
@@ -236,7 +261,12 @@ const SubscriptionService = (function () {
 
   // تطبيع اسم للمطابقة (نفس سلوك _sn في القاعدة): إزالة كل الفروق
   // (فراغات/حروف كبيرة-صغيرة) حتى لا يُرفض اشتراك سليم بسبب اختلاف الكتابة.
-  function _normName(x) { return String(x || '').replace(/\s+/g, '').toLowerCase(); }
+  function _normNameRaw(x) { return String(x || '').replace(/\s+/g, '').toLowerCase(); }
+  function _normName(x) {
+    const s = _normNameRaw(x);
+    if (s === _normNameRaw('العلوم الفيزيائية') || s === _normNameRaw('العلوم الفيزيائية والتكنولوجيا')) return _normNameRaw('العلوم الفيزيائية');
+    return s;
+  }
   // تطبيع اسم الأستاذ (نفس سلوك _ncan): إزالة الفراغات ثم ترتيب الحروف —
   // «عبد الرحمان سرهود» = «سرهود عبدالرحمان».
   function _normTeacher(x) { return _normName(x).split('').sort().join(''); }
@@ -521,7 +551,9 @@ const SubscriptionService = (function () {
 
   // ── حالات العرض (لا تعتمد على التاريخ فقط) ─────────────
   // اشتراك: active | upcoming | expired | done | cancelled
-  function subscriptionStatus(sub, refDate) {
+  function subscriptionStatus(sub, refDate, eligibility) {
+    const unified = eligibilityStatus(eligibility && eligibility.status);
+    if (unified && !(sub && sub.status === 'permanent')) return unified;
     if (sub.status === 'cancelled') return 'cancelled';
     if (sub.status === 'paused') return 'paused';
     if (sub.status === 'permanent') return 'active';
@@ -603,6 +635,8 @@ const SubscriptionService = (function () {
     selectCheckInPeriod,
     getStudentEvents,
     createSubscription,
+    checkEligibility,
+    eligibilityStatus,
     adminListSubscriptions,
     adminSubscriptionDetail,
     adminSetSubscriptionPaused,
