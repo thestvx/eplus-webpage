@@ -78,6 +78,46 @@ const tests = [
     }, []);
     const result = service.resolveCheckIn([physics], 'العلوم الفيزيائية', 'نعورة عبدالباسط', today);
     assert.ok(result && result.pick && result.pick.allowed === true);
+  }],
+  ['english subject spelling alias resolves from stored ids', () => {
+    const english = row({
+      subject_id: 'اللغة_الانجليزية',
+      subject_name: 'اللغة الانجليزية',
+      teacher_id: 'SRT-MWI47BXK',
+      teacher_name: 'رويسي نور الهدى'
+    });
+    const result = service.resolveCheckIn([english], 'اللغة_الانجليزية', 'SRT-MWI47BXK', today);
+    assert.ok(result && result.pick && result.pick.allowed === true);
+  }],
+  ['english subject spelling alias resolves from canonical names', () => {
+    const english = row({
+      subject_id: 'اللغة_الانجليزية',
+      subject_name: 'اللغة الانجليزية',
+      teacher_id: 'SRT-MWI47BXK',
+      teacher_name: 'رويسي نور الهدى'
+    });
+    const result = service.resolveCheckIn([english], 'اللغة الإنجليزية', 'رويسي نور الهدى', today);
+    assert.ok(result && result.pick && result.pick.allowed === true);
+  }],
+  ['subscription is not reused for another teacher', () => {
+    const english = row({
+      subject_id: 'اللغة_الانجليزية',
+      subject_name: 'اللغة الانجليزية',
+      teacher_id: 'SRT-MWI47BXK',
+      teacher_name: 'رويسي نور الهدى'
+    });
+    const result = service.resolveCheckIn([english], 'اللغة الإنجليزية', 'أستاذ آخر', today);
+    assert.ok(!result || !result.pick || result.pick.allowed !== true);
+  }],
+  ['subscription is not reused for another subject', () => {
+    const english = row({
+      subject_id: 'اللغة_الانجليزية',
+      subject_name: 'اللغة الانجليزية',
+      teacher_id: 'SRT-MWI47BXK',
+      teacher_name: 'رويسي نور الهدى'
+    });
+    const result = service.resolveCheckIn([english], 'الرياضيات', 'رويسي نور الهدى', today);
+    assert.ok(!result || !result.pick || result.pick.allowed !== true);
   }]
 ];
 

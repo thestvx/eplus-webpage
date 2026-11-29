@@ -261,7 +261,7 @@ const SubscriptionService = (function () {
 
   // تطبيع اسم للمطابقة (نفس سلوك _sn في القاعدة): إزالة كل الفروق
   // (فراغات/حروف كبيرة-صغيرة) حتى لا يُرفض اشتراك سليم بسبب اختلاف الكتابة.
-  function _normNameRaw(x) { return String(x || '').replace(/\s+/g, '').toLowerCase(); }
+  function _normNameRaw(x) { return String(x || '').replace(/[\s_ـ]+/g, '').toLowerCase().replace(/[أإآ]/g, 'ا'); }
   function _normName(x) {
     const s = _normNameRaw(x);
     if (s === _normNameRaw('العلوم الفيزيائية') || s === _normNameRaw('العلوم الفيزيائية والتكنولوجيا')) return _normNameRaw('العلوم الفيزيائية');

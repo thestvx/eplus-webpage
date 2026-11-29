@@ -166,17 +166,19 @@ main{flex:1;position:relative;overflow:hidden}
 .ts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;width:100%;max-width:1100px;margin:0 auto;flex:1;align-content:start;padding-bottom:20px}
 .tc-card{background:rgba(255,255,255,0.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:0;overflow:hidden;transition:transform .25s,box-shadow .25s;animation:cardPop .4s ease both}
 .tc-card:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,0.3)}
-.tc-top{display:flex;align-items:center;gap:14px;padding:18px 20px 12px}
+.tc-top{display:flex;align-items:flex-start;gap:14px;padding:18px 20px 10px}
 .tc-subject-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
 .tc-subject-icon.green{background:rgba(5,150,105,0.2)}
 .tc-subject-icon.orange{background:rgba(180,83,9,0.2)}
 .tc-subject-icon.red{background:rgba(220,38,38,0.2)}
 .tc-subject-icon.purple{background:rgba(124,58,237,0.22)}
-.tc-info{flex:1;min-width:0}
-.tc-teacher{font-size:17px;font-weight:800;color:#fff;margin-bottom:2px;line-height:1.3;white-space:normal;overflow-wrap:break-word;word-break:break-word}
+.tc-info{flex:1 1 auto;min-width:0;max-width:100%;direction:rtl}
+.tc-teacher{font-size:17px;font-weight:800;color:#fff;margin-bottom:3px;line-height:1.4;white-space:normal;word-break:normal;overflow-wrap:break-word;hyphens:none;width:100%;max-width:100%}
     .tc-perm-mark{display:inline-block;margin-left:5px;font-size:15px;font-weight:900;color:#a78bfa;line-height:1}
-.tc-subject{font-size:12px;font-weight:600;color:#c7d2fe}
-.tc-badge{padding:5px 12px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap;flex-shrink:0}
+.tc-subject{font-size:12.5px;font-weight:700;color:#c7d2fe;line-height:1.5;word-break:normal;overflow-wrap:break-word;width:100%}
+.tc-status-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 20px 12px;direction:rtl}
+.tc-badge{padding:5px 12px;border-radius:99px;font-size:11px;font-weight:800;white-space:normal;word-break:normal;overflow-wrap:break-word;text-align:center;flex:0 1 auto;line-height:1.5}
+.tc-remaining{padding:5px 10px;border-radius:99px;font-size:11px;font-weight:900;color:#fde68a;background:rgba(200,168,75,0.16);border:1px solid rgba(227,199,109,0.35);white-space:nowrap}
 .tc-badge.green{background:rgba(5,150,105,0.2);color:#6ee7b7;border:1px solid rgba(5,150,105,0.4)}
 .tc-badge.orange{background:rgba(180,83,9,0.2);color:#fbbf24;border:1px solid rgba(180,83,9,0.4)}
 .tc-badge.red{background:rgba(220,38,38,0.2);color:#fca5a5;border:1px solid rgba(220,38,38,0.4)}
@@ -257,7 +259,7 @@ main{flex:1;position:relative;overflow:hidden}
 @keyframes drawCheck{0%{stroke-dashoffset:36}100%{stroke-dashoffset:0}}
 @keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes staggerIn{from{opacity:0;transform:translateY(20px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:640px){.ts-grid{grid-template-columns:1fr;gap:12px}.tc-top{padding:14px 16px 10px}.tc-stats{gap:18px}.tc-btn-wrap{padding:10px 16px 16px}.ts-student-avatar{width:64px;height:64px}}
+@media(max-width:640px){.ts-grid{grid-template-columns:1fr;gap:12px}.tc-top{padding:14px 16px 8px;gap:10px}.tc-status-row{padding:0 16px 10px}.tc-teacher{font-size:16px}.tc-subject-icon{width:44px;height:44px;font-size:21px}.tc-badge{font-size:10.5px}.tc-stats{gap:18px}.tc-btn-wrap{padding:10px 16px 16px}.ts-student-avatar{width:64px;height:64px}}
 </style>
 </head>
 <body>
@@ -1089,7 +1091,9 @@ main{flex:1;position:relative;overflow:hidden}
       } catch (e) { logScanner('subCheck error for ' + tName + ': ' + e.message); }
       var elig = null;
       try {
-        elig = await SubscriptionService.checkEligibility(studentId, subjName, tName, subjName, tName, today);
+        var eligSubjectId = sess.subjectId || s.subjectId || subjName;
+        var eligTeacherId = sess.teacherId || s.teacherId || tName;
+        elig = await SubscriptionService.checkEligibility(studentId, eligSubjectId, eligTeacherId, subjName, tName, today);
       } catch (e) { logScanner('eligibility lookup error: ' + e.message); }
       if (elig) {
         sess.eligibility = elig;
@@ -1431,6 +1435,18 @@ main{flex:1;position:relative;overflow:hidden}
       : '';
     return '<span class="tc-session-state ' + state + '" title="' + esc(detail) + '">' + icon + ' ' + text + '</span>' + testBadge;
   }
+
+  function subscriptionBadgeHtml(s) {
+    var active = !!(s && s.status === 'active');
+    var cls = active ? 'green' : 'red';
+    var msg = active ? 'نشط' : ((s && s.statusReason) || (s && s.hasSubscription ? 'انتهى الاشتراك' : 'لا يوجد اشتراك'));
+    var text = (active ? '🟢 ' : '⚠️ ') + msg;
+    var remaining = active && Number(s.eligRemaining) > 0
+      ? '<span class="tc-remaining">' + Number(s.eligRemaining) + ' حصص متبقية</span>'
+      : '';
+    return '<span class="tc-badge ' + cls + '">' + esc(text) + '</span>' + remaining;
+  }
+
   function renderTeacherCards(sessions) {
     currentSessions = sessions || [];
     var openCount = currentSessions.filter(function (s) { return s.sessionState === 'open'; }).length;
@@ -1457,11 +1473,9 @@ main{flex:1;position:relative;overflow:hidden}
         html += '<div class="tc-card" style="animation-delay:' + delay + ';opacity:0.7">';
         html += '<div class="tc-top">';
         html += '<div class="tc-subject-icon ' + (sessionUnknown ? 'orange' : 'red') + '">' + icon + '</div>';
- html += '<div class="tc-info"><div class="tc-teacher" title="' + esc(s.teacher) + '">' + esc(s.teacher) + ((s.eligPermanent || s.permanent) ? '<span class="tc-perm-mark">∞</span>' : '') + '</div><div class="tc-subject">' + esc(s.subject) + '</div>' + sessionBadgeHtml(s) + '</div>';
-        var gateSubClass = s.status === 'active' ? 'green' : 'red';
-        var gateSubText = s.status === 'active' ? '🟢 نشط' : (s.statusReason ? '⚠️ ' + s.statusReason : (s.hasSubscription ? '⚠️ انتهى الاشتراك' : '⚠️ لا يوجد اشتراك'));
-        html += '<div class="tc-badge ' + gateSubClass + '">' + gateSubText + '</div>';
+ html += '<div class="tc-info"><div class="tc-teacher" title="' + esc(s.teacher) + '">' + esc(s.teacher) + ((s.eligPermanent || s.permanent) ? '<span class="tc-perm-mark">∞</span>' : '') + '</div><div class="tc-subject">' + esc(s.subject) + '</div></div>';
         html += '</div>';
+        html += '<div class="tc-status-row">' + sessionBadgeHtml(s) + subscriptionBadgeHtml(s) + '</div>';
         html += '<div style="text-align:center;padding:14px 8px;background:rgba(107,114,128,0.06);border-radius:12px;margin-top:4px">';
         html += '<div style="font-size:28px;margin-bottom:6px">' + (sessionUnknown ? '⚠️' : '🔒') + '</div>';
         html += '<div style="font-size:13px;font-weight:800;color:' + (sessionUnknown ? '#fbbf24' : '#fca5a5') + '">' + esc(s.sessionReason || 'تعذر التحقق من حالة الحضور') + '</div>';
@@ -1477,33 +1491,23 @@ main{flex:1;position:relative;overflow:hidden}
 
 
       var hasActiveSub = s.status === 'active';
-      var stClass, badgeClass, badgeText;
-      if (s.alreadyCheckedIn) {
-        stClass = badgeClass = 'green';
-        badgeText = '\u2705 تم التسجيل';
-      } else if (hasActiveSub) {
-        stClass = badgeClass = 'green';
-        badgeText = '\uD83D\uDFE2 نشط';
-      } else if (s.hasSubscription) {
-        stClass = badgeClass = 'red';
-        badgeText = '\u26A0\uFE0F ' + (s.statusReason || 'انتهى الاشتراك');
-      } else {
-        stClass = badgeClass = 'red';
-        badgeText = '\u26A0\uFE0F ' + (s.statusReason || 'لا يوجد اشتراك');
-      }
+      var stClass = (s.alreadyCheckedIn || hasActiveSub || s.hasSubscription) ? 'green' : 'red';
+      if (s.hasSubscription && !hasActiveSub && !s.alreadyCheckedIn) stClass = 'red';
       var attended = hasActiveSub && s.eligUsed != null ? s.eligUsed : s.attended;
       var total = hasActiveSub ? Math.max(1, (s.eligTotal != null ? s.eligTotal : (s.remaining + s.attended))) : 0;
       var remaining = hasActiveSub ? Math.max(0, (s.eligRemaining != null ? s.eligRemaining : (total - attended))) : 0;
       var pct = hasActiveSub ? Math.min(100, Math.round((attended / total) * 100)) : 0;
       var barClass = hasActiveSub ? (pct >= 75 ? 'orange' : 'green') : 'green';
+      var subBadge = subscriptionBadgeHtml(s);
+      if (s.alreadyCheckedIn) subBadge = '<span class="tc-badge green">\u2705 تم التسجيل</span>' + (hasActiveSub && Number(s.eligRemaining) > 0 ? '<span class="tc-remaining">' + Number(s.eligRemaining) + ' حصص متبقية</span>' : '');
       html += '<div class="tc-card" data-idx="' + i + '" style="animation-delay:' + delay + '">';
       html += '<div class="tc-top">';
       if (canBatch) html += '<label class="tc-select" title="اختيار لتسجيل دفعي"><input type="checkbox" data-selectidx="' + i + '"><span class="tc-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.3 4.3L19 7.2"/></svg></span></label>';
       html += '<div class="tc-subject-icon ' + stClass + '">' + icon + '</div>';
- html += '<div class="tc-info"><div class="tc-teacher" title="' + esc(s.teacher) + '">' + esc(s.teacher) + ((s.eligPermanent || s.permanent) ? '<span class="tc-perm-mark">∞</span>' : '') + '</div><div class="tc-subject">' + esc(s.subject) + '</div>' + sessionBadgeHtml(s) + '</div>';
-
-      html += '<div class="tc-badge ' + badgeClass + '">' + badgeText + '</div>';
+ html += '<div class="tc-info"><div class="tc-teacher" title="' + esc(s.teacher) + '">' + esc(s.teacher) + ((s.eligPermanent || s.permanent) ? '<span class="tc-perm-mark">∞</span>' : '') + '</div><div class="tc-subject">' + esc(s.subject) + '</div></div>';
       html += '</div>';
+      html += '<div class="tc-status-row">' + sessionBadgeHtml(s) + subBadge + '</div>';
+
 if (hasActiveSub && s.eligPermanent) {
           html += '<div class="tc-stats"><div class="tc-stat"><div class="tc-stat-num">' + attended + '</div><div class="tc-stat-label">حضر</div></div><div class="tc-stat"><div class="tc-stat-num">∞</div><div class="tc-stat-label">متبقي</div></div><div class="tc-stat"><div class="tc-stat-num">∞</div><div class="tc-stat-label">الإجمالي</div></div></div>';
       } else if (hasActiveSub) {
