@@ -236,6 +236,7 @@
       actionsHtml += '<button class="tbl-action" onclick="winterplusPrintReceipt(\'' + esc(row.id) + '\')" style="border-color:rgba(16,185,129,0.3);color:#059669;font-weight:800;padding:8px 20px;font-size:12px">🖨️ طباعة الوصل</button>';
     }
     if (canManage()) {
+      actionsHtml += '<button class="tbl-action" onclick="winterplusEditRow(\'' + esc(row.id) + '\')" style="border-color:rgba(59,130,246,0.3);color:#2563eb;font-weight:800;padding:8px 20px;font-size:12px">✏️ تعديل</button>';
       actionsHtml += '<button class="tbl-action del" onclick="winterplusDeleteRow(\'' + esc(row.id) + '\')" style="border-color:rgba(220,38,38,0.3);color:#dc2626;font-weight:800;padding:8px 20px;font-size:12px">🗑️ حذف التسجيل</button>';
     }
     actionsHtml += '</div>';
@@ -254,6 +255,8 @@
     set('wpreg-stat-week', stats.week);
     const paidEl = $('wpreg-stat-paid');
     if (paidEl) paidEl.textContent = (paidCount * 4000).toLocaleString('ar-DZ') + ' دج';
+    const paidCard = $('wpreg-paid-card');
+    if (paidCard) paidCard.style.display = window._employeeRestrictions ? 'none' : '';
     const badge = $('nav-badge-winterplus');
     if (badge) badge.textContent = allRows.length;
   }
@@ -547,68 +550,144 @@
     }
   }
 
-  function winterplusPrintReceipt(id) {
+  async function winterplusPrintReceipt(id) {
+    const row = allRows.find(x => String(x.id) === String(id));
+    if (!row) return;
+    try {
+      const base = await ReceiptCalib.getTemplate();
+      const items = [];
+      items.push({ label: 'رقم الوصل', value: row.id, key: 'orderId', fs: 3.0 });
+      const full = fullName(row);
+      if (full) items.push({ label: 'المشترك', value: full, key: 'studentName', fs: 3.6 });
+      const age = ageOf(row);
+      if (age != null) items.push({ label: 'العمر', value: age + ' سنة', key: 'det0' });
+      items.push({ label: 'الفئة العمرية', value: groupOf(row), key: 'det1' });
+      if (row.parent_name) items.push({ label: 'ولي الأمر', value: row.parent_name, key: 'det2' });
+      if (row.parent_phone || row.phone) items.push({ label: 'الهاتف', value: row.parent_phone || row.phone, key: 'det3' });
+      items.push({ label: 'البرنامج', value: 'WinterPlus 2026', key: 'det4' });
+      const days = daysOf(row);
+      if (days.length) items.push({ label: 'أيام البرنامج', value: days.join(' + '), key: 'det5' });
+      const t = winterplusThermalTemplate(base, items);
+      const rec = winterplusThermalRec(t, items, row);
+      ReceiptCalib.printThermal(t, rec);
+    } catch (e) {
+      console.error('WinterPlus receipt error:', e);
+      notify('❌ فشل طباعة الوصل: ' + (e.message || ''), true);
+    }
+  }
+
+  function winterplusThermalTemplate(base, items) {
+    const t = ReceiptCalib.normalize(base || ReceiptCalib.loadLocal());
+    const blocks = [];
+    const push = b => blocks.push(b);
+    push({ key: 'logo', type: 'logo', hide: false, spacingTop: 0 });
+    push({ key: 'centerName', type: 'title', hide: false, fs: 4.6, bold: true, align: 'center', indent: 0, spacingTop: 1, lh: 1.3 });
+    push({ key: 'receiptTitle', type: 'title', hide: false, fs: 3.7, bold: true, align: 'center', indent: 0, spacingTop: 0.5, lh: 1.3 });
+    push({ key: 'div1', type: 'divider', hide: false, thick: 0.5, dash: false, spacingTop: 1 });
+    items.forEach(function (it) {
+      push({ key: it.key, type: 'text', label: it.label, hide: false, fs: it.fs || 3.0, valueBold: true, align: 'right', indent: 0, spacingTop: 1, lh: 1.5, showLabel: true });
+    });
+    push({ key: 'div2', type: 'divider', hide: false, thick: 0.5, dash: false, spacingTop: 1 });
+    push({ key: 'amount', type: 'text', label: 'المبلغ', hide: false, fs: 4.6, valueBold: true, align: 'center', indent: 0, spacingTop: 1.4, lh: 1.2, showLabel: false, curOffset: 0.6 });
+    push({ key: 'amountWords', type: 'text', label: '', hide: false, fs: 2.8, valueBold: true, align: 'center', indent: 0, spacingTop: 0.3, lh: 1.6, showLabel: false });
+    push({ key: 'date', type: 'text', label: 'تاريخ الإصدار', hide: false, fs: 3.0, valueBold: true, align: 'right', indent: 0, spacingTop: 1, lh: 1.5, showLabel: true });
+    push({ key: 'div3', type: 'divider', hide: false, thick: 0.5, dash: false, spacingTop: 1.2 });
+    push({ key: 'signature', type: 'signature', hide: false, fs: 2.8, spacingTop: 2, bold: true });
+    push({ key: 'footer', type: 'footer', hide: false, fs: 2.6, spacingTop: 1.3, lh: 1.6, align: 'center', spacingBottom: 3, bold: true });
+    t.blocks = blocks;
+    t.deleted = ['studentId', 'studentLevel', 'subject', 'teacher', 'months', 'sessions', 'period', 'status', 'table', 'div4', 'div5', 'barcode'];
+    t.receiptTitle = 'وصل دفع — المخيم الشتوي WinterPlus';
+    t.logo = t.logo || {};
+    t.logo.show = true;
+    t.logo.src = 'winterplus/winterpluslogo.webp';
+    t.logo.w = t.logo.w || 24;
+    t.moneyWordsShow = true;
+    return t;
+  }
+
+  function winterplusThermalRec(t, items, row) {
+    const e = extraOf(row);
+    const rec = {};
+    items.forEach(function (it) { rec[it.key] = it.value; });
+    rec.amount = '4000';
+    rec.amountWords = 'أربعة آلاف دينار جزائري';
+    rec.date = new Date().toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' });
+    rec.centerName = t.centerName;
+    rec.receiptTitle = t.receiptTitle;
+    rec.footerText = 'وصل دفع إلكتروني رسمي — مركز E-PLUS. المخيم الشتوي WinterPlus';
+    rec.adminEmail = (window._auth && window._auth.currentUser && window._auth.currentUser.email) || '';
+    return rec;
+  }
+
+
+
+  function winterplusEditRow(id) {
     const row = allRows.find(x => String(x.id) === String(id));
     if (!row) return;
     const e = extraOf(row);
-    const age = ageOf(row);
-    const group = groupOf(row);
-    const days = daysOf(row);
-    const paidAt = e.payment_confirmed_at ? formatDate(e.payment_confirmed_at) : formatDate(row.created_at);
-    const w = window.open('', '_blank', 'width=900,height=700');
-    if (!w) { notify('يرجى السماح بالنوافذ المنبثقة للطباعة', true); return; }
-    w.document.write(`<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<title>وصل دفع — WinterPlus</title>
-<style>
-  *{box-sizing:border-box}
-  body{font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;text-align:right;color:#111;padding:24px;margin:0;background:#fff}
-  .receipt-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0284C7;padding-bottom:12px;margin-bottom:16px}
-  .receipt-head img{height:52px;width:auto;object-fit:contain}
-  .receipt-head h1{margin:0;font-size:20px;color:#0369A1}
-  .receipt-meta{font-size:12px;color:#555;margin-top:4px}
-  .receipt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .receipt-cell{border:1px solid #ddd;border-radius:8px;padding:8px 10px;background:#F8FCFF}
-  .receipt-label{font-size:11px;color:#666;margin-bottom:2px}
-  .receipt-val{font-size:13px;font-weight:800;color:#111}
-  .receipt-amount{margin:16px 0;padding:12px;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0;text-align:center}
-  .receipt-amount .label{font-size:12px;color:#065F46}
-  .receipt-amount .value{font-size:24px;font-weight:900;color:#059669;margin-top:4px}
-  .receipt-days{margin:10px 0;padding:8px 10px;border:1px dashed #BAE6FD;border-radius:8px;background:#F0F9FF;font-size:12px}
-  .receipt-foot{margin-top:16px;font-size:11px;color:#777;border-top:1px solid #ddd;padding-top:8px;text-align:center}
-  @media print{body{padding:8px}}
-</style>
-</head>
-<body>
-  <div class="receipt-head">
-    <img src="winterplus/winterpluslogo.webp" alt="WinterPlus" onerror="this.style.display='none'">
-    <div>
-      <h1>❄️ وصل دفع — المخيم الشتوي WinterPlus</h1>
-      <div class="receipt-meta">مركز E-PLUS للتعليم — ` + new Date().toLocaleString('ar-DZ') + `</div>
-    </div>
-  </div>
-  <div class="receipt-grid">
-    <div class="receipt-cell"><div class="receipt-label">رقم التسجيل</div><div class="receipt-val" dir="ltr">` + esc(row.id) + `</div></div>
-    <div class="receipt-cell"><div class="receipt-label">اسم الطالب</div><div class="receipt-val">` + esc(fullName(row)) + `</div></div>
-    <div class="receipt-cell"><div class="receipt-label">العمر</div><div class="receipt-val">` + esc(age == null ? '—' : age + ' سنة') + `</div></div>
-    <div class="receipt-cell"><div class="receipt-label">الفئة العمرية</div><div class="receipt-val">` + esc(group) + `</div></div>
-    <div class="receipt-cell"><div class="receipt-label">ولي الأمر</div><div class="receipt-val">` + esc(row.parent_name || '—') + `</div></div>
-    <div class="receipt-cell"><div class="receipt-label">الهاتف</div><div class="receipt-val" dir="ltr">` + esc(row.parent_phone || row.phone || '—') + `</div></div>
-    <div class="receipt-cell"><div class="receipt-label">البرنامج</div><div class="receipt-val">` + esc(e.program || 'WinterPlus 2026') + `</div></div>
-    <div class="receipt-cell"><div class="receipt-label">تاريخ التأكيد</div><div class="receipt-val">` + esc(paidAt) + `</div></div>
-  </div>
-  <div class="receipt-days"><strong>أيام البرنامج:</strong> ` + esc(days.join(' + ') || '—') + `</div>
-  <div class="receipt-amount">
-    <div class="label">المبلغ المدفوع</div>
-    <div class="value">4000 دج</div>
-  </div>
-  <div class="receipt-foot">تم إنشاء هذا الوصل تلقائياً من لوحة إدارة مركز E-PLUS — WinterPlus</div>
-  <script>window.print();<\/script>
-</body>
-</html>`);
-    w.document.close();
+    const content = $('wpreg-detail-content');
+    if (!content) return;
+    content.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group"><label class="form-label">اسم التلميذ</label><input class="inp" id="wp-edit-first" value="${esc(row.first_name || '')}"></div>
+        <div class="form-group"><label class="form-label">لقب التلميذ</label><input class="inp" id="wp-edit-last" value="${esc(row.last_name || '')}"></div>
+        <div class="form-group"><label class="form-label">العمر</label><input class="inp" id="wp-edit-age" type="number" min="6" max="14" value="${esc(ageOf(row) == null ? '' : ageOf(row))}"></div>
+        <div class="form-group"><label class="form-label">الفئة</label><input class="inp" id="wp-edit-group" value="${esc(groupOf(row))}" readonly></div>
+        <div class="form-group"><label class="form-label">ولي الأمر</label><input class="inp" id="wp-edit-parent" value="${esc(row.parent_name || '')}"></div>
+        <div class="form-group"><label class="form-label">هاتف ولي الأمر</label><input class="inp" id="wp-edit-phone" value="${esc(row.parent_phone || row.phone || '')}" style="direction:ltr"></div>
+        <div class="form-group" style="grid-column:1/-1"><label class="form-label">دافع المشاركة</label><textarea class="inp" id="wp-edit-motivation" rows="3">${esc(e.motivation || '')}</textarea></div>
+        <div class="form-group"><label class="form-label">الرسوم (دج)</label><input class="inp" id="wp-edit-fee" type="number" min="0" value="${esc(row.fee_amount == null ? '' : row.fee_amount)}"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end">
+        <button class="btn-sm" onclick="winterplusOpenDetails('${esc(row.id)}')">إلغاء</button>
+        <button class="tbl-action" onclick="winterplusSaveEdit('${esc(row.id)}')" style="border-color:rgba(16,185,129,0.3);color:#059669">💾 حفظ التعديلات</button>
+      </div>`;
+  }
+
+  async function winterplusSaveEdit(id) {
+    const row = allRows.find(x => String(x.id) === String(id));
+    if (!row) return;
+    const first = (document.getElementById('wp-edit-first') || {}).value || '';
+    const last = (document.getElementById('wp-edit-last') || {}).value || '';
+    const ageRaw = (document.getElementById('wp-edit-age') || {}).value || '';
+    const age = parseInt(ageRaw, 10);
+    const parent = (document.getElementById('wp-edit-parent') || {}).value || '';
+    const phone = (document.getElementById('wp-edit-phone') || {}).value || '';
+    const motivation = (document.getElementById('wp-edit-motivation') || {}).value || '';
+    const feeRaw = (document.getElementById('wp-edit-fee') || {}).value || '';
+    const fee = feeRaw === '' ? null : (parseInt(feeRaw, 10) || 0);
+    if (!first.trim() || !last.trim()) { notify('الرجاء إدخال اسم ولقب التلميذ', true); return; }
+    if (ageRaw && (isNaN(age) || age < 6 || age > 14)) { notify('العمر يجب أن يكون بين 6 و14', true); return; }
+    const mergedExtra = Object.assign({}, extraOf(row), { motivation: motivation, age: ageRaw ? age : extraOf(row).age, age_group: ageRaw ? (age <= 9 ? '6–9' : '10–14') : extraOf(row).age_group });
+    const patch = {
+      first_name: first.trim(),
+      last_name: last.trim(),
+      parent_name: parent.trim(),
+      parent_phone: phone.trim(),
+      phone: phone.trim(),
+      fee_amount: fee,
+      extra: mergedExtra,
+    };
+    try {
+      const res = await wpregFetch(WPREG_URL + '/rest/v1/' + WPREG_TABLE + '?id=eq.' + encodeURIComponent(id) + '&type=eq.' + WPREG_TYPE, {
+        method: 'PATCH',
+        headers: { 'Prefer': 'return=representation' },
+        body: JSON.stringify(patch),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json().catch(() => []);
+      const updated = (Array.isArray(data) ? data[0] : data) || {};
+      const idx = allRows.findIndex(x => String(x.id) === String(id));
+      if (idx >= 0) allRows[idx] = Object.assign({}, allRows[idx], updated, patch, { extra: mergedExtra });
+      notify('✅ تم حفظ التعديلات');
+      winterplusOpenDetails(id);
+      winterplusApplyFilters();
+      renderStats(allRows);
+      if (window.dashLog) window.dashLog('WinterPlus', 'تعديل بيانات', 'تعديل ' + first + ' ' + last + ' (' + id + ')');
+    } catch (e) {
+      console.error('WinterPlus edit error:', e);
+      notify('❌ فشل حفظ التعديلات: ' + (e.message || ''), true);
+    }
   }
 
   window.winterplusLoadData = winterplusLoadData;
@@ -619,6 +698,8 @@
   window.winterplusOpenDetails = winterplusOpenDetails;
   window.winterplusCloseDetails = winterplusCloseDetails;
   window.winterplusDeleteRow = winterplusDeleteRow;
+  window.winterplusEditRow = winterplusEditRow;
+  window.winterplusSaveEdit = winterplusSaveEdit;
    window.winterplusConfirmPayment = winterplusConfirmPayment;
    window.winterplusPrintReceipt = winterplusPrintReceipt;
    window.winterplusConfirmPayment = winterplusConfirmPayment;
