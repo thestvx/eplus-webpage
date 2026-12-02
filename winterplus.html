@@ -129,20 +129,8 @@
             </div>
           </div>
         </div>
-        <div class="about-collage reveal" data-delay="1">
-          <div class="about-img-main">
-            <img loading="lazy" decoding="async" src="summerplusgallery/IMG_4632.webp" alt="لحظات من أنشطة E-PLUS" onerror="this.src='https://images.unsplash.com/photo-1516939884455-1445c8652f83?auto=format&amp;fit=crop&amp;w=1000&amp;q=80'">
-          </div>
-          <div class="about-img-small">
-            <img loading="lazy" decoding="async" src="summerplusgallery/IMG_4639.webp" alt="مشاركون في ورشة إبداعية" onerror="this.src='https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&amp;fit=crop&amp;w=700&amp;q=80'">
-          </div>
-          <div class="about-stamp">
-            <i class="fa-solid fa-snowflake" aria-hidden="true"></i>
-            <span>
-              <strong>WINTERPLUS</strong>
-              <span>EDITION 01 · 2026</span>
-            </span>
-          </div>
+        <div class="about-video reveal" data-delay="1">
+          <video class="about-video-player" src="winterplus/winter-edition.mp4" muted playsinline preload="metadata" disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback" tabindex="-1" aria-label="فيديو WinterPlus"></video>
         </div>
       </div>
     </div>
@@ -519,6 +507,53 @@
 <script src="reactbits/rotating-text.js?v=20261106a"></script>
 <script src="reactbits/blur-text.js?v=20261106a"></script>
 <script src="winterplus.js?v=20261106a"></script>
+<script>
+(function () {
+  var video = document.querySelector('.about-video-player');
+  if (!video) return;
+  var savedTime = 0;
+  var hasSaved = false;
+  var inView = false;
+  var leaving = false;
+  function markTime() {
+    if (video.currentTime > 0 && !video.ended) {
+      savedTime = video.currentTime;
+      hasSaved = true;
+    }
+  }
+  video.addEventListener('timeupdate', markTime);
+  video.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  video.addEventListener('pause', function () {
+    if (inView && !leaving) {
+      window.setTimeout(function () {
+        if (inView && !leaving) video.play().catch(function () {});
+      }, 50);
+    }
+  });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          inView = true;
+          leaving = false;
+          if (video.ended) { try { video.currentTime = 0; } catch (e) {} }
+          else if (hasSaved) { try { video.currentTime = savedTime; } catch (e) {} }
+          video.play().catch(function () {});
+        } else {
+          leaving = true;
+          markTime();
+          video.pause();
+          window.setTimeout(function () { leaving = false; }, 100);
+          inView = false;
+        }
+      });
+    }, { threshold: 0.45 });
+    io.observe(video);
+  } else {
+    video.play().catch(function () {});
+  }
+})();
+</script>
 <script src="register-winterplus.js?v=20261106b"></script>
 </body>
 </html>
