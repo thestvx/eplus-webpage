@@ -131,6 +131,7 @@
         </div>
         <div class="about-video reveal" data-delay="1">
           <video class="about-video-player" src="winterplus/winter-edition.mp4" muted playsinline preload="metadata" disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback" tabindex="-1" aria-label="فيديو WinterPlus"></video>
+          <button type="button" class="about-video-sound" aria-label="تشغيل الصوت">🔇</button>
         </div>
       </div>
     </div>
@@ -510,6 +511,7 @@
 <script>
 (function () {
   var video = document.querySelector('.about-video-player');
+  var soundBtn = document.querySelector('.about-video-sound');
   if (!video) return;
   var savedTime = 0;
   var hasSaved = false;
@@ -521,8 +523,35 @@
       hasSaved = true;
     }
   }
+  function updateSoundIcon() {
+    if (soundBtn) soundBtn.textContent = video.muted ? '🔇' : '🔊';
+  }
   video.addEventListener('timeupdate', markTime);
+  video.addEventListener('volumechange', updateSoundIcon);
   video.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      video.muted = !video.muted;
+      if (!video.muted) video.play().catch(function () {});
+      updateSoundIcon();
+    });
+  }
+  var userInteracted = false;
+  function tryUnmute() {
+    if (!userInteracted || !inView) return;
+    video.muted = false;
+    video.play().catch(function () {});
+    updateSoundIcon();
+  }
+  ['click','keydown','touchstart','scroll','wheel'].forEach(function (evt) {
+    window.addEventListener(evt, function () {
+      if (userInteracted) return;
+      userInteracted = true;
+      tryUnmute();
+    }, { once: true, passive: true });
+  });
   video.addEventListener('pause', function () {
     if (inView && !leaving) {
       window.setTimeout(function () {
@@ -539,6 +568,7 @@
           if (video.ended) { try { video.currentTime = 0; } catch (e) {} }
           else if (hasSaved) { try { video.currentTime = savedTime; } catch (e) {} }
           video.play().catch(function () {});
+          tryUnmute();
         } else {
           leaving = true;
           markTime();
@@ -552,6 +582,7 @@
   } else {
     video.play().catch(function () {});
   }
+  updateSoundIcon();
 })();
 </script>
 <script src="register-winterplus.js?v=20261106b"></script>
