@@ -540,7 +540,8 @@
   }
   var userInteracted = false;
   function tryUnmute() {
-    if (!userInteracted || !inView) return;
+    if (!inView) return;
+    userInteracted = true;
     video.muted = false;
     video.play().catch(function () {});
     updateSoundIcon();
@@ -567,7 +568,17 @@
           leaving = false;
           if (video.ended) { try { video.currentTime = 0; } catch (e) {} }
           else if (hasSaved) { try { video.currentTime = savedTime; } catch (e) {} }
-          video.play().catch(function () {});
+          video.muted = true;
+          video.play().then(function () {
+            window.setTimeout(function () {
+              try { video.muted = false; } catch (e) {}
+              updateSoundIcon();
+            }, 350);
+          }).catch(function () {
+            video.muted = true;
+            video.play().catch(function () {});
+            updateSoundIcon();
+          });
           tryUnmute();
         } else {
           leaving = true;
