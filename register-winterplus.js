@@ -57,12 +57,28 @@
 
   window.wpAgeChanged = function () {
     var box = wpById('wpAgePrograms');
-    if (!box) return;
+    var input = wpById('wpAge');
+    if (!box || !input) return;
     var raw = wpValue('wpAge');
     var age = Number(raw);
-    if (!raw || age % 1 !== 0 || age < 6 || age > 14) {
-      box.hidden = true;
-      box.innerHTML = '';
+    input.style.borderColor = '';
+    input.style.boxShadow = '';
+    box.hidden = true;
+    box.innerHTML = '';
+    if (!raw || isNaN(age)) return;
+    if (age % 1 !== 0) return;
+    if (age < 6) {
+      input.style.borderColor = '#dc2626';
+      input.style.boxShadow = '0 0 0 3px rgba(220,38,38,0.16)';
+      box.hidden = false;
+      box.innerHTML = '<div style="color:#dc2626;font-weight:800">التسجيل يبدأ ابتداءً من عمر 6 سنوات.</div>';
+      return;
+    }
+    if (age > 14) {
+      input.style.borderColor = '#dc2626';
+      input.style.boxShadow = '0 0 0 3px rgba(220,38,38,0.16)';
+      box.hidden = false;
+      box.innerHTML = '<div style="color:#dc2626;font-weight:800">يُسمح بتسجيل ذوي 14 سنة واقل.</div>';
       return;
     }
     var info = wpProgramsForAge(age);
