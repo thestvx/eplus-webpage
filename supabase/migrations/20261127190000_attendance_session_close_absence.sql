@@ -28,7 +28,7 @@ $$ LANGUAGE sql IMMUTABLE;
 CREATE OR REPLACE FUNCTION attendance_norm_subject(p_name TEXT)
 RETURNS TEXT AS $$
   SELECT regexp_replace(
-    replace(replace(replace(replace(trim(COALESCE(p_name, '')), 'اللغة الانجليزية', 'اللغة الإنجليزية'), 'الانجليزية', 'الإنجليزية'), 'فرنسية', 'اللغة الفرنسية'), 'الفرنسية', 'اللغة الفرنسية'),
+    replace(replace(replace(replace(replace(replace(trim(COALESCE(p_name, '')), 'اللغة الانجليزية', 'اللغة الإنجليزية'), 'الانجليزية', 'الإنجليزية'), 'فرنسية', 'اللغة الفرنسية'), 'الفرنسية', 'اللغة الفرنسية'), 'الرياضيات الادبيين', 'الرياضيات'), 'علوم الطبيعة و الحياة', 'علوم الطبيعة والحياة'),
     '[[:space:]]+',
     ' ',
     'g'
