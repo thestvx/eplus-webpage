@@ -642,6 +642,12 @@ main{flex:1;position:relative;overflow:hidden}
   }
   function canonSubjectName(n) {
     var s = String(n || '').replace(/\s+/g, ' ').trim();
+    var low = s.toLowerCase();
+    if (low === 'english' || low === 'eng') return 'اللغة الإنجليزية';
+    if (low === 'french' || low === 'fr') return 'اللغة الفرنسية';
+    if (low === 'math' || low === 'maths' || low === 'mathematics') return 'الرياضيات';
+    if (low === 'science' || low === 'sciences') return 'علوم الطبيعة والحياة';
+    if (low === 'physics' || low === 'physical_sciences') return 'العلوم الفيزيائية';
     if (s === 'اللغة الانجليزية' || s === 'الانجليزية' || s === 'انجليزية') return 'اللغة الإنجليزية';
     if (s === 'فرنسية' || s === 'الفرنسية' || s === 'اللغة الفرنسية') return 'اللغة الفرنسية';
     if (s === 'رياضيات' || s === 'الرياضيات' || s === 'الرياضيات الادبيين' || s === 'رياضيات الادبيين' || s === 'الرياضيات (للأدبيين)' || s === 'رياضيات (للأدبيين)') return 'الرياضيات';
@@ -655,6 +661,7 @@ main{flex:1;position:relative;overflow:hidden}
     return s.split(' ').sort().join(' ');
   }
   var _teacherIdByName = {};
+  var _teacherNameById = {};
   var _teacherIdMapLoaded = false;
   async function loadTeacherIdMap() {
     if (_teacherIdMapLoaded) return;
@@ -662,10 +669,34 @@ main{flex:1;position:relative;overflow:hidden}
       var snap = await window.db.collection('support_teachers').where('status', '==', 'active').get();
       snap.forEach(function (doc) {
         var d = doc.data();
-        if (d.name) _teacherIdByName[normalizeTeacherName(d.name)] = d.teacherId || d.id || doc.id;
+        var tid = d.teacherId || d.id || doc.id;
+        if (d.name) _teacherIdByName[normalizeTeacherName(d.name)] = tid;
+        if (d.name && tid) _teacherNameById[String(tid)] = d.name;
       });
       _teacherIdMapLoaded = true;
     } catch (e) { logScanner('teacherId map load error: ' + e.message); }
+  }
+  function attendanceSubjectList(subjects, subsAll, today) {
+    var list = (subjects || []).slice();
+    var seen = {};
+    list.forEach(function (s) {
+      seen[canonTeacherName(s && s.teacher) + '|' + canonSubjectName(s && s.subject)] = true;
+    });
+    (subsAll || []).forEach(function (row) {
+      var sub = (row && row.subscription) ? row.subscription : {};
+      if (!sub || sub.status === 'cancelled' || sub.status === 'paused') return;
+      var permanent = SubscriptionService.isPermanent(sub);
+      if (!permanent && sub.status !== 'active') return;
+      if (!permanent && sub.end_date && String(sub.end_date) < today) return;
+      var subject = canonSubjectName(sub.subject_name || sub.subject_id || '');
+      var teacher = canonTeacherName(sub.teacher_name || _teacherNameById[String(sub.teacher_id || '')] || '');
+      if (!subject || !teacher) return;
+      var key = teacher + '|' + subject;
+      if (seen[key]) return;
+      seen[key] = true;
+      list.push({ subject: subject, teacher: teacher, subjectId: sub.subject_id || '', teacherId: sub.teacher_id || '' });
+    });
+    return list;
   }
   function attSessionKey(s) {
     return String((s && (s.teacherId || s.teacher)) || '') + '|||' + String((s && (s.subjectId || s.subject)) || '');
@@ -1043,6 +1074,7 @@ main{flex:1;position:relative;overflow:hidden}
         allowKeys[String(d.subscriptionId)] = true;
       });
     } catch (e) { logScanner('allow lookup error: ' + e.message); }
+    subjects = attendanceSubjectList(subjects, subsAll, today);
     for (var i = 0; i < subjects.length; i++) {
       var s = subjects[i];
       var tName = canonTeacherName(s.teacher);
