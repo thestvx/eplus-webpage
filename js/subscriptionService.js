@@ -264,7 +264,12 @@ const SubscriptionService = (function () {
   function _normNameRaw(x) { return String(x || '').replace(/[\s_ـ]+/g, '').toLowerCase().replace(/[أإآ]/g, 'ا'); }
   function _normName(x) {
     const s = _normNameRaw(x);
-    if (s === _normNameRaw('العلوم الفيزيائية') || s === _normNameRaw('العلوم الفيزيائية والتكنولوجيا')) return _normNameRaw('العلوم الفيزيائية');
+    const eq = function (v) { return s === _normNameRaw(v); };
+    if (eq('اللغة الإنجليزية') || eq('اللغة الانجليزية') || eq('الانجليزية') || eq('انجليزية')) return _normNameRaw('اللغة الإنجليزية');
+    if (eq('فرنسية') || eq('الفرنسية') || eq('اللغة الفرنسية')) return _normNameRaw('اللغة الفرنسية');
+    if (eq('رياضيات') || eq('الرياضيات') || eq('الرياضيات الادبيين') || eq('رياضيات الادبيين') || eq('الرياضيات (للأدبيين)') || eq('رياضيات (للأدبيين)')) return _normNameRaw('الرياضيات');
+    if (eq('علوم الطبيعة و الحياة') || eq('علوم الطبيعة والحياة')) return _normNameRaw('علوم الطبيعة والحياة');
+    if (eq('العلوم الفيزيائية') || eq('العلوم الفيزيائية والتكنولوجيا')) return _normNameRaw('العلوم الفيزيائية');
     return s;
   }
   // تطبيع اسم الأستاذ (نفس سلوك _ncan): إزالة الفراغات ثم ترتيب الحروف —

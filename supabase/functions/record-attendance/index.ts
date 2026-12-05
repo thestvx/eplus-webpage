@@ -1032,8 +1032,8 @@ Deno.serve(async (req) => {
             const eligResult = await withRetry('subscriptions.eligibility', async () => {
               const res = await supabase.rpc('subscription_eligibility', {
                 p_student_id: studentId,
-                p_subject_id: subjectName,
-                p_teacher_id: teacherName,
+                p_subject_id: subjectMatchKey,
+                p_teacher_id: teacherMatchKey,
                 p_subject_name: subjectName,
                 p_teacher_name: teacherName,
                 p_date: date,
