@@ -70,6 +70,26 @@ const tests = [
     const result = service.resolveCheckIn([row({ end_date: '2026-10-30' }, [{ used_sessions: 8, end_date: '2026-10-30' }])], 'الرياضيات', 'نعورة عبدالباسط', today);
     assert.ok(!result || !result.pick || result.pick.allowed !== true);
   }],
+  ['resolveCheckIn rejects expired subscription even when sessions remain', () => {
+    const result = service.resolveCheckIn([row({ end_date: '2026-10-30' }, [{ used_sessions: 2, end_date: '2026-10-30' }])], 'الرياضيات', 'نعورة عبدالباسط', today);
+    assert.ok(!result || !result.pick || result.pick.allowed !== true);
+  }],
+  ['resolveCheckIn prefers current subscription over expired one with more balance', () => {
+    const expired = row({
+      id: 'SUB-OLD',
+      end_date: '2026-11-30',
+      total_sessions: 8
+    }, [{ id: 'SUB-OLD-M1', start_date: '2026-11-01', end_date: '2026-11-30', total_sessions: 8, used_sessions: 1 }]);
+    const current = row({
+      id: 'SUB-CURRENT',
+      start_date: '2026-12-01',
+      end_date: '2026-12-31',
+      total_sessions: 8
+    }, [{ id: 'SUB-CURRENT-M1', start_date: '2026-12-01', end_date: '2026-12-31', total_sessions: 8, used_sessions: 6 }]);
+    const result = service.resolveCheckIn([expired, current], 'الرياضيات', 'نعورة عبدالباسط', '2026-12-05');
+    assert.ok(result && result.pick && result.pick.allowed === true);
+    assert.strictEqual(result.subscription.id, 'SUB-CURRENT');
+  }],
   ['physics subject alias remains eligible', () => {
     const physics = row({
       status: 'permanent',

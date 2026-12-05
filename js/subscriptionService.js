@@ -368,6 +368,17 @@ const SubscriptionService = (function () {
         ((Number(a.month_number) || 0) - (Number(b.month_number) || 0));
     });
     if (!list.length) return _syntheticPick(sub, [], r);
+    var paidStart = sub.start_date ? String(sub.start_date) : '';
+    var paidEnd = sub.end_date ? String(sub.end_date) : '';
+    list.forEach(function (p) {
+      if (p.start_date && (!paidStart || String(p.start_date) < paidStart)) paidStart = String(p.start_date);
+      if (p.end_date && (!paidEnd || String(p.end_date) > paidEnd)) paidEnd = String(p.end_date);
+    });
+    const withinPaid = (!paidStart || r >= paidStart) && (!paidEnd || r <= paidEnd);
+    if (!withinPaid) {
+      const last = list[list.length - 1];
+      return { period: last, remaining: 0, attended: Number((last || {}).used_sessions) || 0, permanent: false, allowed: false };
+    }
     const containing = list.find(function (p) { return r >= (p.start_date || '') && r <= (p.end_date || ''); });
     if (containing && _periodRemaining(containing) > 0) {
       return { period: containing, remaining: _periodRemaining(containing), attended: Number(containing.used_sessions) || 0, permanent: false, allowed: true };
@@ -379,8 +390,7 @@ const SubscriptionService = (function () {
     }
     // الانتقال للفترة القادمة عند استهلاك كل الفترات التي بدأت — ضمن المدة المدفوعة فقط
     const upcoming = list.filter(function (p) { return (p.start_date || '') > r && _periodRemaining(p) > 0; });
-    const withinPaid = (!sub.start_date || r >= String(sub.start_date)) && (!sub.end_date || r <= String(sub.end_date));
-    if (upcoming.length && withinPaid) {
+    if (upcoming.length) {
       const p = upcoming[0];
       return { period: p, remaining: _periodRemaining(p), attended: Number(p.used_sessions) || 0, permanent: false, allowed: true };
     }
