@@ -3854,6 +3854,9 @@
                 <option value="active">🟢 مفعّلة</option>
                 <option value="finished">🔵 منتهية</option>
               </select>
+              <select class="inp" id="lc-filter-course" style="width:auto;min-width:190px;padding:8px 14px" onchange="lcApplyFilters()">
+                <option value="">كل الدورات</option>
+              </select>
               <button class="tbl-action" onclick="lcResetFilters()" style="padding:8px 12px;font-size:12px;border-color:rgba(245,158,11,0.3);color:var(--warning)">🧹 مسح الفلاتر</button>
             </div>
             <div id="lc-count-label" style="font-size:12px;color:var(--text-muted);font-weight:700"></div>
@@ -31950,11 +31953,20 @@ window.lcLoadData = async function() {
   lcApplyFilters();
 };
 
+function lcEnsureCourseFilterOptions() {
+  const sel = document.getElementById('lc-filter-course');
+  if (!sel || sel.options.length > 1) return;
+  sel.innerHTML = '<option value="">كل الدورات</option>' + LC_COURSE_LIST.map(function(c){ return '<option value="' + lcEsc(c.name) + '">' + lcEsc(c.name) + '</option>'; }).join('');
+}
+
 window.lcApplyFilters = function() {
+  lcEnsureCourseFilterOptions();
   const status = (document.getElementById('lc-filter-status') || {}).value || '';
+  const course = (document.getElementById('lc-filter-course') || {}).value || '';
   const q = ((document.getElementById('lc-search') || {}).value || '').trim().toLowerCase();
   lcFilteredData = lcAllData.filter(function(r) {
     if (status && r.status !== status) return false;
+    if (course && String(r.language || '').indexOf(course) === -1) return false;
     if (q) {
       const hay = ((r.id||'')+' '+(r.student_name||'')+' '+(r.student_id||'')+' '+(r.teacher_name||'')+' '+(r.language||'')).toLowerCase();
       if (hay.indexOf(q) === -1) return false;
@@ -31967,7 +31979,7 @@ window.lcApplyFilters = function() {
 };
 
 window.lcResetFilters = function() {
-  ['lc-filter-status','lc-search'].forEach(function(id) {
+  ['lc-filter-status','lc-filter-course','lc-search'].forEach(function(id) {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
