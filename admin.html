@@ -4689,6 +4689,12 @@
           <select id="subx-filter-teacher" onchange="subxFilterList()" style="padding:8px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:'Tajawal',sans-serif;background:var(--card)">
             <option value="">كل الأساتذة</option>
           </select>
+          <select id="subx-filter-tag" onchange="subxFilterList()" style="padding:8px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:'Tajawal',sans-serif;background:var(--card)">
+            <option value="">كل التصنيفات</option>
+            <option value="scientific">🔬 علمي</option>
+            <option value="literary">📖 أدبي</option>
+            <option value="none">بدون تصنيف</option>
+          </select>
           <button class="tbl-action" onclick="subxLoadAll()" style="font-size:12px;border-color:rgba(245,158,11,0.3);color:#d97706">🔄 تحديث</button>
           <button class="tbl-action" onclick="subxShowAllLogs()" style="font-size:12px;border-color:rgba(99,102,241,0.3);color:#6366f1">📋 سجلات الحضور</button>
         </div>
@@ -6426,7 +6432,7 @@ const EMPLOYEES = {
     uid: 'hosccL14t9cSAI0MP1BcUZ7xr7Y2',
     name: 'الحفناوي العانز',
     role: 'موظف',
-    allowedSections: ['home', 'summer', 'teachers', 'msgs', 'finance', 'settings', 'winterplus'],
+    allowedSections: ['home', 'summer', 'teachers', 'msgs', 'finance', 'settings', 'winterplus', 'language-subscriptions'],
     showWebsite: true,
     restrictions: {
       noDeleteTicket: true,
@@ -6455,7 +6461,7 @@ const SUPPORT_ACCOUNTS = {
     uid: '',
     name: 'مشرف المركز التعليمي',
     role: 'مشرف المركز التعليمي',
-    allowedSections: ['home', 'camp-v2', 'support-registrations', 'support-teachers', 'subscriptions', 'program-registrations', 'msgs', 'winterplus'],
+    allowedSections: ['home', 'camp-v2', 'support-registrations', 'support-teachers', 'subscriptions', 'program-registrations', 'msgs', 'winterplus', 'language-subscriptions'],
     showWebsite: false,
     restrictions: {
       noActivityLog: true,
@@ -26251,6 +26257,7 @@ function attRestoreDb(attId, periodId, refund) {
   const $x = (id) => document.getElementById(id);
   let regs = [];
   let allSubs = [];
+  let studentTags = {};
   let selectedStudent = null;
   let selectedSubject = null;   // الدخلة الأولى المختارة (للتوافق مع المسار المفرد)
   let selectedSubjects = [];    // كل المواد المختارة — يمكن اختيار أكثر من مادة
@@ -26265,6 +26272,61 @@ function attRestoreDb(attId, periodId, refund) {
     return r ? ((r.first_name || '') + ' ' + (r.last_name || '')).trim() : '';
   }
   function _norm(name) { return String(name || '').replace(/\s+/g, '').toLowerCase(); }
+
+  // ── تصنيف التلاميذ (علمي / أدبي) — محفوظ مركزياً في Firestore ──
+  const SUBX_TAGS_DOC = ['settings', 'studentTags'];
+  function subxTagLabel(t) {
+    return t === 'scientific' ? '🔬 علمي' : t === 'literary' ? '📖 أدبي' : '';
+  }
+  function subxTagBadge(t) {
+    if (t === 'scientific') return '<span style="display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:rgba(37,99,235,.1);color:#2563eb;border:1px solid rgba(37,99,235,.3);font-size:10.5px;font-weight:900;vertical-align:middle">🔬 علمي</span>';
+    if (t === 'literary') return '<span style="display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:rgba(245,158,11,.12);color:#d97706;border:1px solid rgba(245,158,11,.32);font-size:10.5px;font-weight:900;vertical-align:middle">📖 أدبي</span>';
+    return '';
+  }
+  function subxTagBtnHtml(studentId) {
+    const t = studentTags[String(studentId)] || '';
+    const base = 'padding:6px 14px;border-radius:999px;font-size:12px;font-weight:900;font-family:inherit;cursor:pointer;transition:all .15s;border:1.5px solid ';
+    const onclick = ' onclick="subxCycleStudentTag(\'' + escX(studentId) + '\')"';
+    if (t === 'scientific') return '<button id="subx-tag-btn" class="tbl-action"' + onclick + ' style="' + base + 'rgba(37,99,235,.4);background:rgba(37,99,235,.1);color:#2563eb" title="اضغط للتبديل إلى أدبي">🔬 علمي</button>';
+    if (t === 'literary') return '<button id="subx-tag-btn" class="tbl-action"' + onclick + ' style="' + base + 'rgba(217,119,6,.4);background:rgba(245,158,11,.14);color:#d97706" title="اضغط لإزالة التصنيف">📖 أدبي</button>';
+    return '<button id="subx-tag-btn" class="tbl-action"' + onclick + ' style="' + base + 'var(--border);background:var(--card);color:var(--text-muted)" title="إضافة تصنيف: علمي / أدبي">🏷️ تصنيف</button>';
+  }
+  async function subxLoadStudentTags() {
+    try {
+      const fs = window._firestore, fdb = window._db;
+      if (!fs || !fdb) return;
+      const snap = await fs.getDoc(fs.doc(fdb, SUBX_TAGS_DOC[0], SUBX_TAGS_DOC[1]));
+      const data = snap && snap.exists ? snap.data() : null;
+      studentTags = (data && data.tags && typeof data.tags === 'object') ? data.tags : {};
+    } catch (e) {
+      console.warn('[SUBSCRIPTIONS] load student tags failed', e);
+      studentTags = {};
+    }
+  }
+  async function subxSaveStudentTags() {
+    const fs = window._firestore, fdb = window._db;
+    if (!fs || !fdb) throw new Error('Firestore غير متاح');
+    await fs.setDoc(fs.doc(fdb, SUBX_TAGS_DOC[0], SUBX_TAGS_DOC[1]), { tags: studentTags, updatedAt: new Date().toISOString() }, { merge: true });
+  }
+  window.subxCycleStudentTag = async function (studentId) {
+    const sid = String(studentId);
+    const cur = studentTags[sid] || '';
+    const next = cur === '' ? 'scientific' : cur === 'scientific' ? 'literary' : '';
+    const prev = Object.assign({}, studentTags);
+    if (next) studentTags[sid] = next; else delete studentTags[sid];
+    try {
+      await subxSaveStudentTags();
+      showToast(next ? '✅ تم تصنيف الطالب: ' + subxTagLabel(next) : '✅ تم إزالة تصنيف الطالب');
+    } catch (e) {
+      studentTags = prev;
+      showToast('❌ تعذر حفظ التصنيف — ' + ((e && e.message) || 'خطأ'), true);
+      return;
+    }
+    const btn = document.getElementById('subx-tag-btn');
+    if (btn) btn.outerHTML = subxTagBtnHtml(sid);
+    subxFilterList();
+  };
+
 
   // مصدر واحد للطلاب النهائيين — نفس مصدر نظام الحضور (registrations عبر REST)
   // مع احتياط عبر admin-api. الخطأ لا يُترجم أبداً إلى "غير مسجل" — يُظهر
@@ -27368,6 +27430,7 @@ function attRestoreDb(attId, periodId, refund) {
     const badge = document.getElementById('nav-badge-subscriptions');
     if (badge) badge.textContent = active;
     subxPopulateTeacherFilter();
+    await subxLoadStudentTags();
     subxFilterList();
     atcLoad();
     return allSubs;
@@ -27950,6 +28013,7 @@ function attRestoreDb(attId, periodId, refund) {
     const q = ($x('subx-search').value || '').trim().toLowerCase();
     const f = $x('subx-filter-status').value;
     const tf = (document.getElementById('subx-filter-teacher') || {}).value || '';
+    const tg = (document.getElementById('subx-filter-tag') || {}).value || '';
     const today = SubscriptionService.today();
     if (!allSubs.length) {
       $x('subx-tbody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;font-size:13px">لا توجد اشتراكات بعد — اضغط "➕ اشتراك جديد".</td></tr>';
@@ -27965,6 +28029,11 @@ function attRestoreDb(attId, periodId, refund) {
       const st = SubscriptionService.subscriptionStatus(s, today, row.eligibility);
       if (f && st !== f) return;
       if (tf && String(s.teacher_name || '').trim() !== tf) return;
+      if (tg) {
+        const curTag = studentTags[sid] || '';
+        if (tg === 'none') { if (curTag) return; }
+        else if (curTag !== tg) return;
+      }
       const reg = regs.find(rr => String(rr.id) === sid);
       const name = reg ? studentFullName(reg) : sid;
       if (q && name.toLowerCase().indexOf(q) < 0 && sid.toLowerCase().indexOf(q) < 0
@@ -28016,7 +28085,7 @@ function attRestoreDb(attId, periodId, refund) {
         '<td style="font-weight:800">' +
           '<div style="display:flex;align-items:center;gap:10px">' +
             '<div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),#8b5cf6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0">' + escX(String((stu.reg && studentFullName(stu.reg) || '?').trim().charAt(0) || '?')) + '</div>' +
-            '<div><div>' + escX(stu.name) + '</div><div style="font-size:11px;color:var(--text-muted);font-weight:700;font-family:monospace">' + escX(sid) + '</div></div>' +
+            '<div><div>' + escX(stu.name) + subxTagBadge(studentTags[sid] || '') + '</div><div style="font-size:11px;color:var(--text-muted);font-weight:700;font-family:monospace">' + escX(sid) + '</div></div>' +
           '</div>' +
         '</td>' +
         '<td><span style="font-size:16px;font-weight:900;color:var(--primary)">' + totalSubs + '</span> <span style="font-size:11px;color:var(--text-muted);font-weight:700">اشتراك</span></td>' +
@@ -29702,7 +29771,10 @@ function attRestoreDb(attId, periodId, refund) {
       html += '<div class="subx-detail-hero">' +
         '<div class="subx-detail-avatar">' + escX(initial) + '</div>' +
         '<div style="min-width:0">' +
-          '<div class="subx-detail-hero-name">' + escX(name) + '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+            '<div class="subx-detail-hero-name">' + escX(name) + '</div>' +
+            subxTagBtnHtml(studentId) +
+          '</div>' +
           '<div class="subx-detail-hero-id" dir="ltr">' + escX(studentId) + '</div>' +
           '<div style="font-size:12px;color:var(--text-muted);font-weight:700;margin-top:4px">' + details.length + ' اشتراك</div>' +
         '</div>' +
