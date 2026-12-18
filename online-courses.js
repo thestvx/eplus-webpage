@@ -516,6 +516,17 @@
     return active ? active.dataset.teacherTab : 'all';
   }
 
+
+  /* أيقونات الأساتذة في Hero: صورهم الحقيقية من TEACHERS */
+  function renderTrustAvatars() {
+    const host = $('.oc-trust-avatars');
+    if (!host) return;
+    const shown = TEACHERS.slice(0, 4);
+    host.innerHTML = shown.map(tch =>
+      `<span class="oc-avatar oc-avatar-photo" title="${tch.name}"><img src="${tch.photo}" alt="${tch.name}" loading="lazy" decoding="async" /></span>`
+    ).join('') + `<span class="oc-avatar oc-avatar-more">+${TEACHERS.length - shown.length}</span>`;
+  }
+
   function renderTeachers(filter = 'all') {
     const grid = $('#oc-teachers-grid');
     if (!grid) return;
@@ -1239,6 +1250,7 @@
     initReveal();
     initCounters();
     initParticles();
+    renderTrustAvatars();
     initEffects();
     const wa = $('#cta-whatsapp');
     if (wa) wa.href = 'https://wa.me/' + OC_CONFIG.whatsappNumber;
