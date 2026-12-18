@@ -490,7 +490,7 @@
     const grid = $('#oc-teachers-grid');
     if (!grid) return;
     const items = filter === 'all' ? TEACHERS : TEACHERS.filter(tch => tch.lang === filter);
-    grid.innerHTML = items.map(tch => {
+    grid.innerHTML = items.map((tch, i) => {
       const langMeta = LANG_LABEL[tch.lang];
       const role = tch.role[currentLang] || tch.role.ar;
       const langLabel = langMeta[currentLang] || langMeta.ar;
@@ -498,7 +498,7 @@
         ? `<img src="${tch.photo}" alt="${tch.name}" loading="lazy" decoding="async" />`
         : `<span class="oc-initials" aria-hidden="true">${getInitials(tch.name)}</span>`;
       return `
-        <article class="oc-teacher-card oc-spot" data-lang="${tch.lang}">
+        <article class="oc-teacher-card oc-spot" data-lang="${tch.lang}" data-initials="${getInitials(tch.name).split(' ')[0]}" style="--i:${i}">
           <div class="oc-teacher-avatar"><div class="oc-teacher-avatar-inner">${avatar}</div></div>
           <span class="oc-teacher-lang lang-${tch.lang}">${langMeta.flag} ${langLabel}</span>
           <h3>${tch.name}</h3>
@@ -534,13 +534,13 @@
     const grid = $('#packages-grid');
     if (!grid) return;
     const data = PACKAGES[currentBilling];
-    grid.innerHTML = ['basic', 'pro', 'vip'].map(id => {
+    grid.innerHTML = ['basic', 'pro', 'vip'].map((id, i) => {
       const p = data[id];
       const badge = p.featured && p.badge ? `<div class="oc-pkg-badge">${p.badge[currentLang]}</div>` : '';
       const features = (p.features[currentLang] || p.features.ar)
         .map(f => `<li><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>${f}</span></li>`).join('');
       return `
-        <article class="oc-pkg-card oc-spot ${p.featured ? 'featured' : ''}" data-package="${p.id}">
+        <article class="oc-pkg-card oc-spot ${p.featured ? 'featured' : ''}" data-package="${p.id}" style="--i:${i}">
           ${badge}
           <div class="oc-pkg-icon"><i class="fa-solid ${p.icon}" aria-hidden="true"></i></div>
           <h3 class="oc-pkg-name">${p.name[currentLang]}</h3>
@@ -790,7 +790,12 @@
         }
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    els.forEach(el => io.observe(el));
+    els.forEach(el => {
+      const siblings = el.parentElement ? [...el.parentElement.querySelectorAll(':scope > .reveal')] : [];
+      const idx = Math.max(0, siblings.indexOf(el));
+      el.style.transitionDelay = Math.min(idx, 7) * 80 + 'ms';
+      io.observe(el);
+    });
   }
 
   function initCounters() {
@@ -862,98 +867,178 @@
 
 
   /* ════════════════ تأثيرات React Bits (منقولة إلى Vanilla) ════════════════
-     Aurora (خلفية Hero) + SpotlightCard + Magnet + GlareHover.
-     المصدر عبر MCP: @react-bits/Aurora-JS-CSS, SpotlightCard-JS-CSS,
-     Magnet-JS-CSS, GlareHover-JS-CSS — أُعيدت كتابتها خفيفة بدون React. */
-  function initAurora() {
-    const canvas = document.getElementById('oc-aurora');
+     Galaxy (خلفية Hero: نجوم ذهبية على كحلي — هوية E-Plus) + ChromaGrid
+     (شبكة الأساتذة) + SpotlightCard + Magnet + GlareHover.
+     المصدر عبر MCP: @react-bits/Galaxy-JS-CSS, ChromaGrid-JS-CSS,
+     SpotlightCard-JS-CSS, Magnet-JS-CSS, GlareHover-JS-CSS. */
+  function initGalaxy() {
+    const canvas = document.getElementById('oc-galaxy');
     if (!canvas) return;
-    const gl = canvas.getContext('webgl', { alpha: true, antialias: false });
-    if (!gl) return; /* التدرّج الاحتياطي في CSS يكفي */
-    const vert = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }';
-    const frag = [
-      'precision highp float;',
-      'uniform vec2 uRes; uniform float uTime; uniform vec2 uPointer; uniform float uLight;',
-      'vec3 permute(vec3 x){ return mod(((x*34.0)+1.0)*x, 289.0); }',
-      'float snoise(vec2 v){',
-      '  const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);',
-      '  vec2 i = floor(v + dot(v, C.yy)); vec2 x0 = v - i + dot(i, C.xx);',
-      '  vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);',
-      '  vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1; i = mod(i, 289.0);',
-      '  vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));',
-      '  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);',
-      '  m = m*m; m = m*m;',
-      '  vec3 x = 2.0*fract(p*C.www) - 1.0; vec3 h = abs(x) - 0.5;',
-      '  vec3 ox = floor(x + 0.5); vec3 a0 = x - ox;',
-      '  m *= 1.79284291400159 - 0.85373472095314*(a0*a0 + h*h);',
-      '  vec3 g; g.x = a0.x*x0.x + h.x*x0.y; g.yz = a0.yz*x12.xz + h.yz*x12.yw;',
-      '  return 130.0*dot(m, g); }',
-      'void main(){',
-      '  vec2 uv = gl_FragCoord.xy / uRes;',
-      '  float t = uTime * 0.055;',
-      '  float n = snoise(vec2(uv.x*2.6 + t, uv.y*1.4 - t*0.6)) * 0.5',
-      '          + snoise(vec2(uv.x*5.0 - t*0.7, uv.y*2.6 + t*0.4)) * 0.28;',
-      '  float band = smoothstep(0.95, 0.15, uv.y + n*0.42 + (uPointer.y-0.5)*0.08);',
-      '  float band2 = smoothstep(0.75, 0.0, uv.y + n*0.55 - 0.22);',
-      '  vec3 teal = vec3(0.05, 0.65, 0.58);',
-      '  vec3 gold = vec3(0.78, 0.60, 0.22);',
-      '  vec3 sky  = vec3(0.04, 0.42, 0.72);',
-      '  vec3 col = teal*band*1.15 + gold*band2*0.75 + sky*pow(band,2.0)*0.7;',
-      '  float a = clamp(band*1.05 + band2*0.55, 0.0, 1.0) * mix(0.95, 0.5, uLight);',
-      '  gl_FragColor = vec4(col, a); }'
-    ].join('\n');
-    function shader(type, src) {
-      const sh = gl.createShader(type);
-      gl.shaderSource(sh, src); gl.compileShader(sh);
-      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
-    }
-    const vs = shader(gl.VERTEX_SHADER, vert);
-    const fs = shader(gl.FRAGMENT_SHADER, frag);
-    if (!vs || !fs) return;
-    const prog = gl.createProgram();
-    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const uRes = gl.getUniformLocation(prog, 'uRes');
-    const uTime = gl.getUniformLocation(prog, 'uTime');
-    const uPointer = gl.getUniformLocation(prog, 'uPointer');
-    const uLight = gl.getUniformLocation(prog, 'uLight');
-    let pointer = { x: 0.5, y: 0.5 }, target = { x: 0.5, y: 0.5 };
-    let raf = null, visible = true;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const reduced = prefersReduced();
+    const COLORS = ['226,196,106', '255,243,214', '255,255,255', '125,211,252', '200,168,75'];
+    let W = 0, H = 0, stars = [], raf = null, visible = true, last = 0;
+    let pointer = { x: -9999, y: -9999 };
+    let meteor = null, nextMeteor = performance.now() + 3500;
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.max(1, canvas.clientWidth * dpr * 0.6);
-      canvas.height = Math.max(1, canvas.clientHeight * dpr * 0.6);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = Math.max(1, W * dpr); canvas.height = Math.max(1, H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(190, Math.max(70, W * H / 9000)));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 1.5 + 0.35,
+        c: COLORS[Math.floor(Math.random() * COLORS.length)],
+        tw: Math.random() * Math.PI * 2,
+        sp: 0.006 + Math.random() * 0.016,
+        vx: (Math.random() - 0.5) * 0.045, vy: (Math.random() - 0.5) * 0.03,
+        ox: 0, oy: 0, depth: 0.35 + Math.random() * 0.65
+      }));
     }
-    function frame(now) {
-      raf = requestAnimationFrame(frame);
+    function draw(now) {
+      raf = requestAnimationFrame(draw);
       if (!visible || document.hidden) return;
-      pointer.x += (target.x - pointer.x) * 0.04;
-      pointer.y += (target.y - pointer.y) * 0.04;
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uTime, prefersReduced() ? 12 : now / 1000);
-      gl.uniform2f(uPointer, pointer.x, pointer.y);
-      gl.uniform1f(uLight, document.documentElement.classList.contains('light-mode') ? 1 : 0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (prefersReduced()) { cancelAnimationFrame(raf); raf = null; }
+      if (now - last < 32) return; /* ~30fps يكفي للنجوم */
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+      const light = document.documentElement.classList.contains('light-mode');
+      for (const s of stars) {
+        if (!reduced) {
+          s.tw += s.sp; s.x += s.vx; s.y += s.vy;
+          if (s.x < -4) s.x = W + 4; if (s.x > W + 4) s.x = -4;
+          if (s.y < -4) s.y = H + 4; if (s.y > H + 4) s.y = -4;
+          const dx = s.x - pointer.x, dy = s.y - pointer.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 14400) { const d = Math.sqrt(d2) || 1, f = (120 - d) / 120 * 16 * s.depth; s.ox += (dx / d * f - s.ox) * 0.06; s.oy += (dy / d * f - s.oy) * 0.06; }
+          else { s.ox *= 0.94; s.oy *= 0.94; }
+        }
+        const a = (0.32 + 0.68 * (0.5 + 0.5 * Math.sin(s.tw))) * (light ? 0.5 : 0.95);
+        ctx.beginPath();
+        ctx.arc(s.x + s.ox, s.y + s.oy, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${s.c},${a.toFixed(3)})`;
+        ctx.fill();
+        if (s.r > 1.55) { /* هالة للنجوم الكبيرة */
+          ctx.beginPath();
+          ctx.arc(s.x + s.ox, s.y + s.oy, s.r * 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${s.c},${(a * 0.10).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+      if (!reduced && !light) {
+        if (!meteor && now > nextMeteor) {
+          meteor = { x: W * (0.25 + Math.random() * 0.6), y: H * Math.random() * 0.3, vx: -(5 + Math.random() * 3), vy: 3.2 + Math.random() * 1.6, life: 1 };
+        }
+        if (meteor) {
+          meteor.x += meteor.vx; meteor.y += meteor.vy; meteor.life -= 0.016;
+          const grad = ctx.createLinearGradient(meteor.x, meteor.y, meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14);
+          grad.addColorStop(0, `rgba(255,243,214,${0.85 * meteor.life})`);
+          grad.addColorStop(1, 'rgba(200,168,75,0)');
+          ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(meteor.x, meteor.y);
+          ctx.lineTo(meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14);
+          ctx.stroke();
+          if (meteor.life <= 0) { meteor = null; nextMeteor = now + 4500 + Math.random() * 4500; }
+        }
+      }
+      if (reduced) { cancelAnimationFrame(raf); raf = null; }
     }
     resize();
-    window.addEventListener('resize', resize, { passive: true });
+    let tmr;
+    window.addEventListener('resize', () => { clearTimeout(tmr); tmr = setTimeout(resize, 180); }, { passive: true });
     canvas.parentElement.addEventListener('pointermove', (e) => {
       const r = canvas.getBoundingClientRect();
-      target = { x: (e.clientX - r.left) / r.width, y: 1 - (e.clientY - r.top) / r.height };
+      pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
     }, { passive: true });
+    canvas.parentElement.addEventListener('pointerleave', () => { pointer = { x: -9999, y: -9999 }; });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((en) => { visible = en[0].isIntersecting; }).observe(canvas);
     }
+    raf = requestAnimationFrame(draw);
+  }
+
+  /* ChromaGrid: كروت الأساتذة باهتة، وضوء يتبع المؤشر يعيد لها اللون */
+  function initChromaGrid() {
+    const grid = document.getElementById('oc-teachers-grid');
+    if (!grid) return;
+    grid.classList.add('oc-chroma');
+    let px = -9999, py = -9999, raf = null, inView = false, sweepT = Math.random() * 10;
+    const hoverable = window.matchMedia('(hover: hover)').matches;
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      if (!inView || document.hidden) return;
+      const rect = grid.getBoundingClientRect();
+      let gx = px, gy = py;
+      if (!hoverable || px < -1000) { /* مسح تلقائي على اللمس/قبل أول حركة */
+        if (prefersReduced()) { gx = rect.width / 2; gy = rect.height / 2; }
+        else {
+          sweepT += 0.008;
+          gx = rect.width * (0.5 + 0.42 * Math.sin(sweepT * 1.7));
+          gy = rect.height * (0.5 + 0.38 * Math.sin(sweepT * 2.3 + 1.2));
+        }
+      }
+      grid.style.setProperty('--chroma-x', gx + 'px');
+      grid.style.setProperty('--chroma-y', gy + 'px');
+      grid.querySelectorAll('.oc-teacher-card').forEach(card => {
+        const r = card.getBoundingClientRect();
+        const cx = r.left - rect.left + r.width / 2;
+        const cy = r.top - rect.top + r.height / 2;
+        const d = Math.hypot(gx - cx, gy - cy);
+        const target = Math.max(0, 1 - d / 340);
+        const cur = parseFloat(card.style.getPropertyValue('--chroma') || '0');
+        const next = cur + (target * target - cur) * 0.12;
+        card.style.setProperty('--chroma', next.toFixed(3));
+      });
+    }
+    if (hoverable) {
+      grid.addEventListener('pointermove', (e) => {
+        const r = grid.getBoundingClientRect();
+        px = e.clientX - r.left; py = e.clientY - r.top;
+      }, { passive: true });
+      grid.addEventListener('pointerleave', () => { px = -9999; py = -9999; });
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((en) => { inView = en[0].isIntersecting; }, { threshold: 0.08 }).observe(grid);
+    } else inView = true;
     raf = requestAnimationFrame(frame);
+  }
+
+  function initScrollProgress() {
+    const bar = document.getElementById('oc-scroll-progress-bar');
+    if (!bar) return;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  }
+
+  function initHeroParallax() {
+    if (prefersReduced() || window.matchMedia('(hover: none)').matches) return;
+    const visual = $('.oc-hero-visual');
+    const hero = $('.oc-hero');
+    if (!visual || !hero) return;
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+    const loop = () => {
+      cx += (tx - cx) * 0.055; cy += (ty - cy) * 0.055;
+      visual.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
+      if (Math.abs(tx - cx) > 0.08 || Math.abs(ty - cy) > 0.08) raf = requestAnimationFrame(loop);
+      else raf = null;
+    };
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * -14;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * -10;
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
   }
 
   function initSpotlightAndGlare() {
@@ -999,7 +1084,10 @@
   }
 
   function initEffects() {
-    initAurora();
+    initGalaxy();
+    initChromaGrid();
+    initScrollProgress();
+    initHeroParallax();
     initSpotlightAndGlare();
     initMagnet();
   }
