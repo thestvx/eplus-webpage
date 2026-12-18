@@ -499,10 +499,12 @@
         : `<span class="oc-initials" aria-hidden="true">${getInitials(tch.name)}</span>`;
       return `
         <article class="oc-teacher-card oc-spot" data-lang="${tch.lang}" data-initials="${getInitials(tch.name).split(' ')[0]}" style="--i:${i}">
+          <span class="oc-slot" aria-hidden="true"></span>
           <div class="oc-teacher-avatar"><div class="oc-teacher-avatar-inner">${avatar}</div></div>
           <span class="oc-teacher-lang lang-${tch.lang}">${langMeta.flag} ${langLabel}</span>
           <h3>${tch.name}</h3>
           <p class="oc-teacher-role">${role}</p>
+          <div class="oc-teacher-barcode" aria-hidden="true"></div>
         </article>`;
     }).join('');
   }
