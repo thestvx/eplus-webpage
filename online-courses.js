@@ -215,7 +215,7 @@
       oc_err_name: 'يرجى إدخال الاسم الكامل.', oc_err_phone: 'يرجى إدخال رقم هاتف صحيح.', oc_err_email: 'البريد الإلكتروني غير صحيح.',
       oc_err_lang: 'يرجى اختيار اللغة.', oc_err_pkg: 'يرجى اختيار الباقة.',
       oc_err_generic: 'حدث خطأ أثناء الإرسال. حاول مرة أخرى.',
-      oc_success: 'تم استلام طلبك بنجاح! سنتواصل معك قريباً لتأكيد التسجيل.',
+      oc_success: 'تم استلام تسجيلك وسنتواصل معك قريباً لإتمام تسجيلك',
       oc_wa_intro: 'طلب تسجيل جديد — الدروس الأونلاين (E-PLUS)',
       oc_wa_name: 'الاسم', oc_wa_phone: 'الهاتف', oc_wa_email: 'البريد', oc_wa_lang: 'اللغة',
       oc_wa_pkg: 'الباقة', oc_wa_level: 'المستوى', oc_wa_notes: 'ملاحظات'
@@ -286,7 +286,7 @@
       oc_err_name: 'Please enter your full name.', oc_err_phone: 'Please enter a valid phone number.', oc_err_email: 'Invalid email address.',
       oc_err_lang: 'Please select a language.', oc_err_pkg: 'Please select a package.',
       oc_err_generic: 'Something went wrong. Please try again.',
-      oc_success: 'Your request was received successfully! We will contact you soon to confirm.',
+      oc_success: 'Your registration was received. We will contact you soon to complete it.',
       oc_wa_intro: 'New registration request — Online Classes (E-PLUS)',
       oc_wa_name: 'Name', oc_wa_phone: 'Phone', oc_wa_email: 'Email', oc_wa_lang: 'Language',
       oc_wa_pkg: 'Package', oc_wa_level: 'Level', oc_wa_notes: 'Notes'
@@ -357,7 +357,7 @@
       oc_err_name: 'Veuillez entrer votre nom complet.', oc_err_phone: 'Veuillez entrer un numéro valide.', oc_err_email: 'Email invalide.',
       oc_err_lang: 'Veuillez choisir une langue.', oc_err_pkg: 'Veuillez choisir une formule.',
       oc_err_generic: "Erreur lors de l'envoi. Réessayez.",
-      oc_success: 'Votre demande a été reçue ! Nous vous contacterons bientôt pour confirmer.',
+      oc_success: 'Votre inscription a été reçue. Nous vous contacterons bientôt pour la finaliser.',
       oc_wa_intro: "Nouvelle demande d'inscription — Cours en ligne (E-PLUS)",
       oc_wa_name: 'Nom', oc_wa_phone: 'Téléphone', oc_wa_email: 'Email', oc_wa_lang: 'Langue',
       oc_wa_pkg: 'Formule', oc_wa_level: 'Niveau', oc_wa_notes: 'Remarques'
@@ -856,10 +856,43 @@
       saved = res.ok;
       if (!res.ok) console.error('[online] supabase insert failed', res.status, await res.text().catch(() => ''));
     } catch (e) { console.error('[online] supabase insert error', e); }
-    /* رسالة واتساب جاهزة بالبيانات أيضاً */
-    const url = 'https://wa.me/' + OC_CONFIG.whatsappNumber + '?text=' + encodeURIComponent(buildWhatsAppMessage(data));
-    window.open(url, '_blank', 'noopener');
-    return { ok: true, via: saved ? 'supabase+whatsapp' : 'whatsapp' };
+    if (!saved) throw new Error('supabase insert failed');
+    return { ok: true, via: 'supabase' };
+  }
+
+
+  /* أنيميشن نجاح التسجيل: الطائرة الورقية تطير لوسط النافذة وتتحول لعلامة صح */
+  function playSuccessAnimation(btn) {
+    const overlay = $('#oc-success-overlay');
+    const plane = $('#oc-success-plane');
+    const dialog = $('.oc-modal-dialog');
+    if (!overlay || !plane || !dialog) { showFeedback('success', t('oc_success')); return; }
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    if (prefersReduced()) {
+      overlay.classList.add('done');
+    } else {
+      const icon = btn ? btn.querySelector('i') : null;
+      const from = icon ? icon.getBoundingClientRect() : btn.getBoundingClientRect();
+      const d = dialog.getBoundingClientRect();
+      const dx = (d.left + d.width / 2) - (from.left + from.width / 2);
+      const dy = (d.top + d.height / 2 - 46) - (from.top + from.height / 2);
+      plane.style.left = (from.left - d.left) + 'px';
+      plane.style.top = (from.top - d.top) + 'px';
+      plane.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+        { transform: `translate(${dx * 0.55}px, ${dy - 90}px) rotate(-24deg) scale(1.7)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(2.6)`, opacity: 0 }
+      ], { duration: 950, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+      setTimeout(() => overlay.classList.add('done'), 880);
+    }
+    setTimeout(() => {
+      closeModal();
+      setTimeout(() => {
+        overlay.classList.remove('show', 'done');
+        overlay.setAttribute('aria-hidden', 'true');
+      }, 350);
+    }, 3000);
   }
 
   function initForm() {
@@ -874,8 +907,8 @@
       if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
       try {
         await submitRegistration(data);
-        showFeedback('success', t('oc_success'));
         form.reset();
+        playSuccessAnimation(btn);
       } catch (err) {
         console.error(err);
         showFeedback('error', t('oc_err_generic'));
