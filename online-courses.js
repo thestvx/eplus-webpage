@@ -814,18 +814,52 @@
   }
 
   async function submitRegistration(data) {
-    /* TODO: اربط الإرسال هنا لاحقاً بـ Google Sheets / Firebase / API خاص بالمركز.
-       مثال:
-       await fetch('YOUR_ENDPOINT', {
-         method: 'POST',
-         headers: { 'Content-Type': 'application/json' },
-         body: JSON.stringify(data)
-       });
-    */
-    /* مؤقتاً: فتح رسالة واتساب جاهزة بالبيانات */
+    /* الحفظ في Supabase (نفس جدول تسجيلات البرامج) — يظهر في داشبورد الأدمن
+       تحت كاتيقوري «دروس الاونلاين» ← «تسجيلات دروس الاونلاين» */
+    const SUPABASE_URL = 'https://jftfvpultaqufhsekdle.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmdGZ2cHVsdGFxdWZoc2VrZGxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NTI2NzMsImV4cCI6MjA5OTMyODY3M30.ep8b2omBGaN2qUB_XG8EE8XDhoRfAVAwnxOgEodEKBc';
+    const parts = data.name.split(/\s+/).filter(Boolean);
+    const payload = {
+      id: 'onl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      type: 'online',
+      first_name: parts[0] || data.name,
+      last_name: parts.slice(1).join(' '),
+      phone: data.phone,
+      subjects: [],
+      extra: {
+        langType: { english: 'English', french: 'French', spanish: 'Spanish' }[data.language] || data.language,
+        langLevel: data.level || '',
+        package: PACKAGES[data.billing]?.[data.package]?.name.ar || data.package,
+        packageId: data.package,
+        billing: data.billing === 'quarterly' ? 'فصلي' : 'شهري',
+        email: data.email || '',
+        notes: data.notes || '',
+        source: 'online-courses'
+      },
+      fee_amount: 0,
+      status: 'مسجل مبدئياً',
+      terms_accepted: true,
+      created_at: new Date().toISOString()
+    };
+    let saved = false;
+    try {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/program_registrations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      });
+      saved = res.ok;
+      if (!res.ok) console.error('[online] supabase insert failed', res.status, await res.text().catch(() => ''));
+    } catch (e) { console.error('[online] supabase insert error', e); }
+    /* رسالة واتساب جاهزة بالبيانات أيضاً */
     const url = 'https://wa.me/' + OC_CONFIG.whatsappNumber + '?text=' + encodeURIComponent(buildWhatsAppMessage(data));
     window.open(url, '_blank', 'noopener');
-    return { ok: true, via: 'whatsapp' };
+    return { ok: true, via: saved ? 'supabase+whatsapp' : 'whatsapp' };
   }
 
   function initForm() {

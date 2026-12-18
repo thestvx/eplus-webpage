@@ -2002,6 +2002,12 @@
         <span class="nav-label">اشتراكات الدورات</span>
         <span class="nav-badge" id="nav-badge-lang-cards">0</span>
       </div>
+      <div class="nav-section" data-nav-cat="online">دروس الاونلاين</div>
+      <div class="nav-item" data-nav="online-registrations" onclick="switchNavSection('online-registrations')">
+        <span class="nav-icon">💻</span>
+        <span class="nav-label">تسجيلات دروس الاونلاين</span>
+        <span class="nav-badge" id="nav-badge-online">0</span>
+      </div>
       <div class="nav-section" data-nav-cat="programs">تسجيلات البرامج</div>
       <div class="nav-item" data-nav="program-registrations" onclick="switchNavSection('program-registrations')">
         <span class="nav-icon">📋</span>
@@ -5397,7 +5403,7 @@
         <div class="section-header">
           <div class="section-title">
             <div class="section-icon">💻</div>
-            <span>الدورات الأونلاين</span>
+            <span>تسجيلات دروس الاونلاين</span>
           </div>
         </div>
         <div class="stats-grid" style="margin-bottom:24px">
@@ -6957,6 +6963,7 @@ window.NAV_CATS = [
   { key: 'teachers', label: 'إدارة الأساتذة', items: ['teachers'] },
   { key: 'support', label: 'الدعم المدرسي', items: ['support-registrations', 'support-teachers', 'subscriptions', 'support-finance', 'support-rooms'] },
   { key: 'languages', label: 'تسجيلات اللغات', items: ['language-registrations', 'language-subscriptions'] },
+  { key: 'online', label: 'دروس الاونلاين', items: ['online-registrations'] },
   { key: 'programs', label: 'تسجيلات البرامج', items: ['program-registrations'] },
   { key: 'communication', label: 'التواصل', items: ['msgs'] },
   { key: 'finance', label: 'المالية', items: ['finance'] },
@@ -6981,9 +6988,10 @@ window.NAV_ITEMS = {
   'program-registrations': { icon: '📋', label: 'تسجيلات البرامج' },
   'language-registrations': { icon: '🌍', label: 'تسجيلات دورات اللغات' },
   'language-subscriptions': { icon: '🎴', label: 'اشتراكات الدورات' },
+  'online-registrations': { icon: '💻', label: 'تسجيلات دروس الاونلاين' },
 };
-const NAV_FORCED_CATS = ['system', 'languages'];
-const NAV_FORCED_ITEMS = ['settings', 'language-registrations', 'language-subscriptions'];
+const NAV_FORCED_CATS = ['system', 'languages', 'online'];
+const NAV_FORCED_ITEMS = ['settings', 'language-registrations', 'language-subscriptions', 'online-registrations'];
 
 window.navLayoutDefault = () => ({
   catOrder: window.NAV_CATS.map(c => c.key),
@@ -7384,7 +7392,7 @@ window.switchNavSection = (section) => {
     if (typeof renderRegStats === 'function') renderRegStats();
     if (typeof updateSiteStats === 'function') updateSiteStats();
   }
-  ['home','announcements','summer','camp-v2','winterplus','students','teachers','finance','settings','notifications','support-registrations','support-teachers','subscriptions','support-finance','support-rooms','program-registrations','language-registrations','language-subscriptions'].forEach(s => {
+  ['home','announcements','summer','camp-v2','winterplus','students','teachers','finance','settings','notifications','support-registrations','support-teachers','subscriptions','support-finance','support-rooms','program-registrations','language-registrations','language-subscriptions','online-registrations'].forEach(s => {
     const el = document.getElementById('section-' + s);
     if (el) el.style.display = s === section ? 'block' : 'none';
   });
@@ -7413,6 +7421,9 @@ window.switchNavSection = (section) => {
   }
   if (section === 'language-subscriptions' && typeof window.lcLoadData === 'function') {
     window.lcLoadData();
+  }
+  if (section === 'online-registrations' && typeof pregLoadData === 'function') {
+    pregLoadData();
   }
   if (section === 'summer') {
     // Re-run ticket rendering to ensure all tickets show
@@ -31200,7 +31211,12 @@ function pregDetailLabel(typeKey, r) {
     return 'المستوى الدراسي: ' + (e.eduLevel || '—') + (e.levelTest ? ' · تحديد المستوى: ' + (e.levelTest === 'yes' ? 'نعم' : 'لا') : '');
   }
   if (typeKey === 'online') {
-    return (e.langType || '—') + ' · المستوى: ' + (e.langLevel || '—') + (e.levelTest ? ' · تحديد المستوى: ' + (e.levelTest === 'yes' ? 'نعم' : 'لا') : '');
+    const langAr = { English: 'الإنجليزية', French: 'الفرنسية', Spanish: 'الإسبانية', German: 'الألمانية', Italian: 'الإيطالية', Turkish: 'التركية' };
+    return (langAr[e.langType] || e.langType || '—')
+      + (e.package ? ' · باقة ' + e.package + (e.billing ? ' (' + e.billing + ')' : '') : '')
+      + ' · المستوى: ' + (e.langLevel || '—')
+      + (e.levelTest ? ' · تحديد المستوى: ' + (e.levelTest === 'yes' ? 'نعم' : 'لا') : '')
+      + (e.email ? ' · ' + e.email : '');
   }
   if (typeKey === 'takwini') {
     return [e.course, e.courseLevel, e.courseMode].filter(Boolean).join(' · ') || '—';
