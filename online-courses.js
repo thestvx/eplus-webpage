@@ -655,6 +655,7 @@
     const isQ = currentBilling === 'quarterly';
     sw.classList.toggle('active', isQ);
     sw.setAttribute('aria-checked', isQ ? 'true' : 'false');
+    $$('.oc-billing-label').forEach((lb, i) => lb.classList.toggle('active', isQ ? i === 1 : i === 0));
   }
 
   function initBilling() {
