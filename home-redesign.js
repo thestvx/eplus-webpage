@@ -263,3 +263,179 @@
     });
   }
 })();
+
+/* ═══════════ فريق الأساتذة: CircularGallery بكل أساتذة المركز ═══════════
+   البيانات من SubjectService (نفس مصدر تسجيلات الدعم وداشبورد الأدمن —
+   قسم الاشتراكات الشهرية) فتبقى متزامنة تلقائياً. */
+(function () {
+  'use strict';
+  var grid = document.querySelector('.ep-teachers-grid');
+  if (!grid) return;
+  if (!window.SUPPORT_STREAMS) { /* subjectService.js يُحمَّل بعدنا */
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.SUPPORT_STREAMS && document.querySelector('.ep-teachers-grid')) initTeachersGallery();
+    });
+    return;
+  }
+  initTeachersGallery();
+  function initTeachersGallery() {
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* تجميع كل الأساتذة بدون تكرار مع موادهم ومستوياتهم */
+  var map = new Map();
+  function add(list, level) {
+    (list || []).forEach(function (p) {
+      if (!map.has(p.teacher)) map.set(p.teacher, { name: p.teacher, subjects: new Set(), levels: new Set() });
+      var t = map.get(p.teacher);
+      t.subjects.add(p.subject.replace(/\s*\(\s*دورة\s*\)/, '')
+        .replace('العلوم الفيزيائية والتكنولوجيا', 'العلوم الفيزيائية')
+        .replace(/^اجتماعيات$/, 'الاجتماعيات'));
+      t.levels.add(level);
+    });
+  }
+  Object.values(window.SUPPORT_STREAMS).forEach(function (l) { add(l, 'ثانوي'); });
+  add(window.SUPPORT_MIDDLE_SCHOOL, 'متوسط');
+  add(window.SUPPORT_MIDDLE_LOW, 'متوسط');
+  Object.values(window.SUPPORT_PRIMARY || {}).forEach(function (l) { add(l, 'ابتدائي'); });
+  Object.values(window.SUPPORT_SECONDARY || {}).forEach(function (streams) {
+    Object.values(streams).forEach(function (l) { add(l, 'ثانوي'); });
+  });
+  var teachers = Array.from(map.values());
+  if (!teachers.length) return;
+
+  var ICONS = [
+    [/رياضيات/, 'fa-square-root-variable'], [/فيزيائية/, 'fa-atom'],
+    [/طبيعة|حياة/, 'fa-leaf'], [/فرنسية/, 'fa-language'],
+    [/إنجليزية|انجليزية/, 'fa-globe'], [/عربية/, 'fa-book-open'],
+    [/ألمانية/, 'fa-landmark'], [/إسبانية/, 'fa-sun'],
+    [/فلسفة/, 'fa-brain'], [/إسلامية/, 'fa-moon'],
+    [/اجتماعيات/, 'fa-earth-africa'], [/محاسبة|اقتصاد/, 'fa-calculator'],
+    [/هندسة/, 'fa-gears'], [/لغات/, 'fa-comments']
+  ];
+  var TINTS = ['#c8a84b', '#0a8acb', '#14b8a6', '#a78bfa', '#f472b6', '#38bdf8', '#f59e0b', '#34d399'];
+  function iconFor(subjects) {
+    var s = Array.from(subjects).join(' ');
+    for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(s)) return ICONS[i][1];
+    return 'fa-chalkboard-user';
+  }
+
+  var host = document.createElement('div');
+  host.className = 'hr-cg';
+  host.innerHTML =
+    '<div class="hr-cg-viewport">' + teachers.map(function (t, i) {
+      var tint = TINTS[i % TINTS.length];
+      return '<article class="hr-cg-card" style="--hr-tint:' + tint + '66;--hr-tint-solid:' + tint + '">' +
+        '<div class="hr-cg-top">' +
+          '<span class="hr-cg-level">' + Array.from(t.levels).join(' · ') + '</span>' +
+          '<i class="fa-solid ' + iconFor(t.subjects) + ' hr-cg-icon" aria-hidden="true"></i>' +
+          '<div class="hr-cg-avatar">' + t.name.trim()[0] + '</div>' +
+        '</div>' +
+        '<div class="hr-cg-body">' +
+          '<h3 class="hr-cg-name">' + t.name + '</h3>' +
+          '<div class="hr-cg-subjects">' + Array.from(t.subjects).map(function (s) {
+            return '<span>' + s + '</span>';
+          }).join('') + '</div>' +
+          '<div class="hr-cg-brand">E-PLUS CENTER</div>' +
+        '</div></article>';
+    }).join('') + '</div>' +
+    '<div class="hr-cg-controls">' +
+      '<button type="button" class="hr-cg-btn hr-cg-prev" aria-label="السابق"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>' +
+      '<div class="hr-cg-counter"><b>1</b> / ' + teachers.length + '</div>' +
+      '<button type="button" class="hr-cg-btn hr-cg-next" aria-label="التالي"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>' +
+    '</div>';
+  grid.replaceWith(host);
+
+  var cards = Array.from(host.querySelectorAll('.hr-cg-card'));
+  var counter = host.querySelector('.hr-cg-counter b');
+  var count = cards.length;
+  var pos = 0, target = 0, velocity = 0, mode = 'auto';
+  var dragging = false, lastX = 0, lastT = 0, hovering = false, visible = true, resumeAt = 0;
+  var lastFrame = performance.now();
+
+  function spacing() { return Math.min(262, Math.max(172, host.clientWidth * 0.34)); }
+  function norm(o) {
+    o = ((o % count) + count) % count;
+    return o > count / 2 ? o - count : o;
+  }
+  function layout() {
+    var sp = spacing();
+    cards.forEach(function (card, i) {
+      var o = norm(i - pos), ao = Math.abs(o);
+      card.style.transform =
+        'translate(-50%,-50%) translate(' + (o * sp).toFixed(1) + 'px,' + (Math.pow(ao, 1.65) * 17).toFixed(1) + 'px)' +
+        ' rotateY(' + Math.max(-54, Math.min(54, -o * 17)).toFixed(2) + 'deg)' +
+        ' rotateZ(' + (o * 2.4).toFixed(2) + 'deg)' +
+        ' scale(' + (1 - Math.min(0.3, ao * 0.095)).toFixed(3) + ')';
+      card.style.opacity = ao > 3.4 ? '0' : String(Math.max(0.25, 1 - ao * 0.22));
+      card.style.zIndex = String(100 - Math.round(ao * 10));
+      card.style.pointerEvents = ao > 3.4 ? 'none' : '';
+      card.style.filter = 'brightness(' + (1 - Math.min(0.38, ao * 0.13)).toFixed(3) + ') saturate(' + (1 - Math.min(0.45, ao * 0.16)).toFixed(3) + ')';
+      card.classList.toggle('hr-cg-active', ao < 0.5);
+    });
+    counter.textContent = String(((Math.round(pos) % count) + count) % count + 1);
+  }
+  function frame(now) {
+    var dt = Math.min(50, now - lastFrame);
+    lastFrame = now;
+    var paused = reduced || dragging || hovering || !visible || document.hidden || now < resumeAt;
+    if (mode === 'auto' && !paused) pos += dt / 2900;
+    else if (mode === 'inertia') {
+      pos += velocity * dt;
+      velocity *= Math.pow(0.94, dt / 16.7);
+      if (Math.abs(velocity) < 0.00035) { mode = 'snap'; target = Math.round(pos); }
+    } else if (mode === 'snap') {
+      pos += (target - pos) * Math.min(1, dt / 130);
+      if (Math.abs(target - pos) < 0.002) { pos = target; mode = 'auto'; resumeAt = now + 1600; }
+    }
+    layout();
+    requestAnimationFrame(frame);
+  }
+  layout();
+  requestAnimationFrame(frame);
+
+  var viewport = host.querySelector('.hr-cg-viewport');
+  viewport.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    dragging = true; lastX = e.clientX; lastT = performance.now(); velocity = 0; mode = 'drag';
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp, { once: true });
+  });
+  function onMove(e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, now = performance.now();
+    var dPos = -dx / spacing();
+    pos += dPos;
+    velocity = dPos / Math.max(1, now - lastT);
+    lastX = e.clientX; lastT = now;
+    layout();
+  }
+  function onUp() {
+    dragging = false;
+    window.removeEventListener('pointermove', onMove);
+    mode = Math.abs(velocity) > 0.0006 ? 'inertia' : 'snap';
+    if (mode === 'snap') target = Math.round(pos);
+  }
+  viewport.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    pos += e.deltaX / spacing() * 0.6;
+    mode = 'snap'; target = Math.round(pos);
+    resumeAt = performance.now() + 1600;
+    layout();
+  }, { passive: false });
+  function step(d) { target = Math.round(pos) + d; mode = 'snap'; }
+  host.querySelector('.hr-cg-prev').addEventListener('click', function () {
+    step(document.documentElement.dir === 'rtl' ? 1 : -1);
+  });
+  host.querySelector('.hr-cg-next').addEventListener('click', function () {
+    step(document.documentElement.dir === 'rtl' ? -1 : 1);
+  });
+  host.addEventListener('pointerenter', function () { hovering = true; });
+  host.addEventListener('pointerleave', function () { hovering = false; resumeAt = performance.now() + 700; });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }, { threshold: 0.12 })
+      .observe(host);
+  }
+  window.addEventListener('resize', layout);
+  }
+})();
