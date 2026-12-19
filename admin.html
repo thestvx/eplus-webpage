@@ -5407,7 +5407,7 @@
           <div class="stat-card"><div class="stat-card-glow"></div><div class="stat-top"><div class="stat-icon-wrap" style="background:var(--primary-light)">📋</div></div><div class="stat-num" id="preg-online-total">0</div><div class="stat-label">إجمالي التسجيلات</div></div>
           <div class="stat-card"><div class="stat-card-glow"></div><div class="stat-top"><div class="stat-icon-wrap" style="background:var(--accent-soft)">🟡</div></div><div class="stat-num" id="preg-online-initial" style="color:var(--warning)">0</div><div class="stat-label">مسجل مبدئياً</div></div>
           <div class="stat-card"><div class="stat-card-glow"></div><div class="stat-top"><div class="stat-icon-wrap" style="background:var(--success-soft)">🟢</div></div><div class="stat-num" id="preg-online-confirmed" style="color:var(--success)">0</div><div class="stat-label">مسجل نهائياً</div></div>
-          <div class="stat-card"><div class="stat-card-glow"></div><div class="stat-top"><div class="stat-icon-wrap" style="background:rgba(124,58,237,0.1)">💰</div></div><div class="stat-num" id="preg-online-fees">0</div><div class="stat-label">الرسوم المحصلة (دج)</div></div>
+          <div class="stat-card"><div class="stat-card-glow"></div><div class="stat-top"><div class="stat-icon-wrap" style="background:rgba(124,58,237,0.1)">🎯</div></div><div class="stat-num" id="preg-online-fees">0</div><div class="stat-label">أكملوا اختبار المستوى</div></div>
         </div>
         <div class="panel" style="padding:16px 20px;margin-bottom:16px">
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
@@ -5446,7 +5446,7 @@
         </div>
         <div class="panel" style="padding:0;overflow:auto">
           <table class="tbl" id="preg-online-table" style="min-width:860px">
-            <thead><tr><th>#</th><th>الاسم الكامل</th><th>الهاتف</th><th>تفاصيل البرنامج</th><th>تاريخ الميلاد</th><th>تاريخ التسجيل</th><th>الحالة</th><th>الرسوم</th><th>إجراءات</th></tr></thead>
+            <thead><tr><th>#</th><th>الاسم الكامل</th><th>الهاتف</th><th>اللغة</th><th>الباقة</th><th>المستوى</th><th>تاريخ التسجيل</th><th>الحالة</th><th>إجراءات</th></tr></thead>
             <tbody id="preg-online-tbody"></tbody>
           </table>
         </div>
@@ -5547,7 +5547,7 @@
               <label class="form-label">الهاتف</label>
               <input class="inp" id="preg-edit-phone" style="width:100%;padding:10px" />
             </div>
-            <div>
+            <div id="preg-edit-address-wrap">
               <label class="form-label">العنوان</label>
               <input class="inp" id="preg-edit-address" style="width:100%;padding:10px" />
             </div>
@@ -5558,7 +5558,7 @@
                 <option value="مسجل نهائياً">🟢 مسجل نهائياً</option>
               </select>
             </div>
-            <div>
+            <div id="preg-edit-fee-wrap">
               <label class="form-label">رسوم التسجيل (دج)</label>
               <input class="inp" id="preg-edit-fee" type="number" min="0" style="width:100%;padding:10px" />
             </div>
@@ -31200,6 +31200,19 @@ function pregDateTime(d) {
   catch (e) { return d; }
 }
 
+
+const PREG_ONLINE_LANG = { English: '🇬🇧 الإنجليزية', French: '🇫🇷 الفرنسية', Spanish: '🇪🇸 الإسبانية', German: '🇩🇪 الألمانية', Italian: '🇮🇹 الإيطالية', Turkish: '🇹🇷 التركية' };
+const PREG_ONLINE_LEVEL = { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدّم', not_sure: 'غير متأكد' };
+function pregOnlineLevel(e) {
+  return e.placementLevel || PREG_ONLINE_LEVEL[e.langLevel] || e.langLevel || '—';
+}
+function pregOnlineLevelBadge(e) {
+  const lvl = pregOnlineLevel(e);
+  if (lvl === '—') return '<span style="color:var(--text-muted);font-size:12px">—</span>';
+  const score = e.placementScore ? ' <span style="font-size:11px;color:var(--text-muted);font-weight:700" dir="ltr">(' + pregEsc(e.placementScore) + ')</span>' : '';
+  return '<span style="display:inline-flex;align-items:center;padding:4px 12px;border-radius:99px;background:rgba(124,58,237,0.1);color:#7c3aed;border:1px solid rgba(124,58,237,0.3);font-size:12px;font-weight:900" dir="ltr">' + pregEsc(lvl) + '</span>' + score;
+}
+
 function pregDetailLabel(typeKey, r) {
   const e = (r && r.extra) || {};
   if (typeKey === 'vip') {
@@ -31215,12 +31228,10 @@ function pregDetailLabel(typeKey, r) {
     return 'المستوى الدراسي: ' + (e.eduLevel || '—') + (e.levelTest ? ' · تحديد المستوى: ' + (e.levelTest === 'yes' ? 'نعم' : 'لا') : '');
   }
   if (typeKey === 'online') {
-    const langAr = { English: 'الإنجليزية', French: 'الفرنسية', Spanish: 'الإسبانية', German: 'الألمانية', Italian: 'الإيطالية', Turkish: 'التركية' };
-    return (langAr[e.langType] || e.langType || '—')
+    return (PREG_ONLINE_LANG[e.langType] || e.langType || '—')
       + (e.package ? ' · باقة ' + e.package + (e.billing ? ' (' + e.billing + ')' : '') : '')
-      + ' · المستوى: ' + (e.langLevel || '—')
-      + (e.placementLevel ? ' · اختبار المستوى: ' + e.placementLevel + (e.placementScore ? ' (' + e.placementScore + ')' : '') : (e.levelTest ? ' · تحديد المستوى: ' + (e.levelTest === 'yes' ? 'نعم' : 'لا') : ''))
-      + (e.email ? ' · ' + e.email : '');
+      + ' · المستوى: ' + pregOnlineLevel(e)
+      + (e.placementScore ? ' (' + e.placementScore + ')' : '');
   }
   if (typeKey === 'takwini') {
     return [e.course, e.courseLevel, e.courseMode].filter(Boolean).join(' · ') || '—';
@@ -31264,7 +31275,9 @@ function pregUpdateStats(typeKey, rows) {
   document.getElementById('preg-' + typeKey + '-total').textContent = rows.length;
   document.getElementById('preg-' + typeKey + '-initial').textContent = rows.length - confirmed;
   document.getElementById('preg-' + typeKey + '-confirmed').textContent = confirmed;
-  document.getElementById('preg-' + typeKey + '-fees').textContent = fees ? fees.toLocaleString('ar-DZ') : '0';
+  document.getElementById('preg-' + typeKey + '-fees').textContent = typeKey === 'online'
+    ? rows.filter(r2 => (r2.extra || {}).placementLevel).length
+    : (fees ? fees.toLocaleString('ar-DZ') : '0');
 }
 
 function pregRenderTable(typeKey) {
@@ -31297,6 +31310,21 @@ function pregRenderTable(typeKey) {
       ? ' <span style="display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:99px;background:rgba(124,58,237,0.1);color:#7c3aed;border:1px solid rgba(124,58,237,0.25);font-size:10px;font-weight:800;margin-inline-start:4px">🎁 بدون رسوم</span>'
       : '';
     const name = ((r.last_name || '') + ' ' + (r.first_name || '')).trim() || '—';
+    if (typeKey === 'online') {
+      const e = r.extra || {};
+      return '<tr ondblclick="pregShowDetail(\'online\',\'' + r.id + '\')" style="cursor:pointer" title="انقر مرتين لعرض التفاصيل">'
+        + '<td style="font-size:11px;color:var(--text-muted);font-weight:700">' + rowNum + '</td>'
+        + '<td><div style="font-weight:800">' + pregEsc(name) + '</div>'
+        + (e.email ? '<div style="font-size:11.5px;color:var(--text-muted);direction:ltr;text-align:right">' + pregEsc(e.email) + '</div>' : '') + '</td>'
+        + '<td style="direction:ltr;text-align:right;font-family:monospace;white-space:nowrap">' + pregEsc(r.phone || '') + '</td>'
+        + '<td style="font-size:12.5px;font-weight:700;white-space:nowrap">' + pregEsc(PREG_ONLINE_LANG[e.langType] || e.langType || '—') + '</td>'
+        + '<td style="font-size:12.5px;white-space:nowrap">' + (e.package ? pregEsc(e.package) + (e.billing ? ' <span style="color:var(--text-muted);font-size:11.5px">(' + pregEsc(e.billing) + ')</span>' : '') : '—') + '</td>'
+        + '<td style="white-space:nowrap">' + pregOnlineLevelBadge(e) + '</td>'
+        + '<td style="font-size:12px;white-space:nowrap">' + pregEsc(pregDate(r.created_at)) + '</td>'
+        + '<td>' + statusBadge + '</td>'
+        + '<td><button class="tbl-action" onclick="pregShowDetail(\'online\',\'' + r.id + '\')" style="padding:5px 12px">👁️ عرض</button></td>'
+        + '</tr>';
+    }
     return '<tr ondblclick="pregShowDetail(\'' + typeKey + '\',\'' + r.id + '\')" style="cursor:pointer" title="انقر مرتين لعرض التفاصيل">'
       + '<td style="font-size:11px;color:var(--text-muted);font-weight:700">' + rowNum + '</td>'
       + '<td style="font-weight:800">' + pregEsc(name) + '</td>'
@@ -31388,7 +31416,9 @@ function pregShowDetail(typeKey, id) {
     : '<div class="sr-detail-empty">لا توجد مواد محددة</div>';
 
   let actions = '';
-  if (isInitial) {
+  if (typeKey === 'online' && isInitial) {
+    actions += '<button class="tbl-action" onclick="pregConfirmFree(\'' + typeKey + '\',\'' + r.id + '\')" style="border-color:rgba(16,185,129,0.3);color:#059669;font-weight:800;padding:8px 20px;font-size:12px">✅ تأكيد التسجيل النهائي</button>';
+  } else if (isInitial) {
     actions += '<button class="tbl-action" onclick="pregConfirm(\'' + typeKey + '\',\'' + r.id + '\')" style="border-color:rgba(16,185,129,0.3);color:#059669;font-weight:800;padding:8px 20px;font-size:12px">✅ تأكيد وقبض الرسوم</button>';
     actions += '<button class="tbl-action" onclick="pregConfirmFree(\'' + typeKey + '\',\'' + r.id + '\')" style="border-color:rgba(245,158,11,0.3);color:#d97706;font-weight:800;padding:8px 20px;font-size:12px">🎁 تأكيد بدون رسوم</button>';
   } else {
@@ -31407,6 +31437,36 @@ function pregShowDetail(typeKey, id) {
     + '<span class="sr-detail-status-badge" style="' + statusBg + '">' + pregEsc(r.status || '') + '</span>'
     + '</div>';
 
+  if (typeKey === 'online') {
+    const skillNames = { grammar: 'القواعد', vocab: 'المفردات', reading: 'القراءة', listening: 'الاستماع' };
+    const skills = (e.placementSkills && typeof e.placementSkills === 'object') ? e.placementSkills : null;
+    html += '<div class="sr-detail-grid">'
+      + '<div class="sr-detail-cell"><span class="sr-detail-label">رقم الهاتف</span><span class="sr-detail-val" dir="ltr">' + pregEsc(r.phone || '—') + '</span></div>'
+      + '<div class="sr-detail-cell"><span class="sr-detail-label">البريد الإلكتروني</span><span class="sr-detail-val" dir="ltr">' + pregEsc(e.email || '—') + '</span></div>'
+      + '<div class="sr-detail-cell"><span class="sr-detail-label">اللغة المطلوبة</span><span class="sr-detail-val">' + pregEsc(PREG_ONLINE_LANG[e.langType] || e.langType || '—') + '</span></div>'
+      + '<div class="sr-detail-cell"><span class="sr-detail-label">الباقة</span><span class="sr-detail-val">' + (e.package ? pregEsc(e.package) + (e.billing ? ' · ' + pregEsc(e.billing) : '') : '—') + '</span></div>'
+      + '<div class="sr-detail-cell"><span class="sr-detail-label">المستوى</span><span class="sr-detail-val">' + pregOnlineLevelBadge(e) + '</span></div>'
+      + '<div class="sr-detail-cell"><span class="sr-detail-label">اختبار تحديد المستوى</span><span class="sr-detail-val">' + (e.placementLevel ? '✅ أُكمل · ' + pregEsc(e.placementLevel) + (e.placementScore ? ' (' + pregEsc(e.placementScore) + ')' : '') : 'لم يُجرَ') + '</span></div>'
+      + '<div class="sr-detail-cell"><span class="sr-detail-label">تاريخ التسجيل</span><span class="sr-detail-val">' + pregEsc(pregDateTime(r.created_at)) + '</span></div>'
+      + '<div class="sr-detail-cell"><span class="sr-detail-label">المصدر</span><span class="sr-detail-val">صفحة الدروس الأونلاين</span></div>'
+      + '</div>';
+    if (skills) {
+      html += '<div class="sr-detail-block-title">نتيجة اختبار المستوى حسب المهارة</div>'
+        + '<div style="display:grid;gap:10px;margin-bottom:6px">'
+        + Object.keys(skillNames).filter(k => skills[k]).map(k => {
+            const s = skills[k];
+            const pct = s.total ? Math.round((s.correct / s.total) * 100) : 0;
+            return '<div style="display:flex;align-items:center;gap:12px">'
+              + '<span style="width:86px;font-weight:800;font-size:13px">' + skillNames[k] + '</span>'
+              + '<span style="flex:1;height:9px;border-radius:99px;background:rgba(124,58,237,0.12);overflow:hidden"><span style="display:block;height:100%;width:' + pct + '%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#a78bfa)"></span></span>'
+              + '<span style="font-size:12px;font-weight:800;color:var(--text-muted)" dir="ltr">' + s.correct + '/' + s.total + '</span></div>';
+          }).join('')
+        + '</div>';
+    }
+    if (e.notes) {
+      html += '<div class="sr-detail-block-title">ملاحظات الطالب</div><div class="sr-detail-empty" style="text-align:right">' + pregEsc(e.notes) + '</div>';
+    }
+  } else {
   html += '<div class="sr-detail-grid">'
     + '<div class="sr-detail-cell"><span class="sr-detail-label">رقم الهاتف</span><span class="sr-detail-val" dir="ltr">' + pregEsc(r.phone || '—') + '</span></div>'
     + '<div class="sr-detail-cell"><span class="sr-detail-label">تاريخ الميلاد</span><span class="sr-detail-val">' + pregEsc(r.birth_date || '—') + '</span></div>'
@@ -31417,6 +31477,7 @@ function pregShowDetail(typeKey, id) {
     + '<div class="sr-detail-cell"><span class="sr-detail-label">تاريخ التسجيل</span><span class="sr-detail-val">' + pregEsc(pregDateTime(r.created_at)) + '</span></div>'
     + '<div class="sr-detail-cell"><span class="sr-detail-label">رسوم التسجيل</span><span class="sr-detail-val">' + ((r.fee_amount === 0 || r.fee_amount === null) ? '🎁 بدون رسوم' : pregEsc(r.fee_amount) + ' دج') + '</span></div>'
     + '</div>';
+  }
 
   if (e.motivation) {
     html += '<div class="sr-detail-block-title">ما الذي دفعك للاختيار؟</div><div class="sr-detail-empty" style="text-align:right">' + pregEsc(e.motivation) + '</div>';
@@ -31523,6 +31584,9 @@ function pregEdit(typeKey, id) {
   document.getElementById('preg-edit-address').value = r.address || '';
   document.getElementById('preg-edit-status').value = r.status || 'مسجل مبدئياً';
   document.getElementById('preg-edit-fee').value = (r.fee_amount === null || r.fee_amount === undefined) ? 500 : r.fee_amount;
+  const isOnline = typeKey === 'online';
+  document.getElementById('preg-edit-address-wrap').style.display = isOnline ? 'none' : '';
+  document.getElementById('preg-edit-fee-wrap').style.display = isOnline ? 'none' : '';
   document.getElementById('preg-edit-modal').classList.add('open');
 }
 
@@ -31537,7 +31601,7 @@ async function pregSaveEdit() {
     phone: document.getElementById('preg-edit-phone').value.trim(),
     address: document.getElementById('preg-edit-address').value.trim(),
     status: document.getElementById('preg-edit-status').value,
-    fee_amount: (isNaN(fee) || fee < 0) ? 500 : fee
+    fee_amount: pregCurrentType === 'online' ? 0 : ((isNaN(fee) || fee < 0) ? 500 : fee)
   };
   try {
     const res = await pregFetch(PREG_URL + '/rest/v1/' + PREG_TABLE + '?id=eq.' + encodeURIComponent(pregCurrentId), {
@@ -31562,6 +31626,23 @@ function pregRefresh(typeKey) {
 }
 
 function pregExportCSV(typeKey) {
+  if (typeKey === 'online') {
+    const headers = ['الحالة', 'ID', 'اللقب', 'الاسم', 'الهاتف', 'البريد الإلكتروني', 'اللغة', 'الباقة', 'الدفع', 'المستوى', 'نتيجة الاختبار', 'ملاحظات', 'تاريخ التسجيل'];
+    const rows = pregRows(typeKey).map(r => {
+      const e = r.extra || {};
+      return [r.status, r.id, r.last_name, r.first_name, r.phone, e.email || '', PREG_ONLINE_LANG[e.langType] || e.langType || '', e.package || '', e.billing || '', pregOnlineLevel(e), e.placementScore || '', e.notes || '', r.created_at];
+    });
+    let csv = '\uFEFF' + headers.join(';') + '\n';
+    csv += rows.map(row => row.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'online-registrations.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    return;
+  }
   const headers = ['الحالة', 'ID', 'اللقب', 'الاسم', 'الهاتف', 'تاريخ الميلاد', 'العنوان', 'ولي الأمر', 'هاتف ولي الأمر', 'المادة', 'الأستاذ', 'تفاصيل البرنامج', 'الرسوم', 'تاريخ التسجيل'];
   const rows = pregRows(typeKey).map(r => {
     const sub = (Array.isArray(r.subjects) && r.subjects[0]) ? (r.subjects[0].subject || '') : '';
