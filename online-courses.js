@@ -586,7 +586,7 @@
     const grid = $('#oc-teachers-grid');
     if (!grid) return;
     const items = filter === 'all' ? TEACHERS : TEACHERS.filter(tch => tch.lang === filter);
-    grid.innerHTML = items.map((tch, i) => {
+    grid.innerHTML = '<div class="oc-cg-viewport">' + items.map((tch, i) => {
       const langMeta = LANG_LABEL[tch.lang];
       const role = tch.role[currentLang] || tch.role.ar;
       const langLabel = langMeta[currentLang] || langMeta.ar;
@@ -618,8 +618,178 @@
             </div>
           </div>
         </article>`;
-    }).join('');
+    }).join('') + '</div>'
+      + '<div class="oc-cg-controls">'
+      + '<button type="button" class="oc-cg-btn oc-cg-prev" aria-label="السابق"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>'
+      + '<div class="oc-cg-dots">' + items.map((tch, i) =>
+          '<button type="button" class="oc-cg-dot" aria-label="' + tch.name + '"></button>').join('') + '</div>'
+      + '<button type="button" class="oc-cg-btn oc-cg-next" aria-label="التالي"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>'
+      + '</div>';
     initTiltCards(grid);
+    initCircularGallery(grid, items.length);
+  }
+
+
+  /* CircularGallery (React Bits port, vanilla): معرض دائري منحني يدور تلقائياً
+     لعرض كل الأساتذة، مع سحب/عجلة/أسهم وإيقاف عند التمرير أو قلب البطاقة */
+  function initCircularGallery(grid, count) {
+    if (grid._cgCancel) grid._cgCancel();
+    const cards = Array.from(grid.querySelectorAll('.oc-teacher-card'));
+    const dots = Array.from(grid.querySelectorAll('.oc-cg-dot'));
+    if (!cards.length) return;
+    const wrap = count >= 4;
+    let pos = wrap ? 0 : (count - 1) / 2;
+    let target = pos, velocity = 0, mode = 'auto', dir = 1;
+    let dragging = false, dragMoved = 0, lastX = 0, lastT = 0;
+    let hovering = false, focused = false, visible = true, resumeAt = 0;
+    let raf = null, lastFrame = performance.now(), cancelled = false;
+    const reduced = prefersReduced();
+
+    const spacing = () => Math.min(258, Math.max(168, grid.clientWidth * 0.34));
+    const norm = (o) => {
+      if (!wrap) return o;
+      o = ((o % count) + count) % count;
+      return o > count / 2 ? o - count : o;
+    };
+    function layout() {
+      const sp = spacing();
+      cards.forEach((card, i) => {
+        const o = norm(i - pos);
+        const ao = Math.abs(o);
+        const x = o * sp;
+        const y = Math.pow(ao, 1.65) * 17;
+        const rotY = Math.max(-54, Math.min(54, -o * 17));
+        const rotZ = o * 2.4;
+        const scale = 1 - Math.min(0.3, ao * 0.095);
+        card.style.transform =
+          `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.style.opacity = ao > 3.4 ? '0' : String(Math.max(0.25, 1 - ao * 0.22));
+        card.style.zIndex = String(100 - Math.round(ao * 10));
+        card.style.pointerEvents = ao > 3.4 ? 'none' : '';
+        card.style.filter = `brightness(${(1 - Math.min(0.38, ao * 0.13)).toFixed(3)}) saturate(${(1 - Math.min(0.45, ao * 0.16)).toFixed(3)})`;
+        card.classList.toggle('oc-cg-active', ao < 0.5);
+      });
+      const active = ((Math.round(pos) % count) + count) % count;
+      dots.forEach((d, i) => d.classList.toggle('active', i === active));
+    }
+    function anyFlipped() { return !!grid.querySelector('.oc-teacher-card.flipped'); }
+    function frame(now) {
+      if (cancelled) return;
+      const dt = Math.min(50, now - lastFrame);
+      lastFrame = now;
+      const paused = reduced || dragging || hovering || focused || !visible ||
+        document.hidden || anyFlipped() || now < resumeAt || count < 2;
+      if (mode === 'auto' && !paused) {
+        pos += dir * (dt / 2900); /* بطاقة كل ~2.9 ثانية */
+        if (!wrap && (pos > count - 1 || pos < 0)) {
+          pos = Math.max(0, Math.min(count - 1, pos));
+          dir *= -1;
+          resumeAt = now + 900;
+        }
+      } else if (mode === 'inertia') {
+        pos += velocity * dt;
+        velocity *= Math.pow(0.94, dt / 16.7);
+        if (Math.abs(velocity) < 0.00035) { mode = 'snap'; target = Math.round(pos); }
+      } else if (mode === 'snap') {
+        pos += (target - pos) * Math.min(1, dt / 130);
+        if (Math.abs(target - pos) < 0.002) { pos = target; mode = 'auto'; resumeAt = now + 1600; }
+      }
+      if (!wrap) pos = Math.max(-0.35, Math.min(count - 0.65, pos));
+      layout();
+      raf = requestAnimationFrame(frame);
+    }
+    layout();
+    raf = requestAnimationFrame(frame);
+
+    const viewport = grid.querySelector('.oc-cg-viewport');
+    const onDown = (e) => {
+      if (count < 2 || e.button > 0) return;
+      dragging = true; dragMoved = 0; lastX = e.clientX; lastT = performance.now();
+      velocity = 0; mode = 'drag';
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp, { once: true });
+    };
+    const onMove = (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      dragMoved += Math.abs(dx);
+      const now = performance.now();
+      const dPos = -dx / spacing();
+      pos += dPos;
+      velocity = dPos / Math.max(1, now - lastT);
+      lastX = e.clientX; lastT = now;
+      layout();
+    };
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      grid.dataset.cgSuppressClick = dragMoved > 7 ? '1' : '';
+      mode = Math.abs(velocity) > 0.0006 ? 'inertia' : 'snap';
+      if (mode === 'snap') target = Math.round(pos);
+      if (!wrap) target = Math.max(0, Math.min(count - 1, target));
+    };
+    const onWheel = (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      pos += e.deltaX / spacing() * 0.6;
+      mode = 'snap'; target = Math.round(pos);
+      resumeAt = performance.now() + 1600;
+      layout();
+    };
+    const goTo = (idx) => {
+      if (wrap) {
+        const cur = ((Math.round(pos) % count) + count) % count;
+        let delta = idx - cur;
+        if (delta > count / 2) delta -= count;
+        if (delta < -count / 2) delta += count;
+        target = Math.round(pos) + delta;
+      } else target = Math.max(0, Math.min(count - 1, idx));
+      mode = 'snap';
+    };
+    const step = (d) => { target = Math.round(pos) + d; if (!wrap) target = Math.max(0, Math.min(count - 1, target)); mode = 'snap'; };
+    const prevBtn = grid.querySelector('.oc-cg-prev');
+    const nextBtn = grid.querySelector('.oc-cg-next');
+    const onPrev = () => step(document.documentElement.dir === 'rtl' ? 1 : -1);
+    const onNext = () => step(document.documentElement.dir === 'rtl' ? -1 : 1);
+    prevBtn?.addEventListener('click', onPrev);
+    nextBtn?.addEventListener('click', onNext);
+    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+    viewport?.addEventListener('pointerdown', onDown);
+    viewport?.addEventListener('pointercancel', onUp);
+    viewport?.addEventListener('wheel', onWheel, { passive: false });
+    const onEnter = () => { hovering = true; };
+    const onLeave = () => { hovering = false; resumeAt = performance.now() + 700; };
+    const onFocusIn = () => { focused = true; };
+    const onFocusOut = () => { focused = false; resumeAt = performance.now() + 700; };
+    const onKey = (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(document.documentElement.dir === 'rtl' ? 1 : -1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(document.documentElement.dir === 'rtl' ? -1 : 1); }
+    };
+    const onClickCapture = (e) => {
+      if (grid.dataset.cgSuppressClick) {
+        e.preventDefault(); e.stopPropagation();
+        grid.dataset.cgSuppressClick = '';
+      }
+    };
+    grid.addEventListener('pointerenter', onEnter);
+    grid.addEventListener('pointerleave', onLeave);
+    grid.addEventListener('focusin', onFocusIn);
+    grid.addEventListener('focusout', onFocusOut);
+    grid.addEventListener('keydown', onKey);
+    grid.addEventListener('click', onClickCapture, true);
+    let io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }, { threshold: 0.15 });
+      io.observe(grid);
+    }
+    const onResize = () => layout();
+    window.addEventListener('resize', onResize);
+    grid._cgCancel = () => {
+      cancelled = true;
+      if (raf) cancelAnimationFrame(raf);
+      io?.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
   }
 
   /* TiltedCard (React Bits port): 3D tilt + glare + flip on click */
