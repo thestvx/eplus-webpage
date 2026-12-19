@@ -169,18 +169,13 @@
   else initGsap();
 })();
 
-/* ═══════════ V2: ترتيب مخالف + React Bits ports ═══════════ */
+/* ═══════════ حركات React Bits فقط ═══════════ */
 (function () {
   'use strict';
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-  /* أرقام شبحية للأقسام */
-  document.querySelectorAll('.ep-section-head').forEach(function (head, i) {
-    head.setAttribute('data-hr-index', String(i + 1).padStart(2, '0'));
-  });
-
-  /* BlurText: تقسيم عنوان Hero لكلمات (يعاد بعد تغيير اللغة) */
+  /* BlurText */
   var title = document.querySelector('.ep-hero-title');
   function blurTitle() {
     if (!title || reduced || title.dataset.hrBlurred === title.textContent) return;
@@ -197,19 +192,17 @@
     }).observe(title, { childList: true, characterData: true, subtree: true });
   }
 
-  /* StarBorder حول أزرار التسجيل الرئيسية */
+  /* StarBorder */
   document.querySelectorAll('.ep-hero-btns .ep-btn-primary, #nav-register-btn').forEach(function (b) {
     b.classList.add('hr-star-border');
   });
 
-  /* Magnet: الأزرار تنجذب للمؤشر */
+  /* Magnet */
   if (fine && !reduced) {
     document.querySelectorAll('.magnetic-btn, .ep-prog-btn').forEach(function (btn) {
       btn.addEventListener('pointermove', function (e) {
         var r = btn.getBoundingClientRect();
-        var x = e.clientX - r.left - r.width / 2;
-        var y = e.clientY - r.top - r.height / 2;
-        btn.style.transform = 'translate(' + x * 0.22 + 'px,' + y * 0.3 + 'px)';
+        btn.style.transform = 'translate(' + (e.clientX - r.left - r.width / 2) * 0.22 + 'px,' + (e.clientY - r.top - r.height / 2) * 0.3 + 'px)';
       });
       btn.addEventListener('pointerleave', function () {
         btn.style.transition = 'transform .55s cubic-bezier(.34,1.56,.64,1)';
@@ -219,7 +212,7 @@
     });
   }
 
-  /* ClickSpark: شرارات ذهبية عند النقر */
+  /* ClickSpark */
   if (!reduced) {
     document.addEventListener('pointerdown', function (e) {
       for (var i = 0; i < 10; i++) {
@@ -239,7 +232,7 @@
     });
   }
 
-  /* ScrollVelocity: الشريط يتسارع وينعكس مع سرعة التمرير */
+  /* ScrollVelocity للشريط المتحرك */
   var track = document.querySelector('.hr-marquee-track');
   if (track && !reduced) {
     track.style.animation = 'none';
@@ -259,32 +252,7 @@
     })();
   }
 
-  /* الأساتذة: تحويل الشبكة لشريط متحرك مكرر */
-  var tGrid = document.querySelector('.ep-teachers-grid');
-  if (tGrid && tGrid.children.length > 2 && !reduced) {
-    var wrap = document.createElement('div');
-    wrap.className = 'hr-teachers-marquee';
-    tGrid.parentNode.insertBefore(wrap, tGrid);
-    wrap.appendChild(tGrid);
-    tGrid.className = 'hr-teachers-track';
-    var originals = Array.prototype.slice.call(tGrid.children);
-    originals.forEach(function (card) {
-      var clone = card.cloneNode(true);
-      clone.setAttribute('aria-hidden', 'true');
-      tGrid.appendChild(clone);
-    });
-  }
-
-  /* الإعلانات: AnimatedList */
-  var annTrack = document.querySelector('.ann-track');
-  if (annTrack) {
-    annTrack.classList.add('hr-anim-list');
-    Array.prototype.forEach.call(annTrack.children, function (card, i) {
-      card.style.setProperty('--li', i);
-    });
-  }
-
-  /* BorderGlow: إحداثيات المؤشر على بطاقات البرامج */
+  /* BorderGlow إحداثيات */
   if (fine) {
     document.querySelectorAll('.ep-prog-card').forEach(function (card) {
       card.addEventListener('pointermove', function (e) {
