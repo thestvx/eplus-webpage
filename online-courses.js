@@ -6,7 +6,7 @@
      CONFIG — عدّل هذه القيم من هنا فقط
      ════════════════════════════════════════════════════════════ */
   const OC_CONFIG = {
-    // TODO: ضع رقم واتساب المركز الحقيقي هنا (بصيغة دولية بدون +)
+    // رقم واتساب المركز (نفس رقم صفحة التواصل في الموقع الرئيسي)
     whatsappNumber: '213000000000',
     defaultLang: 'ar'
   };
@@ -158,6 +158,24 @@
       oc_hero_title_pre: 'تعلّم', oc_hero_title_post: 'من بيتك…', oc_hero_title_2: 'مع نخبة من الأساتذة', oc_flip_hint: 'اضغط لعرض الإنجازات', oc_flip_back: 'اضغط للعودة', oc_bio_title: 'إنجازات ومسار',
       oc_hero_sub: 'حصص مباشرة تفاعلية ومتابعة مستمرة تساعدك على التقدّم بثقة في الإنجليزية أو الفرنسية أو الإسبانية، من أي مكان كنت.',
       oc_hero_cta_primary: 'اشترك الآن', oc_hero_cta_secondary: 'تعرّف على الباقات',
+      oc_pt_btn: 'اختبر مستواك', oc_pt_btn_ready: 'نتيجتك جاهزة', oc_pt_btn_level: 'مستواك:',
+      oc_pt_eyebrow: 'اختبار تحديد المستوى', oc_pt_title: 'اعرف مستواك الحقيقي',
+      oc_pt_intro: 'اختبار تكيّفي قصير بأسلوب IELTS يقيس القواعد والمفردات والقراءة والاستماع، ويتدرّج في الصعوبة حسب إجاباتك حتى يحدّد مستواك من A1 إلى C2.',
+      oc_pt_questions: 'سؤالاً', oc_pt_time: 'حوالي 5 دقائق', oc_pt_choose: 'اختر اللغة التي تريد اختبارها:',
+      oc_pt_gate_note: 'نتيجتك تُحفظ فور انتهاء الاختبار، وتظهر لك مباشرة بعد إتمام التسجيل.',
+      oc_pt_question: 'السؤال', oc_pt_next: 'التالي', oc_pt_finish: 'إنهاء الاختبار',
+      oc_pt_listen: 'استمع إلى المقطع', oc_pt_skill_grammar: 'قواعد', oc_pt_skill_vocab: 'مفردات',
+      oc_pt_skill_reading: 'قراءة', oc_pt_skill_listening: 'استماع',
+      oc_pt_locked_title: 'نتيجتك جاهزة ومحفوظة',
+      oc_pt_locked_text: 'أكملت الاختبار بنجاح. سجّل الآن وستظهر نتيجتك فوراً، وسنضعك في الفوج المناسب لمستواك.',
+      oc_pt_register_reveal: 'سجّل واعرض نتيجتي', oc_pt_retake: 'إعادة الاختبار',
+      oc_pt_your_level: 'مستواك', oc_pt_banner: 'نتيجة اختبار تحديد المستوى محفوظة، وستظهر لك فور إرسال التسجيل.',
+      oc_pt_level_a1: 'مبتدئ — تبدأ من الأساسيات وتبني أولى جملك بثقة.',
+      oc_pt_level_a2: 'أساسي — تتواصل في المواقف اليومية البسيطة.',
+      oc_pt_level_b1: 'متوسط — تتعامل مع معظم مواقف السفر والعمل اليومية.',
+      oc_pt_level_b2: 'فوق المتوسط — تناقش وتعبّر عن رأيك بطلاقة جيدة.',
+      oc_pt_level_c1: 'متقدّم — تستخدم اللغة بمرونة في الدراسة والعمل.',
+      oc_pt_level_c2: 'إتقان — مستوى قريب من الناطق الأصلي.',
       oc_hero_trust: 'أساتذة أكفاء ومتابعة شخصية لكل طالب',
       oc_badge_live: 'مباشر LIVE', oc_visual_teacher: 'الأستاذ', oc_visual_student: 'طالب', oc_visual_you: 'أنت',
       oc_visual_chat: 'محادثة تفاعلية', oc_chat_1: 'How do you say "hello"?', oc_chat_2: 'I can answer! 🙋', oc_chat_3: 'Great job! 👏',
@@ -229,6 +247,24 @@
       oc_hero_title_pre: 'Learn', oc_hero_title_post: 'from home…', oc_hero_title_2: 'with top teachers', oc_flip_hint: 'Click to see achievements', oc_flip_back: 'Click to flip back', oc_bio_title: 'Achievements & path',
       oc_hero_sub: 'Live, interactive classes and continuous follow-up to help you progress confidently in English, French, or Spanish — wherever you are.',
       oc_hero_cta_primary: 'Enroll now', oc_hero_cta_secondary: 'Explore packages',
+      oc_pt_btn: 'Test your level', oc_pt_btn_ready: 'Your result is ready', oc_pt_btn_level: 'Your level:',
+      oc_pt_eyebrow: 'Placement test', oc_pt_title: 'Find your real level',
+      oc_pt_intro: 'A short adaptive, IELTS-style test covering grammar, vocabulary, reading and listening. Difficulty adjusts to your answers to pinpoint your level from A1 to C2.',
+      oc_pt_questions: 'questions', oc_pt_time: 'About 5 minutes', oc_pt_choose: 'Choose the language to test:',
+      oc_pt_gate_note: 'Your result is saved as soon as you finish and revealed right after you register.',
+      oc_pt_question: 'Question', oc_pt_next: 'Next', oc_pt_finish: 'Finish test',
+      oc_pt_listen: 'Play the audio', oc_pt_skill_grammar: 'Grammar', oc_pt_skill_vocab: 'Vocabulary',
+      oc_pt_skill_reading: 'Reading', oc_pt_skill_listening: 'Listening',
+      oc_pt_locked_title: 'Your result is ready and saved',
+      oc_pt_locked_text: 'You completed the test. Register now to reveal your result instantly and join the group that matches your level.',
+      oc_pt_register_reveal: 'Register & reveal my result', oc_pt_retake: 'Retake the test',
+      oc_pt_your_level: 'Your level', oc_pt_banner: 'Your placement result is saved and will be revealed as soon as you submit.',
+      oc_pt_level_a1: 'Beginner — you are building your first foundations.',
+      oc_pt_level_a2: 'Elementary — you handle simple everyday situations.',
+      oc_pt_level_b1: 'Intermediate — you cope with most travel and daily work situations.',
+      oc_pt_level_b2: 'Upper-intermediate — you discuss and express opinions fluently.',
+      oc_pt_level_c1: 'Advanced — you use the language flexibly for study and work.',
+      oc_pt_level_c2: 'Mastery — near-native command of the language.',
       oc_hero_trust: 'Qualified teachers and personal follow-up for every student',
       oc_badge_live: 'LIVE', oc_visual_teacher: 'Teacher', oc_visual_student: 'Student', oc_visual_you: 'You',
       oc_visual_chat: 'Interactive chat', oc_chat_1: 'How do you say "hello"?', oc_chat_2: 'I can answer! 🙋', oc_chat_3: 'Great job! 👏',
@@ -300,6 +336,24 @@
       oc_hero_title_pre: 'Apprenez', oc_hero_title_post: 'depuis chez vous…', oc_hero_title_2: "avec des enseignants d'élite", oc_flip_hint: 'Cliquez pour voir le parcours', oc_flip_back: 'Cliquez pour revenir', oc_bio_title: 'Parcours & réalisations',
       oc_hero_sub: 'Des cours en direct, interactifs, avec un suivi continu pour progresser en anglais, français ou espagnol — où que vous soyez.',
       oc_hero_cta_primary: "S'inscrire maintenant", oc_hero_cta_secondary: 'Découvrir les formules',
+      oc_pt_btn: 'Testez votre niveau', oc_pt_btn_ready: 'Votre résultat est prêt', oc_pt_btn_level: 'Votre niveau :',
+      oc_pt_eyebrow: 'Test de niveau', oc_pt_title: 'Découvrez votre vrai niveau',
+      oc_pt_intro: 'Un test adaptatif court, style IELTS : grammaire, vocabulaire, lecture et écoute. La difficulté s’ajuste à vos réponses pour déterminer votre niveau de A1 à C2.',
+      oc_pt_questions: 'questions', oc_pt_time: 'Environ 5 minutes', oc_pt_choose: 'Choisissez la langue à tester :',
+      oc_pt_gate_note: 'Votre résultat est enregistré dès la fin du test et révélé juste après votre inscription.',
+      oc_pt_question: 'Question', oc_pt_next: 'Suivant', oc_pt_finish: 'Terminer le test',
+      oc_pt_listen: 'Écouter l’audio', oc_pt_skill_grammar: 'Grammaire', oc_pt_skill_vocab: 'Vocabulaire',
+      oc_pt_skill_reading: 'Lecture', oc_pt_skill_listening: 'Écoute',
+      oc_pt_locked_title: 'Votre résultat est prêt et enregistré',
+      oc_pt_locked_text: 'Vous avez terminé le test. Inscrivez-vous pour révéler votre résultat et rejoindre le groupe adapté à votre niveau.',
+      oc_pt_register_reveal: 'S’inscrire et voir mon résultat', oc_pt_retake: 'Refaire le test',
+      oc_pt_your_level: 'Votre niveau', oc_pt_banner: 'Votre résultat de test est enregistré et sera révélé dès l’envoi.',
+      oc_pt_level_a1: 'Débutant — vous construisez vos premières bases.',
+      oc_pt_level_a2: 'Élémentaire — vous gérez les situations quotidiennes simples.',
+      oc_pt_level_b1: 'Intermédiaire — vous faites face à la plupart des situations de voyage et de travail.',
+      oc_pt_level_b2: 'Intermédiaire supérieur — vous discutez et exprimez vos opinions avec aisance.',
+      oc_pt_level_c1: 'Avancé — vous utilisez la langue avec souplesse, en études comme au travail.',
+      oc_pt_level_c2: 'Maîtrise — un niveau proche du locuteur natif.',
       oc_hero_trust: 'Enseignants qualifiés et suivi personnalisé pour chaque élève',
       oc_badge_live: 'EN DIRECT', oc_visual_teacher: 'Enseignant', oc_visual_student: 'Élève', oc_visual_you: 'Vous',
       oc_visual_chat: 'Chat interactif', oc_chat_1: 'How do you say "hello"?', oc_chat_2: 'I can answer! 🙋', oc_chat_3: 'Great job! 👏',
@@ -453,6 +507,7 @@
     setOpt('#f-level option[value="not_sure"]', t('oc_lvl_unsure'));
 
     initRotatingText();
+    if (typeof updateTestButton === 'function') updateTestButton();
     renderPackages();
     renderTeachers(getActiveTeacherFilter());
     updateBillingUI();
@@ -703,6 +758,15 @@
     }
     clearFeedback();
     clearErrors();
+    const pending = (typeof ptPending === 'function') ? ptPending() : null;
+    const banner = $('#oc-pt-banner');
+    if (pending) {
+      const langSel = $('#f-language');
+      if (langSel) langSel.value = pending.lang;
+      const lvlSel = $('#f-level');
+      if (lvlSel) lvlSel.value = 'not_sure';
+      if (banner) { banner.hidden = false; banner.querySelector('span').textContent = t('oc_pt_banner'); }
+    } else if (banner) banner.hidden = true;
     setTimeout(() => $('#f-name')?.focus(), 60);
   }
   window.openModal = openModal;
@@ -828,13 +892,17 @@
       subjects: [],
       extra: {
         langType: { english: 'English', french: 'French', spanish: 'Spanish' }[data.language] || data.language,
-        langLevel: data.level || '',
+        langLevel: data.placement ? data.placement.level : (data.level || ''),
         package: PACKAGES[data.billing]?.[data.package]?.name.ar || data.package,
         packageId: data.package,
         billing: data.billing === 'quarterly' ? 'فصلي' : 'شهري',
         email: data.email || '',
         notes: data.notes || '',
-        source: 'online-courses'
+        source: 'online-courses',
+        levelTest: data.placement ? 'yes' : 'no',
+        placementLevel: data.placement ? data.placement.level : '',
+        placementScore: data.placement ? (data.placement.correct + '/' + data.placement.total) : '',
+        placementSkills: data.placement ? data.placement.skills : null
       },
       fee_amount: 0,
       status: 'مسجل مبدئياً',
@@ -862,13 +930,20 @@
 
 
   /* أنيميشن نجاح التسجيل: الطائرة الورقية تطير لوسط النافذة وتتحول لعلامة صح */
-  function playSuccessAnimation(btn) {
+  function playSuccessAnimation(btn, placement) {
     const overlay = $('#oc-success-overlay');
     const plane = $('#oc-success-plane');
     const dialog = $('.oc-modal-dialog');
     if (!overlay || !plane || !dialog) { showFeedback('success', t('oc_success')); return; }
     overlay.classList.add('show');
     overlay.setAttribute('aria-hidden', 'false');
+    const levelBox = $('#oc-success-level');
+    if (levelBox) {
+      if (placement) {
+        levelBox.hidden = false;
+        levelBox.innerHTML = '<span>' + t('oc_pt_your_level') + '</span><strong>' + placement.level + '</strong>';
+      } else levelBox.hidden = true;
+    }
     if (prefersReduced()) {
       overlay.classList.add('done');
     } else {
@@ -892,7 +967,7 @@
         overlay.classList.remove('show', 'done');
         overlay.setAttribute('aria-hidden', 'true');
       }, 350);
-    }, 3000);
+    }, placement ? 5200 : 3000);
   }
 
   function initForm() {
@@ -903,12 +978,19 @@
       clearFeedback();
       const data = getFormData();
       if (!validateForm(data)) return;
+      const pending = ptPending();
+      data.placement = (pending && pending.lang === data.language) ? pending : null;
       const btn = $('#form-submit');
       if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
       try {
         await submitRegistration(data);
         form.reset();
-        playSuccessAnimation(btn);
+        if (data.placement) {
+          data.placement.revealed = true;
+          ptSave(data.placement);
+          updateTestButton();
+        }
+        playSuccessAnimation(btn, data.placement);
       } catch (err) {
         console.error(err);
         showFeedback('error', t('oc_err_generic'));
@@ -1300,6 +1382,365 @@
     initMagnet();
   }
 
+
+  /* ════════════════════════════════════════════════════════════
+     اختبار تحديد المستوى (Placement Test) — A1 → C2
+     اختبار تكيّفي خفيف بأسلوب IELTS: قواعد + مفردات + قراءة + استماع.
+     الخوارزمية: تقدير قدرة (theta) يبدأ من B1، كل سؤال يُختار قريباً
+     من المستوى الحالي، وتُحدَّث القدرة بنموذج لوجستي (IRT مبسّط).
+     النتيجة لا تظهر إلا بعد إرسال التسجيل (تُحفظ محلياً وتُرسل للأدمن).
+     ════════════════════════════════════════════════════════════ */
+  const PT_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const PT_TOTAL = 16;
+  const PT_KEY = 'ep-placement-test';
+  const PT_SKILL_CYCLE = ['grammar', 'vocab', 'reading', 'grammar', 'vocab', 'listening',
+    'grammar', 'reading', 'vocab', 'grammar', 'listening', 'vocab',
+    'reading', 'grammar', 'vocab', 'listening'];
+  /* صيغة السؤال: [المستوى 0-5, المهارة, السؤال, الخيارات, رقم الصحيح, نص قراءة/استماع؟] */
+  const PT_BANK = {
+    english: [
+      [0,'grammar','She ___ a teacher.',['is','are','am','be'],0],
+      [0,'vocab','What is the opposite of “hot”?',['warm','cold','big','fast'],1],
+      [0,'reading','Where does Sara work?',['In a school','In a hospital','In a shop','In an office'],1,'Sara is a nurse. She works in a hospital in Algiers. She starts work at eight o’clock every morning.'],
+      [0,'listening','What time does the train leave?',['At 8:30','At 9:00','At 9:30','At 10:30'],2,'The train to Oran leaves at nine thirty. Please be at the station fifteen minutes early.'],
+      [0,'grammar','I have two ___.',['child','childs','children','childrens'],2],
+      [1,'grammar','Yesterday, we ___ to the beach.',['go','went','gone','goes'],1],
+      [1,'vocab','Can I ___ your pen for a minute?',['borrow','lend','keep','bring'],0],
+      [1,'reading','When does the library close on Friday?',['At 4 pm','At 5 pm','At 6 pm','At 8 pm'],0,'The city library is open from 9 am to 6 pm, Monday to Thursday. On Friday it closes early, at 4 pm. It is closed on Sunday.'],
+      [1,'listening','How much is the jacket now?',['30 dollars','40 dollars','50 dollars','60 dollars'],1,'This jacket was fifty dollars, but today it is on sale for only forty dollars.'],
+      [1,'grammar','This exercise is ___ than the last one.',['easy','easier','easiest','more easy'],1],
+      [2,'grammar','I have lived here ___ 2019.',['for','from','since','until'],2],
+      [2,'vocab','A “reliable” person is someone who…',['is always late','you can trust','talks a lot','works alone'],1],
+      [2,'reading','Why do some companies allow remote work?',['To close their offices','To attract good employees','To reduce salaries','To avoid meetings'],1,'Many companies now let employees work from home two or three days a week. Managers say this flexibility helps them attract and keep talented staff, even if some worry about teamwork.'],
+      [2,'listening','When will the meeting take place?',['Today at 3','Tomorrow at 3','Tomorrow at 5','Next week'],1,'Hello everyone. Today’s meeting at three o’clock is cancelled. We will meet tomorrow at the same time instead.'],
+      [2,'grammar','If it rains tomorrow, we ___ at home.',['stay','stayed','will stay','would stayed'],2],
+      [3,'grammar','The bridge ___ in 1998.',['built','was built','has build','is building'],1],
+      [3,'vocab','“Inevitable” means…',['impossible','certain to happen','very expensive','easy to avoid'],1],
+      [3,'reading','What is the main benefit of city trees mentioned in the text?',['They produce fruit','They cool the streets','They attract tourists','They block the wind'],1,'Researchers found that streets lined with mature trees can be several degrees cooler in summer than bare streets. The shade and the water released by leaves lower the temperature of pavements and nearby buildings, cutting air-conditioning use.'],
+      [3,'listening','What is the speaker’s main point?',['Exercise is expensive','Short daily exercise is effective','Gyms are better than walking','People exercise too much'],1,'You do not need an hour at the gym. Studies show that even twenty minutes of brisk walking every day significantly improves heart health and mood.'],
+      [3,'grammar','She asked me where ___.',['do I live','I lived','did I live','I live yesterday'],1],
+      [4,'grammar','Rarely ___ such a beautiful voice.',['I have heard','have I heard','I heard have','did I have heard'],1],
+      [4,'vocab','To “mitigate” a problem means to…',['make it worse','make it less serious','ignore it','explain it'],1],
+      [4,'reading','What does the author imply about the new policy?',['It solved the problem completely','It helped, but created new difficulties','It was never implemented','It was copied from another country'],1,'While the policy succeeded in reducing waiting times, it shifted pressure onto smaller clinics, which now struggle with staff shortages that the original plan had not anticipated.'],
+      [4,'listening','How does the speaker feel about the plan?',['Fully confident','Cautiously optimistic','Completely opposed','Indifferent'],1,'The plan has real potential, and the early numbers are encouraging. Still, I would not celebrate yet — the hardest part is still ahead of us.'],
+      [4,'grammar','The doctor suggested that he ___ more rest.',['gets','get','got yesterday','getting'],1],
+      [5,'grammar','___ for your help, we would have failed.',['If it was not','Had it not been','Unless it were','Were it not be'],1],
+      [5,'vocab','Which word best completes the sentence? “His argument was ___ by a lack of evidence.”',['undermined','underlined','undertaken','understood'],0],
+      [5,'reading','The author’s tone in the passage is best described as…',['openly hostile','measured but sceptical','enthusiastic','nostalgic'],1,'Proponents hail the reform as transformative, yet the evidence remains, at best, equivocal: gains in one district have been offset by stagnation elsewhere, and the long-term fiscal implications have scarcely been examined.'],
+      [5,'listening','What does the speaker imply?',['The decision was easy','The data was incomplete','Nobody disagreed','The project is finished'],1,'We had to decide with the figures we had, not the figures we wished we had. Anyone who tells you it was clear-cut simply was not in the room.'],
+      [5,'vocab','A “body of evidence” refers to…',['a physical object','a collection of evidence','weak evidence','secret evidence'],1]
+    ],
+    french: [
+      [0,'grammar','Elle ___ étudiante.',['est','sont','suis','es'],0],
+      [0,'vocab','Quel est le contraire de « grand » ?',['petit','long','beau','nouveau'],0],
+      [0,'reading','Où travaille Karim ?',['Dans une école','Dans un hôpital','Dans un magasin','Dans un bureau'],0,'Karim est professeur. Il travaille dans une école à Alger. Il commence à huit heures chaque matin.'],
+      [0,'listening','À quelle heure part le train ?',['À 8h30','À 9h00','À 9h30','À 10h30'],2,'Le train pour Oran part à neuf heures trente. Merci d’arriver quinze minutes en avance.'],
+      [0,'grammar','J’ai deux ___.',['enfant','enfants','enfantes','enfanté'],1],
+      [1,'grammar','Hier, nous ___ à la plage.',['allons','sommes allés','aller','allez'],1],
+      [1,'vocab','Je peux ___ ton stylo une minute ?',['emprunter','prêter','garder','apporter'],0],
+      [1,'reading','À quelle heure ferme la bibliothèque le vendredi ?',['À 16h','À 17h','À 18h','À 20h'],0,'La bibliothèque est ouverte de 9h à 18h, du lundi au jeudi. Le vendredi, elle ferme plus tôt, à 16h. Elle est fermée le dimanche.'],
+      [1,'listening','Combien coûte la veste maintenant ?',['30 euros','40 euros','50 euros','60 euros'],1,'Cette veste coûtait cinquante euros, mais aujourd’hui elle est en promotion à quarante euros seulement.'],
+      [1,'grammar','Cet exercice est ___ que le précédent.',['facile','plus facile','le facile','facilement'],1],
+      [2,'grammar','J’habite ici ___ 2019.',['pendant','depuis','pour','dans'],1],
+      [2,'vocab','Une personne « fiable » est une personne…',['toujours en retard','en qui on peut avoir confiance','qui parle beaucoup','qui travaille seule'],1],
+      [2,'reading','Pourquoi certaines entreprises autorisent-elles le télétravail ?',['Pour fermer leurs bureaux','Pour attirer de bons employés','Pour réduire les salaires','Pour éviter les réunions'],1,'De nombreuses entreprises laissent leurs employés travailler à la maison deux ou trois jours par semaine. Les dirigeants disent que cette flexibilité aide à attirer et à garder les talents, même si certains s’inquiètent du travail d’équipe.'],
+      [2,'listening','Quand aura lieu la réunion ?',['Aujourd’hui à 15h','Demain à 15h','Demain à 17h','La semaine prochaine'],1,'Bonjour à tous. La réunion d’aujourd’hui à quinze heures est annulée. Nous nous verrons demain à la même heure.'],
+      [2,'grammar','S’il pleut demain, nous ___ à la maison.',['restons','resterons','restions hier','rester'],1],
+      [3,'grammar','Le pont ___ en 1998.',['a construit','a été construit','construit','est construire'],1],
+      [3,'vocab','« Inévitable » signifie…',['impossible','certain de se produire','très cher','facile à éviter'],1],
+      [3,'reading','Quel est le principal avantage des arbres en ville selon le texte ?',['Ils produisent des fruits','Ils rafraîchissent les rues','Ils attirent les touristes','Ils bloquent le vent'],1,'Les chercheurs ont constaté que les rues bordées d’arbres adultes peuvent être plusieurs degrés plus fraîches en été. L’ombre et l’eau libérée par les feuilles abaissent la température des trottoirs et des bâtiments voisins, réduisant l’usage de la climatisation.'],
+      [3,'listening','Quel est le message principal ?',['Le sport coûte cher','Un peu d’exercice chaque jour est efficace','La salle est mieux que la marche','Les gens font trop de sport'],1,'Vous n’avez pas besoin d’une heure à la salle de sport. Les études montrent que vingt minutes de marche rapide par jour améliorent nettement la santé du cœur et l’humeur.'],
+      [3,'grammar','Elle m’a demandé où ___.',['habites-tu','j’habitais','habitais-je','j’habiter'],1],
+      [4,'grammar','Rarement ___ une voix aussi belle.',['j’ai entendu','ai-je entendu','j’entendais ai','entendu je'],1],
+      [4,'vocab','« Atténuer » un problème signifie…',['l’aggraver','le rendre moins grave','l’ignorer','l’expliquer'],1],
+      [4,'reading','Que suggère l’auteur à propos de la nouvelle politique ?',['Elle a tout résolu','Elle a aidé mais créé de nouvelles difficultés','Elle n’a jamais été appliquée','Elle vient d’un autre pays'],1,'Si la politique a réussi à réduire les délais d’attente, elle a déplacé la pression vers les petites cliniques, qui peinent désormais face à des pénuries de personnel que le plan initial n’avait pas anticipées.'],
+      [4,'listening','Quel est le sentiment de la personne ?',['Totalement confiante','Prudemment optimiste','Totalement opposée','Indifférente'],1,'Le plan a un réel potentiel et les premiers chiffres sont encourageants. Pour autant, je ne célébrerais pas encore : le plus difficile reste devant nous.'],
+      [4,'grammar','Il faut que tu ___ plus tôt.',['pars','partes','partir','partais hier'],1],
+      [5,'grammar','___ ton aide, nous aurions échoué.',['Sans','Malgré','Grâce','Parmi'],0],
+      [5,'vocab','« Son argument a été ___ par le manque de preuves. »',['affaibli','souligné','entrepris','compris'],0],
+      [5,'reading','Le ton de l’auteur est surtout…',['ouvertement hostile','mesuré mais sceptique','enthousiaste','nostalgique'],1,'Les partisans présentent la réforme comme transformatrice, pourtant les preuves restent, au mieux, équivoques : les progrès d’un district sont compensés par la stagnation ailleurs, et les implications budgétaires à long terme ont à peine été examinées.'],
+      [5,'listening','Que sous-entend la personne ?',['La décision était facile','Les données étaient incomplètes','Personne n’était en désaccord','Le projet est terminé'],1,'Nous avons dû décider avec les chiffres que nous avions, pas ceux que nous aurions souhaités. Ceux qui prétendent que c’était évident n’étaient tout simplement pas dans la pièce.'],
+      [5,'vocab','Un « faisceau de preuves » désigne…',['un objet physique','un ensemble de preuves','des preuves faibles','des preuves secrètes'],1]
+    ],
+    spanish: [
+      [0,'grammar','Ella ___ estudiante.',['es','son','soy','eres'],0],
+      [0,'vocab','¿Cuál es el contrario de «grande»?',['pequeño','largo','bonito','nuevo'],0],
+      [0,'reading','¿Dónde trabaja Sara?',['En una escuela','En un hospital','En una tienda','En una oficina'],1,'Sara es enfermera. Trabaja en un hospital en Argel. Empieza a trabajar a las ocho cada mañana.'],
+      [0,'listening','¿A qué hora sale el tren?',['A las 8:30','A las 9:00','A las 9:30','A las 10:30'],2,'El tren a Orán sale a las nueve y media. Por favor, llegue quince minutos antes.'],
+      [0,'grammar','Tengo dos ___.',['niño','niños','niñes','niñós'],1],
+      [1,'grammar','Ayer ___ a la playa.',['vamos','fuimos','ir','vais'],1],
+      [1,'vocab','¿Puedo ___ tu bolígrafo un minuto?',['pedir prestado','prestar','guardar','traer'],0],
+      [1,'reading','¿A qué hora cierra la biblioteca el viernes?',['A las 16:00','A las 17:00','A las 18:00','A las 20:00'],0,'La biblioteca abre de 9 a 18, de lunes a jueves. El viernes cierra antes, a las 16. El domingo está cerrada.'],
+      [1,'listening','¿Cuánto cuesta la chaqueta ahora?',['30 euros','40 euros','50 euros','60 euros'],1,'Esta chaqueta costaba cincuenta euros, pero hoy está de oferta por solo cuarenta euros.'],
+      [1,'grammar','Este ejercicio es ___ que el anterior.',['fácil','más fácil','el fácil','fácilmente'],1],
+      [2,'grammar','Vivo aquí ___ 2019.',['durante','desde','para','en'],1],
+      [2,'vocab','Una persona «fiable» es alguien…',['siempre llega tarde','en quien se puede confiar','que habla mucho','que trabaja solo'],1],
+      [2,'reading','¿Por qué algunas empresas permiten el teletrabajo?',['Para cerrar oficinas','Para atraer buenos empleados','Para reducir salarios','Para evitar reuniones'],1,'Muchas empresas dejan que sus empleados trabajen desde casa dos o tres días por semana. Los directivos dicen que esta flexibilidad ayuda a atraer y mantener el talento, aunque algunos se preocupan por el trabajo en equipo.'],
+      [2,'listening','¿Cuándo será la reunión?',['Hoy a las 15','Mañana a las 15','Mañana a las 17','La semana próxima'],1,'Hola a todos. La reunión de hoy a las tres está cancelada. Nos veremos mañana a la misma hora.'],
+      [2,'grammar','Si mañana llueve, ___ en casa.',['nos quedamos','nos quedaremos','quedábamos ayer','quedar'],1],
+      [3,'grammar','El puente ___ en 1998.',['construyó','fue construido','construye','es construir'],1],
+      [3,'vocab','«Inevitable» significa…',['imposible','seguro que ocurrirá','muy caro','fácil de evitar'],1],
+      [3,'reading','¿Cuál es la principal ventaja de los árboles urbanos según el texto?',['Dan fruta','Enfrían las calles','Atraen turistas','Bloquean el viento'],1,'Los investigadores descubrieron que las calles con árboles adultos pueden ser varios grados más frescas en verano. La sombra y el agua que liberan las hojas bajan la temperatura de las aceras y los edificios cercanos, reduciendo el uso del aire acondicionado.'],
+      [3,'listening','¿Cuál es el mensaje principal?',['El ejercicio es caro','Un poco de ejercicio diario es eficaz','El gimnasio es mejor que caminar','La gente hace demasiado ejercicio'],1,'No necesitas una hora en el gimnasio. Los estudios muestran que veinte minutos de caminata rápida al día mejoran mucho la salud del corazón y el ánimo.'],
+      [3,'grammar','Ella me preguntó dónde ___.',['vives','vivía','vivía yo ayer','vivir'],1],
+      [4,'grammar','Rara vez ___ una voz tan bonita.',['he oído','oído he','oía he','oír yo'],0],
+      [4,'vocab','«Mitigar» un problema significa…',['agravarlo','hacerlo menos grave','ignorarlo','explicarlo'],1],
+      [4,'reading','¿Qué sugiere el autor sobre la nueva política?',['Lo resolvió todo','Ayudó, pero creó nuevas dificultades','Nunca se aplicó','Viene de otro país'],1,'Aunque la política logró reducir los tiempos de espera, trasladó la presión a las clínicas pequeñas, que ahora sufren escasez de personal que el plan original no había previsto.'],
+      [4,'listening','¿Cómo se siente la persona?',['Totalmente segura','Cautelosamente optimista','Totalmente en contra','Indiferente'],1,'El plan tiene un potencial real y las primeras cifras son alentadoras. Aun así, yo no celebraría todavía: lo más difícil aún está por venir.'],
+      [4,'grammar','Es importante que ___ más temprano.',['sales','salgas','salir','salías ayer'],1],
+      [5,'grammar','___ tu ayuda, habríamos fracasado.',['Sin','A pesar de','Gracias','Entre'],0],
+      [5,'vocab','«Su argumento quedó ___ por la falta de pruebas.»',['debilitado','subrayado','emprendido','entendido'],0],
+      [5,'reading','El tono del autor es principalmente…',['abiertamente hostil','mesurado pero escéptico','entusiasta','nostálgico'],1,'Los partidarios presentan la reforma como transformadora, pero la evidencia sigue siendo, en el mejor de los casos, equívoca: los avances en un distrito se compensan con el estancamiento en otros, y las implicaciones fiscales a largo plazo apenas se han examinado.'],
+      [5,'listening','¿Qué insinúa la persona?',['La decisión fue fácil','Los datos eran incompletos','Nadie discrepó','El proyecto terminó'],1,'Tuvimos que decidir con las cifras que teníamos, no con las que hubiéramos deseado. Quien diga que era evidente, simplemente no estaba en la sala.'],
+      [5,'vocab','Un «conjunto de pruebas» se refiere a…',['un objeto físico','una colección de pruebas','pruebas débiles','pruebas secretas'],1]
+    ]
+  };
+
+  let ptState = null;
+
+  function ptLoad() {
+    try { return JSON.parse(localStorage.getItem(PT_KEY) || 'null'); } catch (e) { return null; }
+  }
+  function ptSave(data) {
+    try { localStorage.setItem(PT_KEY, JSON.stringify(data)); } catch (e) { /* تجاهل */ }
+  }
+  function ptPending() {
+    const d = ptLoad();
+    return (d && d.level && !d.revealed) ? d : null;
+  }
+
+  function updateTestButton() {
+    const label = $('#hero-test-label');
+    if (!label) return;
+    const d = ptLoad();
+    if (d && d.level && !d.revealed) label.textContent = t('oc_pt_btn_ready');
+    else if (d && d.level && d.revealed) label.textContent = t('oc_pt_btn_level') + ' ' + d.level;
+    else label.textContent = t('oc_pt_btn');
+  }
+
+  function openTestModal() {
+    const modal = $('#test-modal');
+    if (!modal) return;
+    lastFocusedEl = document.activeElement;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    const d = ptLoad();
+    if (d && d.level && d.revealed) renderTestResult(d, true);
+    else if (d && d.level && !d.revealed) renderTestLocked(d);
+    else renderTestIntro();
+  }
+  function closeTestModal() {
+    const modal = $('#test-modal');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
+  }
+
+  function ptLangName(lang) {
+    return { english: t('oc_lang_en_name'), french: t('oc_lang_fr_name'), spanish: t('oc_lang_es_name') }[lang] || lang;
+  }
+
+  function renderTestIntro() {
+    const body = $('#test-body');
+    if (!body) return;
+    body.innerHTML =
+      '<p class="oc-pt-intro">' + t('oc_pt_intro') + '</p>' +
+      '<div class="oc-pt-meta">' +
+        '<span><i class="fa-solid fa-list-check" aria-hidden="true"></i>' + PT_TOTAL + ' ' + t('oc_pt_questions') + '</span>' +
+        '<span><i class="fa-regular fa-clock" aria-hidden="true"></i>' + t('oc_pt_time') + '</span>' +
+        '<span><i class="fa-solid fa-layer-group" aria-hidden="true"></i>A1 → C2</span>' +
+      '</div>' +
+      '<p class="oc-pt-choose">' + t('oc_pt_choose') + '</p>' +
+      '<div class="oc-pt-langs">' +
+        ['english', 'french', 'spanish'].map(l =>
+          '<button type="button" class="oc-pt-lang" data-pt-lang="' + l + '">' +
+            '<span class="oc-pt-lang-code">' + { english: 'EN', french: 'FR', spanish: 'ES' }[l] + '</span>' +
+            '<span>' + ptLangName(l) + '</span>' +
+            '<i class="fa-solid fa-arrow-left oc-pt-lang-arrow" aria-hidden="true"></i>' +
+          '</button>').join('') +
+      '</div>' +
+      '<p class="oc-pt-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> ' + t('oc_pt_gate_note') + '</p>';
+    $$('[data-pt-lang]', body).forEach(btn =>
+      btn.addEventListener('click', () => startPlacementTest(btn.dataset.ptLang)));
+  }
+
+  function startPlacementTest(lang) {
+    ptState = {
+      lang, theta: 2, asked: 0, correct: 0, used: new Set(),
+      skills: {}, current: null, selected: -1, plays: 0, startedAt: Date.now()
+    };
+    nextPlacementQuestion();
+  }
+
+  function pickPlacementQuestion() {
+    const bank = PT_BANK[ptState.lang];
+    const skill = PT_SKILL_CYCLE[ptState.asked % PT_SKILL_CYCLE.length];
+    let pool = bank.map((q, i) => ({ q, i })).filter(x => !ptState.used.has(x.i) && x.q[1] === skill);
+    if (!pool.length) pool = bank.map((q, i) => ({ q, i })).filter(x => !ptState.used.has(x.i));
+    pool.sort((a, b) =>
+      Math.abs(a.q[0] - ptState.theta) - Math.abs(b.q[0] - ptState.theta) || Math.random() - 0.5);
+    const near = pool.filter(x => Math.abs(x.q[0] - ptState.theta) <= Math.abs(pool[0].q[0] - ptState.theta) + 0.01);
+    return near[Math.floor(Math.random() * near.length)];
+  }
+
+  function nextPlacementQuestion() {
+    if (ptState.asked >= PT_TOTAL) { finishPlacementTest(); return; }
+    const pick = pickPlacementQuestion();
+    ptState.used.add(pick.i);
+    ptState.current = pick.q;
+    ptState.selected = -1;
+    ptState.plays = 0;
+    renderPlacementQuestion();
+  }
+
+  function renderPlacementQuestion() {
+    const body = $('#test-body');
+    if (!body || !ptState.current) return;
+    const [lvl, skill, prompt, options, , extra] = ptState.current;
+    const n = ptState.asked + 1;
+    const pct = Math.round((ptState.asked / PT_TOTAL) * 100);
+    const skillLabel = t('oc_pt_skill_' + skill);
+    let extraHtml = '';
+    if (skill === 'reading' && extra) {
+      extraHtml = '<div class="oc-pt-passage" dir="ltr" lang="' + ptState.lang.slice(0, 2) + '">' + extra + '</div>';
+    } else if (skill === 'listening' && extra) {
+      extraHtml = '<button type="button" class="oc-pt-audio" id="pt-audio-btn">' +
+        '<i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>' + t('oc_pt_listen') + '</span>' +
+        '<small id="pt-plays-left"></small></button>';
+    }
+    body.innerHTML =
+      '<div class="oc-pt-progress-head"><span>' + t('oc_pt_question') + ' ' + n + ' / ' + PT_TOTAL + '</span>' +
+      '<span class="oc-pt-skill"><i class="fa-solid ' + { grammar: 'fa-pen', vocab: 'fa-book-open', reading: 'fa-newspaper', listening: 'fa-headphones' }[skill] + '" aria-hidden="true"></i>' + skillLabel + '</span></div>' +
+      '<div class="oc-pt-progress"><span style="width:' + pct + '%"></span></div>' +
+      extraHtml +
+      '<p class="oc-pt-prompt" dir="ltr" lang="' + ptState.lang.slice(0, 2) + '">' + prompt + '</p>' +
+      '<div class="oc-pt-options" role="radiogroup">' +
+        options.map((opt, i) =>
+          '<button type="button" class="oc-pt-option" role="radio" aria-checked="false" data-pt-opt="' + i + '" dir="ltr">' +
+          '<span class="oc-pt-opt-letter">' + 'ABCD'[i] + '</span><span>' + opt + '</span></button>').join('') +
+      '</div>' +
+      '<div class="oc-pt-actions"><button type="button" class="ep-btn-primary oc-btn-primary" id="pt-next" disabled>' +
+        '<span>' + (n === PT_TOTAL ? t('oc_pt_finish') : t('oc_pt_next')) + '</span>' +
+        '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button></div>';
+    $$('[data-pt-opt]', body).forEach(btn => btn.addEventListener('click', () => {
+      ptState.selected = parseInt(btn.dataset.ptOpt, 10);
+      $$('[data-pt-opt]', body).forEach(b => {
+        b.classList.toggle('selected', b === btn);
+        b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
+      });
+      const next = $('#pt-next');
+      if (next) next.disabled = false;
+    }));
+    const audioBtn = $('#pt-audio-btn');
+    if (audioBtn) {
+      const updatePlays = () => {
+        const el = $('#pt-plays-left');
+        if (el) el.textContent = '(' + Math.max(0, 2 - ptState.plays) + ')';
+        audioBtn.disabled = ptState.plays >= 2;
+      };
+      updatePlays();
+      audioBtn.addEventListener('click', () => {
+        if (ptState.plays >= 2) return;
+        ptState.plays++;
+        updatePlays();
+        if ('speechSynthesis' in window) {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(extra);
+          u.lang = { english: 'en-GB', french: 'fr-FR', spanish: 'es-ES' }[ptState.lang];
+          u.rate = 0.92;
+          speechSynthesis.speak(u);
+        }
+      });
+    }
+    $('#pt-next')?.addEventListener('click', answerPlacementQuestion);
+  }
+
+  function answerPlacementQuestion() {
+    if (!ptState || ptState.selected < 0) return;
+    const [lvl, skill, , , answer] = ptState.current;
+    const isCorrect = ptState.selected === answer;
+    if (isCorrect) ptState.correct++;
+    if (!ptState.skills[skill]) ptState.skills[skill] = { correct: 0, total: 0 };
+    ptState.skills[skill].total++;
+    if (isCorrect) ptState.skills[skill].correct++;
+    /* تحديث القدرة: نموذج لوجستي بخطوة متناقصة */
+    const expected = 1 / (1 + Math.exp(-(ptState.theta - lvl)));
+    const k = 1.15 - (ptState.asked / PT_TOTAL) * 0.6;
+    ptState.theta = Math.max(-0.4, Math.min(5.4, ptState.theta + k * ((isCorrect ? 1 : 0) - expected)));
+    ptState.asked++;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    nextPlacementQuestion();
+  }
+
+  function finishPlacementTest() {
+    const idx = Math.max(0, Math.min(5, Math.round(ptState.theta)));
+    const result = {
+      lang: ptState.lang,
+      level: PT_LEVELS[idx],
+      theta: Math.round(ptState.theta * 100) / 100,
+      correct: ptState.correct,
+      total: PT_TOTAL,
+      skills: ptState.skills,
+      date: new Date().toISOString(),
+      revealed: false
+    };
+    ptSave(result);
+    ptState = null;
+    updateTestButton();
+    renderTestLocked(result);
+  }
+
+  function renderTestLocked(result) {
+    const body = $('#test-body');
+    if (!body) return;
+    body.innerHTML =
+      '<div class="oc-pt-locked">' +
+        '<div class="oc-pt-lock-badge"><i class="fa-solid fa-lock" aria-hidden="true"></i></div>' +
+        '<div class="oc-pt-blur-level" aria-hidden="true">Z9</div>' +
+        '<h3>' + t('oc_pt_locked_title') + '</h3>' +
+        '<p>' + t('oc_pt_locked_text') + '</p>' +
+        '<p class="oc-pt-locked-lang">' + ptLangName(result.lang) + ' · ' + result.total + ' ' + t('oc_pt_questions') + '</p>' +
+        '<button type="button" class="ep-btn-primary oc-btn-primary oc-pt-register" id="pt-register-btn">' +
+          '<i class="fa-solid fa-lock-open" aria-hidden="true"></i><span>' + t('oc_pt_register_reveal') + '</span></button>' +
+        '<button type="button" class="oc-pt-retake" id="pt-retake-btn">' + t('oc_pt_retake') + '</button>' +
+      '</div>';
+    $('#pt-register-btn')?.addEventListener('click', () => {
+      closeTestModal();
+      openModal();
+    });
+    $('#pt-retake-btn')?.addEventListener('click', renderTestIntro);
+  }
+
+  function renderTestResult(result, showRetake) {
+    const body = $('#test-body');
+    if (!body) return;
+    const desc = t('oc_pt_level_' + result.level.toLowerCase());
+    body.innerHTML =
+      '<div class="oc-pt-result">' +
+        '<span class="oc-pt-result-eyebrow">' + t('oc_pt_your_level') + ' · ' + ptLangName(result.lang) + '</span>' +
+        '<div class="oc-pt-result-level">' + result.level + '</div>' +
+        '<p>' + desc + '</p>' +
+        '<div class="oc-pt-scale">' + PT_LEVELS.map(l =>
+          '<span class="' + (l === result.level ? 'active' : '') + '">' + l + '</span>').join('') + '</div>' +
+        (showRetake ? '<button type="button" class="oc-pt-retake" id="pt-retake-btn">' + t('oc_pt_retake') + '</button>' : '') +
+      '</div>';
+    $('#pt-retake-btn')?.addEventListener('click', renderTestIntro);
+  }
+
+  function initPlacementTest() {
+    $('#hero-test-btn')?.addEventListener('click', openTestModal);
+    $('#test-close')?.addEventListener('click', closeTestModal);
+    $('#test-backdrop')?.addEventListener('click', closeTestModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('#test-modal')?.classList.contains('open')) closeTestModal();
+    });
+    updateTestButton();
+  }
+
   /* ════════════════ تهيئة ════════════════ */
   function init() {
     applyTheme(localStorage.getItem('ep-theme') || 'dark');
@@ -1313,6 +1754,7 @@
     initTeacherTabs();
     initModal();
     initForm();
+    initPlacementTest();
     initFaq();
     initReveal();
     initCounters();
