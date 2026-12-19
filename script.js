@@ -2541,10 +2541,33 @@ function stopAnnouncementAutoPlay() {
 }
 
 async function loadAnnouncements() {
+  /* الإعلانات تُنشر من لوحة الأدمن إلى Firestore (collection: announcements).
+     نقرأها عبر REST بدل Apps Script القديم الذي لم يعد منشوراً (404 + CORS). */
   try {
-    const res = await fetch(`${APPS_SCRIPT_URL}?action=getAnnouncements`);
+    const url = 'https://firestore.googleapis.com/v1/projects/eplus-center-39' +
+      '/databases/(default)/documents/announcements?pageSize=50';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Firestore ' + res.status);
     const data = await res.json();
-    window._annCache = Array.isArray(data.items) ? data.items : [];
+    const val = (f) => !f ? '' :
+      (f.stringValue ?? f.integerValue ?? f.booleanValue ?? f.timestampValue ?? '');
+    window._annCache = (data.documents || [])
+      .map(doc => {
+        const f = doc.fields || {};
+        const created = val(f.createdAt);
+        return {
+          title: val(f.title),
+          text: val(f.text),
+          link: val(f.link),
+          type: val(f.type) || 'general',
+          hidden: val(f.hidden) === true,
+          imageUrl: val(f.imageBase64) || val(f.imageUrl),
+          date: created ? new Date(created).toLocaleDateString('ar-DZ') : '',
+          _created: created ? new Date(created).getTime() : 0
+        };
+      })
+      .filter(item => !item.hidden && item.title)
+      .sort((a, b) => b._created - a._created);
     renderAnnouncementSlider(window._annCache);
   } catch (err) {
     console.warn('Failed to load announcements:', err);
