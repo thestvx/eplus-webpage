@@ -168,3 +168,130 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGsap);
   else initGsap();
 })();
+
+/* ═══════════ V2: ترتيب مخالف + React Bits ports ═══════════ */
+(function () {
+  'use strict';
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* أرقام شبحية للأقسام */
+  document.querySelectorAll('.ep-section-head').forEach(function (head, i) {
+    head.setAttribute('data-hr-index', String(i + 1).padStart(2, '0'));
+  });
+
+  /* BlurText: تقسيم عنوان Hero لكلمات (يعاد بعد تغيير اللغة) */
+  var title = document.querySelector('.ep-hero-title');
+  function blurTitle() {
+    if (!title || reduced || title.dataset.hrBlurred === title.textContent) return;
+    var words = title.textContent.trim().split(/\s+/);
+    title.innerHTML = words.map(function (w, i) {
+      return '<span class="hr-blur-word" style="--w:' + i + '">' + w + '</span>';
+    }).join(' ');
+    title.dataset.hrBlurred = title.textContent;
+  }
+  blurTitle();
+  if (title && 'MutationObserver' in window) {
+    new MutationObserver(function () {
+      if (title.dataset.hrBlurred !== title.textContent) blurTitle();
+    }).observe(title, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* StarBorder حول أزرار التسجيل الرئيسية */
+  document.querySelectorAll('.ep-hero-btns .ep-btn-primary, #nav-register-btn').forEach(function (b) {
+    b.classList.add('hr-star-border');
+  });
+
+  /* Magnet: الأزرار تنجذب للمؤشر */
+  if (fine && !reduced) {
+    document.querySelectorAll('.magnetic-btn, .ep-prog-btn').forEach(function (btn) {
+      btn.addEventListener('pointermove', function (e) {
+        var r = btn.getBoundingClientRect();
+        var x = e.clientX - r.left - r.width / 2;
+        var y = e.clientY - r.top - r.height / 2;
+        btn.style.transform = 'translate(' + x * 0.22 + 'px,' + y * 0.3 + 'px)';
+      });
+      btn.addEventListener('pointerleave', function () {
+        btn.style.transition = 'transform .55s cubic-bezier(.34,1.56,.64,1)';
+        btn.style.transform = '';
+        setTimeout(function () { btn.style.transition = ''; }, 560);
+      });
+    });
+  }
+
+  /* ClickSpark: شرارات ذهبية عند النقر */
+  if (!reduced) {
+    document.addEventListener('pointerdown', function (e) {
+      for (var i = 0; i < 10; i++) {
+        var s = document.createElement('div');
+        s.className = 'hr-spark';
+        s.style.left = e.clientX + 'px';
+        s.style.top = e.clientY + 'px';
+        document.body.appendChild(s);
+        var ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+        var dist = 34 + Math.random() * 42;
+        s.animate([
+          { transform: 'translate(-50%,-50%) rotate(0deg) scale(1)', opacity: 1 },
+          { transform: 'translate(' + (Math.cos(ang) * dist - 3) + 'px,' + (Math.sin(ang) * dist - 3) + 'px) rotate(160deg) scale(0.2)', opacity: 0 }
+        ], { duration: 560 + Math.random() * 260, easing: 'cubic-bezier(.22,1,.36,1)' })
+          .onfinish = (function (el) { return function () { el.remove(); }; })(s);
+      }
+    });
+  }
+
+  /* ScrollVelocity: الشريط يتسارع وينعكس مع سرعة التمرير */
+  var track = document.querySelector('.hr-marquee-track');
+  if (track && !reduced) {
+    track.style.animation = 'none';
+    var x = 0, vel = 0, lastY = window.scrollY, lastT = performance.now();
+    window.addEventListener('scroll', function () {
+      var now = performance.now();
+      vel = (window.scrollY - lastY) / Math.max(1, now - lastT) * 16;
+      lastY = window.scrollY; lastT = now;
+    }, { passive: true });
+    (function loop() {
+      vel *= 0.92;
+      x -= 0.55 + vel * 0.55;
+      var half = track.scrollWidth / 2;
+      if (half > 0) { if (x <= -half) x += half; if (x > 0) x -= half; }
+      track.style.transform = 'translateX(' + x + 'px)';
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* الأساتذة: تحويل الشبكة لشريط متحرك مكرر */
+  var tGrid = document.querySelector('.ep-teachers-grid');
+  if (tGrid && tGrid.children.length > 2 && !reduced) {
+    var wrap = document.createElement('div');
+    wrap.className = 'hr-teachers-marquee';
+    tGrid.parentNode.insertBefore(wrap, tGrid);
+    wrap.appendChild(tGrid);
+    tGrid.className = 'hr-teachers-track';
+    var originals = Array.prototype.slice.call(tGrid.children);
+    originals.forEach(function (card) {
+      var clone = card.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      tGrid.appendChild(clone);
+    });
+  }
+
+  /* الإعلانات: AnimatedList */
+  var annTrack = document.querySelector('.ann-track');
+  if (annTrack) {
+    annTrack.classList.add('hr-anim-list');
+    Array.prototype.forEach.call(annTrack.children, function (card, i) {
+      card.style.setProperty('--li', i);
+    });
+  }
+
+  /* BorderGlow: إحداثيات المؤشر على بطاقات البرامج */
+  if (fine) {
+    document.querySelectorAll('.ep-prog-card').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--hr-glow-x', ((e.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--hr-glow-y', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
+    });
+  }
+})();
