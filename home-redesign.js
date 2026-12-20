@@ -179,7 +179,11 @@
   var title = document.querySelector('.ep-hero-title');
   function blurTitle() {
     if (!title || reduced || title.querySelector('.hr-blur-word')) return;
-    var words = title.textContent.trim().split(/\s+/);
+    var words = title.textContent.trim().split(/\s+/).map(function (w, i) {
+      /* تمديد الحروف بالكشيدة في أول كلمتين: سجّـــل اليـــوم */
+      if (i > 1) return w;
+      return w.replace(/([\u0627-\u064A])(?=[\u0627-\u064A])/, '$1\u0640\u0640\u0640');
+    });
     title.innerHTML = words.map(function (w, i) {
       return '<span class="hr-blur-word" style="--w:' + i + '">' + w + '</span>';
     }).join(' ');
@@ -582,41 +586,4 @@
 
   render();
   requestAnimationFrame(frame);
-})();
-
-/* ═══════════ Hero V3: غيوم + شرائح عائمة ═══════════ */
-(function () {
-  'use strict';
-  var hero = document.querySelector('.ep-hero');
-  if (!hero) return;
-  [[560, 210, '4%', '6%', '0s'], [640, 240, '68%', '2%', '4s'], [480, 190, '80%', '34%', '8s'],
-   [520, 200, '-4%', '42%', '2s'], [700, 240, '30%', '72%', '6s']]
-    .forEach(function (c) {
-      var cloud = document.createElement('div');
-      cloud.className = 'hr-cloud';
-      cloud.setAttribute('aria-hidden', 'true');
-      cloud.style.width = c[0] + 'px';
-      cloud.style.height = c[1] + 'px';
-      cloud.style.insetInlineStart = c[2];
-      cloud.style.top = c[3];
-      cloud.style.animationDelay = c[4];
-      hero.appendChild(cloud);
-    });
-  [['#الدعم_المدرسي', '5%', '30%', '-7deg', '0s'],
-   ['#IELTS', '9%', '48%', '5deg', '1.1s'],
-   ['#اللغات', '86%', '28%', '6deg', '.6s'],
-   ['#دروس_أونلاين', '82%', '46%', '-5deg', '1.7s'],
-   ['#VIP', '88%', '62%', '4deg', '2.3s'],
-   ['#WinterPlus', '4%', '64%', '-4deg', '1.4s']]
-    .forEach(function (c) {
-      var chip = document.createElement('span');
-      chip.className = 'hr-chip';
-      chip.setAttribute('aria-hidden', 'true');
-      chip.textContent = c[0];
-      chip.style.insetInlineStart = c[1];
-      chip.style.top = c[2];
-      chip.style.setProperty('--r', c[3]);
-      chip.style.animationDelay = c[4];
-      hero.appendChild(chip);
-    });
 })();
