@@ -187,31 +187,37 @@
   var heroRotateTimer = null;
   function startHeroRotating(words) {
     var host = document.getElementById('hr-hero-rotating');
-    if (!host || reduced) return;
-    var idx = 0;
+    if (!host) return;
+    /* عرض ثابت على قد أطول كلمة: الشاشة ما تتغير مع تبديل الكلمات */
+    var probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;';
+    host.appendChild(probe);
+    var maxW = 0;
+    words.forEach(function (w) { probe.textContent = w; maxW = Math.max(maxW, probe.getBoundingClientRect().width); });
+    probe.remove();
+    var cs = getComputedStyle(host);
+    host.style.width = (maxW + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 'px';
+    var idx = words.indexOf(host.querySelector('.hr-rotating-word').textContent);
+    if (idx < 0) idx = 0;
     clearInterval(heroRotateTimer);
     heroRotateTimer = setInterval(function () {
       if (!document.body.contains(host)) { clearInterval(heroRotateTimer); return; }
-      var cur = host.querySelector('.hr-rotating-word');
+      var cur = host.querySelector('.hr-rotating-word:not(.hr-rotating-next)');
       if (!cur || host.querySelector('.hr-rotating-next')) return;
-      var fromW = host.getBoundingClientRect().width;
       idx = (idx + 1) % words.length;
       var next = document.createElement('span');
       next.className = 'hr-rotating-word hr-rotating-next';
       next.textContent = words[idx];
       host.appendChild(next);
-      var cs = getComputedStyle(host);
-      var toW = next.getBoundingClientRect().width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      host.style.width = fromW + 'px';
       requestAnimationFrame(function () {
-        host.style.width = toW + 'px';
-        cur.classList.add('hr-rotating-leave');
-        next.classList.add('hr-rotating-enter');
+        requestAnimationFrame(function () {
+          cur.classList.add('hr-rotating-leave');
+          next.classList.add('hr-rotating-enter');
+        });
       });
       setTimeout(function () {
         cur.remove();
         next.classList.remove('hr-rotating-next', 'hr-rotating-enter');
-        host.style.width = '';
       }, 800);
     }, 2600);
   }
