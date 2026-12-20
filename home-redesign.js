@@ -180,7 +180,7 @@
   function blurTitle() {
     if (!title || reduced || title.querySelector('.hr-blur-word')) return;
     var isAr = (document.documentElement.lang || 'ar').indexOf('ar') === 0;
-    var text = isAr ? 'رحلتـك نحــو النجــاح تبدأ من هنــا' : title.textContent.trim();
+    var text = isAr ? 'رحلتـــك نحـــو النجـــاح تبدأ من هنـــا' : title.textContent.trim();
     var words = text.split(/\s+/);
     title.innerHTML = words.map(function (w, i) {
       return '<span class="hr-blur-word" style="--w:' + i + '">' + w + '</span>';
