@@ -27,17 +27,7 @@
     aurora.className = 'hr-aurora';
     aurora.setAttribute('aria-hidden', 'true');
     hero.appendChild(aurora);
-    [[70, '6%', '18%', '0s'], [44, '88%', '26%', '1.2s'], [30, '72%', '74%', '2.1s'], [22, '14%', '80%', '0.6s']]
-      .forEach(function (o) {
-        var orb = document.createElement('div');
-        orb.className = 'hr-orb';
-        orb.setAttribute('aria-hidden', 'true');
-        orb.style.width = orb.style.height = o[0] + 'px';
-        orb.style.insetInlineStart = o[1];
-        orb.style.top = o[2];
-        orb.style.animationDelay = o[3];
-        hero.appendChild(orb);
-      });
+    /* الدوائر محذوفة بطلب صاحب الموقع */
 
     /* شريط متحرك بعد Hero */
     var words = ['الدعم المدرسي', 'ENGLISH', 'اللغات', 'FRANÇAIS', 'IELTS', 'ESPAÑOL', 'دروس VIP', 'ONLINE', 'التكوين المهني', 'WINTERPLUS'];
@@ -179,40 +169,50 @@
   var title = document.querySelector('.ep-hero-title');
   function blurTitle() {
     if (!title || reduced || title.querySelector('.hr-blur-word')) return;
-    var isAr = (document.documentElement.lang || 'ar').indexOf('ar') === 0;
-    if (isAr) {
-      /* RotatingText: رحلتـــك نحـــو [النجـــاح/التفـــوق/التميـــز] تبدأ من هنـــا */
-      title.innerHTML =
-        '<span class="hr-blur-word" style="--w:0">رحلتـــك</span> ' +
-        '<span class="hr-blur-word" style="--w:1">نحـــو</span> ' +
-        '<span class="hr-rotating" id="hr-hero-rotating"><span class="hr-rotating-word">النجـــاح</span></span> ' +
-        '<span class="hr-blur-word" style="--w:3">تبدأ</span> ' +
-        '<span class="hr-blur-word" style="--w:4">من</span> ' +
-        '<span class="hr-blur-word" style="--w:5">هنـــا</span>';
-      startHeroRotating();
-    } else {
-      var words = title.textContent.trim().split(/\s+/);
-      title.innerHTML = words.map(function (w, i) {
-        return '<span class="hr-blur-word" style="--w:' + i + '">' + w + '</span>';
-      }).join(' ');
-    }
+    var lang = (document.documentElement.lang || 'ar').slice(0, 2);
+    var ROT = {
+      ar: { before: ['رحلتـــك', 'نحـــو'], words: ['النجـــاح', 'التفـــوق', 'التميـــز', 'المستقبـــل'], after: ['تبدأ', 'من', 'هنـــا'] },
+      en: { before: ['Your', 'journey', 'to'], words: ['success', 'excellence', 'distinction', 'the future'], after: ['starts', 'here'] },
+      fr: { before: ['Votre', 'parcours', 'vers'], words: ['la réussite', "l'excellence", 'la distinction', "l'avenir"], after: ['commence', 'ici'] }
+    };
+    var cfg = ROT[lang] || ROT.ar;
+    var wi = 0;
+    title.innerHTML =
+      cfg.before.map(function (w) { return '<span class="hr-blur-word" style="--w:' + (wi++) + '">' + w + '</span>'; }).join(' ') + ' ' +
+      '<span class="hr-rotating" id="hr-hero-rotating"><span class="hr-rotating-word">' + cfg.words[0] + '</span></span> ' +
+      cfg.after.map(function (w) { return '<span class="hr-blur-word" style="--w:' + (++wi) + '">' + w + '</span>'; }).join(' ');
+    startHeroRotating(cfg.words);
     title.dataset.hrBlurred = title.textContent;
   }
   var heroRotateTimer = null;
-  function startHeroRotating() {
+  function startHeroRotating(words) {
     var host = document.getElementById('hr-hero-rotating');
     if (!host || reduced) return;
-    var words = ['النجـــاح', 'التفـــوق', 'التميـــز', 'المستقبـــل'];
     var idx = 0;
     clearInterval(heroRotateTimer);
     heroRotateTimer = setInterval(function () {
       if (!document.body.contains(host)) { clearInterval(heroRotateTimer); return; }
-      host.classList.add('hr-rotate-out');
+      var cur = host.querySelector('.hr-rotating-word');
+      if (!cur || host.querySelector('.hr-rotating-next')) return;
+      var fromW = host.getBoundingClientRect().width;
+      idx = (idx + 1) % words.length;
+      var next = document.createElement('span');
+      next.className = 'hr-rotating-word hr-rotating-next';
+      next.textContent = words[idx];
+      host.appendChild(next);
+      var cs = getComputedStyle(host);
+      var toW = next.getBoundingClientRect().width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      host.style.width = fromW + 'px';
+      requestAnimationFrame(function () {
+        host.style.width = toW + 'px';
+        cur.classList.add('hr-rotating-leave');
+        next.classList.add('hr-rotating-enter');
+      });
       setTimeout(function () {
-        idx = (idx + 1) % words.length;
-        host.innerHTML = '<span class="hr-rotating-word">' + words[idx] + '</span>';
-        host.classList.remove('hr-rotate-out');
-      }, 360);
+        cur.remove();
+        next.classList.remove('hr-rotating-next', 'hr-rotating-enter');
+        host.style.width = '';
+      }, 800);
     }, 2600);
   }
   blurTitle();
