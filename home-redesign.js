@@ -35,7 +35,7 @@
     marquee.className = 'hr-marquee';
     marquee.setAttribute('aria-hidden', 'true');
     var half = words.map(function (w) { return '<span>' + w + ' <i>✦</i></span>'; }).join('');
-    marquee.innerHTML = '<div class="hr-marquee-track">' + half + half + '</div>';
+    marquee.innerHTML = '<div class="hr-marquee-track">' + half + half + half + half + '</div>';
     hero.insertAdjacentElement('afterend', marquee);
   }
 
@@ -193,11 +193,11 @@
     var probe = document.createElement('span');
     probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;';
     host.appendChild(probe);
-    var maxW = 0;
-    words.forEach(function (w) { probe.textContent = w; maxW = Math.max(maxW, probe.getBoundingClientRect().width); });
-    probe.remove();
     var cs = getComputedStyle(host);
-    host.style.minWidth = (maxW + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 'px';
+    var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    var widths = words.map(function (w) { probe.textContent = w; return probe.getBoundingClientRect().width + padX; });
+    probe.remove();
+    host.style.width = widths[Math.max(0, words.indexOf(wordEl.textContent))] + 'px';
     var idx = words.indexOf(wordEl.textContent);
     if (idx < 0) idx = 0;
     clearInterval(heroRotateTimer);
@@ -206,6 +206,7 @@
       wordEl.classList.add('hr-word-out');
       setTimeout(function () {
         idx = (idx + 1) % words.length;
+        host.style.width = widths[idx] + 'px';
         wordEl.textContent = words[idx];
         wordEl.classList.remove('hr-word-out');
         wordEl.classList.add('hr-word-in');
