@@ -180,12 +180,40 @@
   function blurTitle() {
     if (!title || reduced || title.querySelector('.hr-blur-word')) return;
     var isAr = (document.documentElement.lang || 'ar').indexOf('ar') === 0;
-    var text = isAr ? 'رحلتـــك نحـــو النجـــاح تبدأ من هنـــا' : title.textContent.trim();
-    var words = text.split(/\s+/);
-    title.innerHTML = words.map(function (w, i) {
-      return '<span class="hr-blur-word" style="--w:' + i + '">' + w + '</span>';
-    }).join(' ');
+    if (isAr) {
+      /* RotatingText: رحلتـــك نحـــو [النجـــاح/التفـــوق/التميـــز] تبدأ من هنـــا */
+      title.innerHTML =
+        '<span class="hr-blur-word" style="--w:0">رحلتـــك</span> ' +
+        '<span class="hr-blur-word" style="--w:1">نحـــو</span> ' +
+        '<span class="hr-rotating" id="hr-hero-rotating"><span class="hr-rotating-word">النجـــاح</span></span> ' +
+        '<span class="hr-blur-word" style="--w:3">تبدأ</span> ' +
+        '<span class="hr-blur-word" style="--w:4">من</span> ' +
+        '<span class="hr-blur-word" style="--w:5">هنـــا</span>';
+      startHeroRotating();
+    } else {
+      var words = title.textContent.trim().split(/\s+/);
+      title.innerHTML = words.map(function (w, i) {
+        return '<span class="hr-blur-word" style="--w:' + i + '">' + w + '</span>';
+      }).join(' ');
+    }
     title.dataset.hrBlurred = title.textContent;
+  }
+  var heroRotateTimer = null;
+  function startHeroRotating() {
+    var host = document.getElementById('hr-hero-rotating');
+    if (!host || reduced) return;
+    var words = ['النجـــاح', 'التفـــوق', 'التميـــز', 'المستقبـــل'];
+    var idx = 0;
+    clearInterval(heroRotateTimer);
+    heroRotateTimer = setInterval(function () {
+      if (!document.body.contains(host)) { clearInterval(heroRotateTimer); return; }
+      host.classList.add('hr-rotate-out');
+      setTimeout(function () {
+        idx = (idx + 1) % words.length;
+        host.innerHTML = '<span class="hr-rotating-word">' + words[idx] + '</span>';
+        host.classList.remove('hr-rotate-out');
+      }, 360);
+    }, 2600);
   }
   blurTitle();
   if (title && 'MutationObserver' in window) {
