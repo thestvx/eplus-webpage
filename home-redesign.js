@@ -188,7 +188,8 @@
   function startHeroRotating(words) {
     var host = document.getElementById('hr-hero-rotating');
     if (!host) return;
-    /* عرض ثابت على قد أطول كلمة: الشاشة ما تتغير مع تبديل الكلمات */
+    var wordEl = host.querySelector('.hr-rotating-word');
+    /* عرض ثابت على قد أطول كلمة حتى لا يتحرك التخطيط */
     var probe = document.createElement('span');
     probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;';
     host.appendChild(probe);
@@ -196,30 +197,21 @@
     words.forEach(function (w) { probe.textContent = w; maxW = Math.max(maxW, probe.getBoundingClientRect().width); });
     probe.remove();
     var cs = getComputedStyle(host);
-    host.style.width = (maxW + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 'px';
-    var idx = words.indexOf(host.querySelector('.hr-rotating-word').textContent);
+    host.style.minWidth = (maxW + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) + 'px';
+    var idx = words.indexOf(wordEl.textContent);
     if (idx < 0) idx = 0;
     clearInterval(heroRotateTimer);
     heroRotateTimer = setInterval(function () {
       if (!document.body.contains(host)) { clearInterval(heroRotateTimer); return; }
-      var cur = host.querySelector('.hr-rotating-word:not(.hr-rotating-next)');
-      if (!cur || host.querySelector('.hr-rotating-next')) return;
-      idx = (idx + 1) % words.length;
-      var next = document.createElement('span');
-      next.className = 'hr-rotating-word hr-rotating-next';
-      next.textContent = words[idx];
-      host.appendChild(next);
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          cur.classList.add('hr-rotating-leave');
-          next.classList.add('hr-rotating-enter');
-        });
-      });
+      wordEl.classList.add('hr-word-out');
       setTimeout(function () {
-        cur.remove();
-        next.classList.remove('hr-rotating-next', 'hr-rotating-enter');
-      }, 800);
-    }, 2600);
+        idx = (idx + 1) % words.length;
+        wordEl.textContent = words[idx];
+        wordEl.classList.remove('hr-word-out');
+        wordEl.classList.add('hr-word-in');
+        setTimeout(function () { wordEl.classList.remove('hr-word-in'); }, 500);
+      }, 420);
+    }, 2800);
   }
   blurTitle();
   if (title && 'MutationObserver' in window) {
