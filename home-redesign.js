@@ -644,3 +644,50 @@
     });
   });
 })();
+
+/* نافذة شروط الانضمام للفريق */
+window.openTermsModal = function () {
+  var lang = (document.documentElement.lang || 'ar').slice(0, 2);
+  var T = {
+    ar: { title: 'شروط الانضمام لفريق E-Plus', close: 'إغلاق', items: [
+      'أن يكون المترشح حاصلاً على شهادة أو خبرة مثبتة في المادة أو المنصب المتقدم له.',
+      'الالتزام بمواعيد الحصص والاجتماعات واحترام الجدول الزمني للمركز.',
+      'التحضير الجيد لكل حصة ومتابعة تقدم الطلاب وتقييمهم دورياً.',
+      'احترام سرية معلومات الطلاب وأوليائهم وعدم مشاركتها خارج المركز.',
+      'التعامل الراقي مع الطلاب والزملاء وتمثيل هوية المركز بأفضل صورة.',
+      'فترة تجريبية في بداية التعاون يتم بعدها تقييم الأداء وتأكيد الانضمام.',
+      'إبلاغ الإدارة مسبقاً بأي غياب أو تغيير في التوفر قبل 48 ساعة على الأقل.',
+      'يحق للإدارة تعديل هذه الشروط وإشعار الفريق بالتعديلات قبل تطبيقها.' ] },
+    en: { title: 'E-Plus Team Joining Terms', close: 'Close', items: [
+      'Applicants must hold a degree or proven experience in the subject or role applied for.',
+      'Commit to class and meeting schedules and respect the center timetable.',
+      'Prepare every session well and track and assess student progress regularly.',
+      'Respect the confidentiality of student and parent information.',
+      'Treat students and colleagues professionally and represent the center identity well.',
+      'A trial period applies at the start, after which performance is evaluated.',
+      'Notify management of any absence or availability change at least 48 hours ahead.',
+      'Management may update these terms and will notify the team before applying changes.' ] },
+    fr: { title: "Conditions d'adhésion à l'équipe E-Plus", close: 'Fermer', items: [
+      'Le candidat doit détenir un diplôme ou une expérience prouvée dans la matière ou le poste visé.',
+      'Respecter les horaires des cours et des réunions ainsi que l’emploi du temps du centre.',
+      'Bien préparer chaque séance et suivre et évaluer régulièrement les élèves.',
+      'Respecter la confidentialité des informations des élèves et des parents.',
+      'Adopter une attitude professionnelle et représenter dignement l’identité du centre.',
+      'Une période d’essai s’applique au début, suivie d’une évaluation des performances.',
+      'Informer la direction de toute absence ou changement au moins 48 heures à l’avance.',
+      'La direction peut modifier ces conditions et en informera l’équipe avant application.' ] }
+  };
+  var d = T[lang] || T.ar;
+  var old = document.getElementById('hr-join-terms');
+  if (old) old.remove();
+  var ov = document.createElement('div');
+  ov.id = 'hr-join-terms';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(3,7,14,.78);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)';
+  ov.innerHTML = '<div style="background:linear-gradient(170deg,#0d1b30,#081426);border:1.5px solid rgba(19,51,209,.65);border-radius:24px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:30px;color:#fff;box-shadow:0 40px 90px rgba(0,0,0,.6)">'
+    + '<h3 style="margin:0 0 18px;font-size:24px">' + d.title + '</h3>'
+    + d.items.map(function (it, i) { return '<div style="display:flex;gap:12px;margin-bottom:13px;line-height:1.9"><span style="flex:0 0 30px;height:30px;border-radius:50%;background:#1333d1;display:grid;place-items:center;font-weight:900">' + (i + 1) + '</span><p style="margin:0;opacity:.92">' + it + '</p></div>'; }).join('')
+    + '<button type="button" id="hr-join-terms-close" style="margin-top:12px;width:100%;padding:14px;border:none;border-radius:99px;background:#1333d1;color:#fff;font-weight:900;cursor:pointer">' + d.close + '</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+  document.getElementById('hr-join-terms-close').addEventListener('click', function () { ov.remove(); });
+};

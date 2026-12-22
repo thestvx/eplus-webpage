@@ -200,7 +200,7 @@ const i18n = {
     mob_join: '<i class="fa-solid fa-handshake hr-3d-icon" aria-hidden="true"></i> انضم لفريقنا',
     // Topbar
     topbar_new: 'جديد',
-    topbar_camp: '🏕️ المخيم الصيفي 2026 — التسجيل مفتوح الآن',
+    topbar_camp: '<i class="fa-solid fa-campground hr-3d-icon" aria-hidden="true"></i> المخيم الصيفي 2026 — التسجيل مفتوح الآن',
     topbar_location: 'قمار، ولاية الوادي — الجزائر',
   // Hero
   topbar_camp: 'المخيم الشتوي — WinterPlus',
@@ -353,8 +353,8 @@ hero_btn_winterplus: 'المخيم الشتوي — WinterPlus <i class="fa-soli
     ann_subtitle: 'تابع آخر أخبار وعروض المركز',
     ann_filter_all: 'الكل',
     ann_filter_general: '<i class="fa-solid fa-bullhorn hr-3d-icon" aria-hidden="true"></i> عام',
-    ann_filter_event: ' فعالية',
-    ann_filter_urgent: ' عاجل',
+    ann_filter_event: '<i class=\"fa-solid fa-calendar-star hr-3d-icon\" aria-hidden=\"true\"></i>  فعالية',
+    ann_filter_urgent: '<i class=\"fa-solid fa-bolt hr-3d-icon\" aria-hidden=\"true\"></i>  عاجل',
     ann_filter_offer: '<i class="fa-solid fa-gift hr-3d-icon" aria-hidden="true"></i> عرض',
     ann_filter_news: '<i class="fa-solid fa-newspaper hr-3d-icon" aria-hidden="true"></i> خبر',
     ann_loading: 'جاري تحميل الإعلانات...',
@@ -460,12 +460,12 @@ hero_btn_winterplus: 'المخيم الشتوي — WinterPlus <i class="fa-soli
     form_training_other: 'أخرى',
     form_training_level: 'مستواك في الدورة',
     form_training_beginner: ' مبتدئ',
-    form_training_intermediate: '📈 لدي بعض الأساس',
+    form_training_intermediate: '<i class="fa-solid fa-chart-line hr-3d-icon" aria-hidden="true"></i> لدي بعض الأساس',
     form_training_advanced: '<i class="fa-solid fa-rocket hr-3d-icon" aria-hidden="true"></i> متقدم — أريد التعمق أكثر',
     form_training_mode: 'طريقة التعلم المفضلة',
     form_training_presential: '<i class="fa-solid fa-school hr-3d-icon" aria-hidden="true"></i> حضوري في المركز',
     form_training_online: '<i class="fa-solid fa-laptop hr-3d-icon" aria-hidden="true"></i> أونلاين عن بعد',
-    form_training_mixed: '🔄 مختلط (حضوري + أونلاين)',
+    form_training_mixed: '<i class="fa-solid fa-rotate hr-3d-icon" aria-hidden="true"></i> مختلط (حضوري + أونلاين)',
     // Form — VIP
     form_vip_support: 'VIP دعم دراسي',
     form_vip_lang: 'VIP لغات',
@@ -562,7 +562,7 @@ hero_btn_winterplus: 'المخيم الشتوي — WinterPlus <i class="fa-soli
     mob_faq: ' FAQ',
     mob_join: '<i class="fa-solid fa-handshake hr-3d-icon" aria-hidden="true"></i> Join Our Team',
     topbar_new: 'New',
-    topbar_camp: '🏕️ Summer Camp 2026 — Registration Open Now',
+    topbar_camp: '<i class="fa-solid fa-campground hr-3d-icon" aria-hidden="true"></i> Summer Camp 2026 — Registration Open Now',
     topbar_location: 'Ghamar, El Oued — Algeria',
     topbar_camp: 'Winter Camp — WinterPlus',
     hero_tag: 'Academic support registration is now open <span class="hr-dot" style="background:#f0b429"></span>',
@@ -704,8 +704,8 @@ hero_btn_winterplus: 'Winter Camp — WinterPlus <i class="fa-solid fa-snowflake
     ann_subtitle: 'Follow the latest news and offers from the center',
     ann_filter_all: 'All',
     ann_filter_general: '<i class="fa-solid fa-bullhorn hr-3d-icon" aria-hidden="true"></i> General',
-    ann_filter_event: ' Event',
-    ann_filter_urgent: ' Urgent',
+    ann_filter_event: '<i class=\"fa-solid fa-calendar-star hr-3d-icon\" aria-hidden=\"true\"></i>  Event',
+    ann_filter_urgent: '<i class=\"fa-solid fa-bolt hr-3d-icon\" aria-hidden=\"true\"></i>  Urgent',
     ann_filter_offer: '<i class="fa-solid fa-gift hr-3d-icon" aria-hidden="true"></i> Offer',
     ann_filter_news: '<i class="fa-solid fa-newspaper hr-3d-icon" aria-hidden="true"></i> News',
     ann_loading: 'Loading announcements...',
@@ -802,12 +802,12 @@ hero_btn_winterplus: 'Winter Camp — WinterPlus <i class="fa-solid fa-snowflake
     form_training_other: 'Other',
     form_training_level: 'Your Level',
     form_training_beginner: ' Beginner',
-    form_training_intermediate: '📈 Some Basics',
+    form_training_intermediate: '<i class="fa-solid fa-chart-line hr-3d-icon" aria-hidden="true"></i> Some Basics',
     form_training_advanced: '<i class="fa-solid fa-rocket hr-3d-icon" aria-hidden="true"></i> Advanced — I want to go deeper',
     form_training_mode: 'Preferred Learning Method',
     form_training_presential: '<i class="fa-solid fa-school hr-3d-icon" aria-hidden="true"></i> In-Center',
     form_training_online: '<i class="fa-solid fa-laptop hr-3d-icon" aria-hidden="true"></i> Online',
-    form_training_mixed: '🔄 Blended (In-person + Online)',
+    form_training_mixed: '<i class="fa-solid fa-rotate hr-3d-icon" aria-hidden="true"></i> Blended (In-person + Online)',
     form_vip_support: 'VIP Academic Support',
     form_vip_lang: 'VIP Languages',
     form_vip_days: 'How many days per week?',
@@ -895,7 +895,7 @@ hero_btn_winterplus: 'Winter Camp — WinterPlus <i class="fa-solid fa-snowflake
     mob_faq: ' FAQ',
     mob_join: '<i class="fa-solid fa-handshake hr-3d-icon" aria-hidden="true"></i> Rejoignez Notre Équipe',
     topbar_new: 'Nouveau',
-    topbar_camp: '🏕️ Camp d\'Été 2026 — Inscriptions Ouvertes',
+    topbar_camp: '<i class="fa-solid fa-campground hr-3d-icon" aria-hidden="true"></i> Camp d\'Été 2026 — Inscriptions Ouvertes',
     topbar_location: 'Ghamar, El Oued — Algérie',
     topbar_camp: 'Camp d\'Hiver — WinterPlus',
     hero_tag: 'Inscriptions au soutien scolaire ouvertes maintenant <span class="hr-dot" style="background:#f0b429"></span>',
@@ -1037,8 +1037,8 @@ hero_btn_winterplus: 'Camp d\'Hiver — WinterPlus <i class="fa-solid fa-snowfla
     ann_subtitle: 'Suivez les dernières nouvelles et offres du centre',
     ann_filter_all: 'Tout',
     ann_filter_general: '<i class="fa-solid fa-bullhorn hr-3d-icon" aria-hidden="true"></i> Général',
-    ann_filter_event: ' Événement',
-    ann_filter_urgent: ' Urgent',
+    ann_filter_event: '<i class=\"fa-solid fa-calendar-star hr-3d-icon\" aria-hidden=\"true\"></i>  Événement',
+    ann_filter_urgent: '<i class=\"fa-solid fa-bolt hr-3d-icon\" aria-hidden=\"true\"></i>  Urgent',
     ann_filter_offer: '<i class="fa-solid fa-gift hr-3d-icon" aria-hidden="true"></i> Offre',
     ann_filter_news: '<i class="fa-solid fa-newspaper hr-3d-icon" aria-hidden="true"></i> Actualité',
     ann_loading: 'Chargement des annonces...',
@@ -1135,12 +1135,12 @@ hero_btn_winterplus: 'Camp d\'Hiver — WinterPlus <i class="fa-solid fa-snowfla
     form_training_other: 'Autre',
     form_training_level: 'Votre Niveau',
     form_training_beginner: ' Débutant',
-    form_training_intermediate: '📈 Quelques Bases',
+    form_training_intermediate: '<i class="fa-solid fa-chart-line hr-3d-icon" aria-hidden="true"></i> Quelques Bases',
     form_training_advanced: '<i class="fa-solid fa-rocket hr-3d-icon" aria-hidden="true"></i> Avancé — Je veux approfondir',
     form_training_mode: 'Méthode d\'Apprentissage Préférée',
     form_training_presential: '<i class="fa-solid fa-school hr-3d-icon" aria-hidden="true"></i> Au Centre',
     form_training_online: '<i class="fa-solid fa-laptop hr-3d-icon" aria-hidden="true"></i> En Ligne',
-    form_training_mixed: '🔄 Mixte (Présentiel + En Ligne)',
+    form_training_mixed: '<i class="fa-solid fa-rotate hr-3d-icon" aria-hidden="true"></i> Mixte (Présentiel + En Ligne)',
     form_vip_support: 'VIP Soutien Scolaire',
     form_vip_lang: 'VIP Langues',
     form_vip_days: 'Combien de jours par semaine ?',
@@ -1640,7 +1640,7 @@ function showComingSoon(afterEl) {
   note.id = 'comingSoonNote';
   note.className = 'coming-soon-note field-appear';
   note.innerHTML = `
-    <span>🚧</span>
+    <span><i class="fa-solid fa-triangle-exclamation hr-3d-icon" aria-hidden="true"></i></span>
     <span>${__('form_coming_soon', 'Courses for this level will be added soon')}</span>
   `;
   afterEl.insertAdjacentElement('afterend', note);
@@ -2184,7 +2184,7 @@ async function proceedToRegister() {
       });
       saved = res.ok || res.status === 201 || res.status === 204;
     } catch (sbErr) {
-      console.error('⚠️ Supabase insert failed, fallback to Sheet:', sbErr);
+      console.error('<i class="fa-solid fa-triangle-exclamation hr-3d-icon" aria-hidden="true"></i> Supabase insert failed, fallback to Sheet:', sbErr);
       saved = false;
     }
     if (!saved) {
