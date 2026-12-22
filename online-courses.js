@@ -168,7 +168,7 @@
       oc_pt_skill_reading: 'قراءة', oc_pt_skill_listening: 'استماع',
       oc_pt_locked_title: 'نتيجتك جاهزة ومحفوظة',
       oc_pt_locked_text: 'أكملت الاختبار بنجاح. سجّل الآن وستظهر نتيجتك فوراً، وسنضعك في الفوج المناسب لمستواك.',
-      oc_pt_register_reveal: 'سجّل واعرض نتيجتي', oc_pt_retake: 'إعادة الاختبار',
+      oc_pt_register_reveal: 'سجّل واعرض نتيجتي', oc_pt_retake: 'إعادة الاختبار', oc_pt_retake_title: 'هل أنت متأكد؟', oc_pt_retake_note: 'ملاحظة: سيبدأ الاختبار من أول وجديد، ولن يُحفظ اختبارك السابق.', oc_pt_retake_yes: 'نعم، إعادة الاختبار', oc_pt_retake_no: 'إلغاء',
       oc_pt_your_level: 'مستواك', oc_pt_banner: 'نتيجة اختبار تحديد المستوى محفوظة، وستظهر لك فور إرسال التسجيل.',
       oc_pt_level_a1: 'مبتدئ — تبدأ من الأساسيات وتبني أولى جملك بثقة.',
       oc_pt_level_a2: 'أساسي — تتواصل في المواقف اليومية البسيطة.',
@@ -257,7 +257,7 @@
       oc_pt_skill_reading: 'Reading', oc_pt_skill_listening: 'Listening',
       oc_pt_locked_title: 'Your result is ready and saved',
       oc_pt_locked_text: 'You completed the test. Register now to reveal your result instantly and join the group that matches your level.',
-      oc_pt_register_reveal: 'Register & reveal my result', oc_pt_retake: 'Retake the test',
+      oc_pt_register_reveal: 'Register & reveal my result', oc_pt_retake: 'Retake the test', oc_pt_retake_title: 'Are you sure?', oc_pt_retake_note: 'Note: the test will start over from the beginning, and your previous test will not be saved.', oc_pt_retake_yes: 'Yes, retake the test', oc_pt_retake_no: 'Cancel',
       oc_pt_your_level: 'Your level', oc_pt_banner: 'Your placement result is saved and will be revealed as soon as you submit.',
       oc_pt_level_a1: 'Beginner — you are building your first foundations.',
       oc_pt_level_a2: 'Elementary — you handle simple everyday situations.',
@@ -346,7 +346,7 @@
       oc_pt_skill_reading: 'Lecture', oc_pt_skill_listening: 'Écoute',
       oc_pt_locked_title: 'Votre résultat est prêt et enregistré',
       oc_pt_locked_text: 'Vous avez terminé le test. Inscrivez-vous pour révéler votre résultat et rejoindre le groupe adapté à votre niveau.',
-      oc_pt_register_reveal: 'S’inscrire et voir mon résultat', oc_pt_retake: 'Refaire le test',
+      oc_pt_register_reveal: 'S’inscrire et voir mon résultat', oc_pt_retake: 'Refaire le test', oc_pt_retake_title: 'Êtes-vous sûr ?', oc_pt_retake_note: 'Note : le test recommencera depuis le début et votre test précédent ne sera pas conservé.', oc_pt_retake_yes: 'Oui, refaire le test', oc_pt_retake_no: 'Annuler',
       oc_pt_your_level: 'Votre niveau', oc_pt_banner: 'Votre résultat de test est enregistré et sera révélé dès l’envoi.',
       oc_pt_level_a1: 'Débutant — vous construisez vos premières bases.',
       oc_pt_level_a2: 'Élémentaire — vous gérez les situations quotidiennes simples.',
@@ -1301,29 +1301,29 @@
     if (!host) return;
     const words = ROTATING_WORDS[currentLang] || ROTATING_WORDS.ar;
     clearInterval(rotatingTimer);
+    host.innerHTML = '<span class="oc-rotating-word">' + words[0] + '</span>';
+    const wordEl = host.querySelector('.oc-rotating-word');
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;';
+    host.appendChild(probe);
+    const cs = getComputedStyle(host);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const widths = words.map(w => { probe.textContent = w; return probe.getBoundingClientRect().width + padX; });
+    probe.remove();
+    host.style.width = widths[0] + 'px';
     let idx = 0;
-    const render = (word, animate) => {
-      const latin = currentLang !== 'ar';
-      const parts = latin ? [...word] : [word];
-      host.innerHTML = parts.map((p, i) =>
-        `<span class="oc-rotate-char" style="--d:${i * 32}ms">${p === ' ' ? '&nbsp;' : p}</span>`).join('');
-      host.setAttribute('aria-label', word);
-      if (animate && !prefersReduced()) {
-        host.classList.remove('oc-rotate-in');
-        void host.offsetWidth;
-        host.classList.add('oc-rotate-in');
-      }
-    };
-    render(words[0], false);
-    if (prefersReduced()) return;
     rotatingTimer = setInterval(() => {
-      host.classList.add('oc-rotate-out');
+      wordEl.classList.add('oc-word-out');
       setTimeout(() => {
         idx = (idx + 1) % words.length;
-        host.classList.remove('oc-rotate-out');
-        render(words[idx], true);
-      }, 340);
-    }, 2600);
+        host.style.width = widths[idx] + 'px';
+        wordEl.textContent = words[idx];
+        host.setAttribute('aria-label', words[idx]);
+        wordEl.classList.remove('oc-word-out');
+        wordEl.classList.add('oc-word-in');
+        setTimeout(() => wordEl.classList.remove('oc-word-in'), 520);
+      }, 420);
+    }, 2800);
   }
 
   /* ════════════════ تأثيرات React Bits (منقولة إلى Vanilla) ════════════════
@@ -1931,6 +1931,29 @@
     renderTestLocked(result);
   }
 
+
+  function renderTestRetakeConfirm(back) {
+    const body = $('#test-body');
+    if (!body) return;
+    body.innerHTML =
+      '<div class="oc-pt-confirm">' +
+        '<div class="oc-pt-confirm-icon"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></div>' +
+        '<h3>' + t('oc_pt_retake_title') + '</h3>' +
+        '<p>' + t('oc_pt_retake_note') + '</p>' +
+        '<div class="oc-pt-confirm-btns">' +
+          '<button type="button" class="oc-pt-confirm-yes" id="pt-retake-yes">' + t('oc_pt_retake_yes') + '</button>' +
+          '<button type="button" class="oc-pt-retake" id="pt-retake-no">' + t('oc_pt_retake_no') + '</button>' +
+        '</div>' +
+      '</div>';
+    $('#pt-retake-yes')?.addEventListener('click', () => {
+      try { localStorage.removeItem(PT_KEY); } catch (e) { /* تجاهل */ }
+      ptState = null;
+      updateTestButton();
+      renderTestIntro();
+    });
+    $('#pt-retake-no')?.addEventListener('click', back);
+  }
+
   function renderTestLocked(result) {
     const body = $('#test-body');
     if (!body) return;
@@ -1949,7 +1972,7 @@
       closeTestModal();
       openModal();
     });
-    $('#pt-retake-btn')?.addEventListener('click', renderTestIntro);
+    $('#pt-retake-btn')?.addEventListener('click', () => renderTestRetakeConfirm(() => renderTestLocked(result)));
   }
 
   function renderTestResult(result, showRetake) {
@@ -1965,7 +1988,7 @@
           '<span class="' + (l === result.level ? 'active' : '') + '">' + l + '</span>').join('') + '</div>' +
         (showRetake ? '<button type="button" class="oc-pt-retake" id="pt-retake-btn">' + t('oc_pt_retake') + '</button>' : '') +
       '</div>';
-    $('#pt-retake-btn')?.addEventListener('click', renderTestIntro);
+    $('#pt-retake-btn')?.addEventListener('click', () => renderTestRetakeConfirm(() => renderTestResult(result, showRetake)));
   }
 
   function initPlacementTest() {
