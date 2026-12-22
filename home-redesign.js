@@ -169,7 +169,7 @@
   var title = document.querySelector('.ep-hero-title');
   function blurTitle() {
     if (!title || reduced || title.querySelector('.hr-blur-word')) return;
-    var lang = (document.documentElement.lang || 'ar').slice(0, 2);
+    var lang = ((localStorage.getItem('ep-lang') || document.documentElement.lang || 'ar') + '').slice(0, 2);
     var ROT = {
       ar: { before: ['رحلتـــك', 'نحـــو'], words: ['النجـــاح', 'التفـــوق', 'التميـــز', 'المستقبـــل'], after: ['تبدأ', 'من', 'هنـــا'] },
       en: { before: ['Your', 'journey', 'to'], words: ['success', 'excellence', 'distinction', 'the future'], after: ['starts', 'here'] },
@@ -189,15 +189,25 @@
     var host = document.getElementById('hr-hero-rotating');
     if (!host) return;
     var wordEl = host.querySelector('.hr-rotating-word');
-    /* عرض ثابت على قد أطول كلمة حتى لا يتحرك التخطيط */
-    var probe = document.createElement('span');
-    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;';
-    host.appendChild(probe);
-    var cs = getComputedStyle(host);
-    var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-    var widths = words.map(function (w) { probe.textContent = w; return probe.getBoundingClientRect().width + padX; });
-    probe.remove();
-    host.style.width = widths[Math.max(0, words.indexOf(wordEl.textContent))] + 'px';
+    var widths = [];
+    function measure() {
+      var probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:inherit;';
+      host.appendChild(probe);
+      var cs = getComputedStyle(host);
+      var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      widths = words.map(function (w) { probe.textContent = w; return probe.getBoundingClientRect().width + padX; });
+      probe.remove();
+      var cur = words.indexOf(wordEl.textContent);
+      if (cur >= 0) host.style.width = widths[cur] + 'px';
+    }
+    measure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    var resizeT = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeT);
+      resizeT = setTimeout(function () { if (document.body.contains(host)) measure(); }, 160);
+    });
     var idx = words.indexOf(wordEl.textContent);
     if (idx < 0) idx = 0;
     clearInterval(heroRotateTimer);

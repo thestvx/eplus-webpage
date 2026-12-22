@@ -1221,7 +1221,7 @@ function showLogo() {
 
 function setLang(lang) {
   currentLang = lang;
-  document.documentElement.lang = lang === 'ar' ? 'ar' : 'en';
+  document.documentElement.lang = lang;
   document.documentElement.dir  = lang === 'ar' ? 'rtl' : 'ltr';
   // Update desktop lang buttons
   $$('.ep-lang-btn').forEach(btn => {
