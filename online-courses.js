@@ -162,7 +162,7 @@
       oc_pt_eyebrow: 'اختبار تحديد المستوى', oc_pt_title: 'اعرف مستواك الحقيقي',
       oc_pt_intro: 'اختبار تكيّفي قصير بأسلوب IELTS يقيس القواعد والمفردات والقراءة والاستماع، ويتدرّج في الصعوبة حسب إجاباتك حتى يحدّد مستواك من A1 إلى C2.',
       oc_pt_questions: 'سؤالاً', oc_pt_time: 'حوالي 5 دقائق', oc_pt_choose: 'اختر اللغة التي تريد اختبارها:',
-      oc_pt_gate_note: 'نتيجتك تُحفظ فور انتهاء الاختبار، وتظهر لك مباشرة بعد إتمام التسجيل.',
+      oc_pt_gate_note: 'نتيجتك تُحفظ فور انتهاء الاختبار، وتظهر لك مباشرة بعد إتمام التسجيل.', oc_pt_strict: 'بروتوكول صارم: مغادرة شاشة الموقع أو تصوير الشاشة أثناء الاختبار يُغلق الاختبار فوراً ويعيده من البداية.', oc_pt_violation: 'تم إغلاق الاختبار لمخالفة البروتوكول (مغادرة الشاشة أو محاولة تصويرها). ابدأ من جديد.',
       oc_pt_question: 'السؤال', oc_pt_next: 'التالي', oc_pt_finish: 'إنهاء الاختبار',
       oc_pt_listen: 'استمع إلى المقطع', oc_pt_skill_grammar: 'قواعد', oc_pt_skill_vocab: 'مفردات',
       oc_pt_skill_reading: 'قراءة', oc_pt_skill_listening: 'استماع',
@@ -204,12 +204,12 @@
       oc_billing_monthly: 'شهري', oc_billing_quarterly: 'فصلي', oc_billing_save: 'وفّر أكثر',
       oc_pkg_note: '* الأسعار المعروضة مؤقتة وقابلة للتحديث من طرف الإدارة. تواصل معنا للتفاصيل النهائية.',
       oc_pkg_btn: 'اشترك في هذه الباقة',
-      oc_how_eyebrow: 'كيف تعمل الدروس؟', oc_how_title: '4 خطوات <span class="oc-accent">للبدء</span>',
+      oc_how_eyebrow: 'كيف تعمل الدروس؟', oc_how_title: '5 خطوات <span class="oc-accent">للبدء</span>',
       oc_how_desc: 'عملية بسيطة وسريعة توصلك إلى حصتك الأولى بسلاسة.',
       oc_step_1_t: 'سجّل', oc_step_1_d: 'املأ نموذج التسجيل السريع واختر اللغة التي تريدها.',
       oc_step_2_t: 'اختر الباقة', oc_step_2_d: 'اختر الباقة المناسبة لهدفك ووقتك.',
       oc_step_3_t: 'حدّد المستوى والموعد', oc_step_3_d: 'نتواصل معك لتحديد مستواك والموعد الأنسب لك.',
-      oc_step_4_t: 'ابدأ الحصص', oc_step_4_d: 'انضم إلى الحصص المباشرة وتعلّم بتفاعل ومتابعة مستمرة.',
+      oc_step_4_t: 'ادفع', oc_step_4_d: 'أكّد اشتراكك بدفع قيمة الباقة بالطريقة الأنسب لك.', oc_step_5_t: 'ابدأ الحصص', oc_step_5_d: 'انضم إلى الحصص المباشرة وتعلّم بتفاعل ومتابعة مستمرة.',
       oc_faq_eyebrow: 'الأسئلة الشائعة', oc_faq_title: 'أسئلة قد <span class="oc-accent">تخطر ببالك</span>',
       oc_faq_desc: 'إجابات سريعة عن أكثر الأسئلة تكراراً حول الدروس الأونلاين.',
       oc_faq_more: 'عندك سؤال آخر؟ تواصل معنا مباشرة.',
@@ -251,7 +251,7 @@
       oc_pt_eyebrow: 'Placement test', oc_pt_title: 'Find your real level',
       oc_pt_intro: 'A short adaptive, IELTS-style test covering grammar, vocabulary, reading and listening. Difficulty adjusts to your answers to pinpoint your level from A1 to C2.',
       oc_pt_questions: 'questions', oc_pt_time: 'About 5 minutes', oc_pt_choose: 'Choose the language to test:',
-      oc_pt_gate_note: 'Your result is saved as soon as you finish and revealed right after you register.',
+      oc_pt_gate_note: 'Your result is saved as soon as you finish and revealed right after you register.', oc_pt_strict: 'Strict protocol: leaving the site screen or taking a screenshot during the test closes it immediately and restarts from the beginning.', oc_pt_violation: 'The test was closed for a protocol violation (leaving the screen or a screenshot attempt). Please start again.',
       oc_pt_question: 'Question', oc_pt_next: 'Next', oc_pt_finish: 'Finish test',
       oc_pt_listen: 'Play the audio', oc_pt_skill_grammar: 'Grammar', oc_pt_skill_vocab: 'Vocabulary',
       oc_pt_skill_reading: 'Reading', oc_pt_skill_listening: 'Listening',
@@ -293,12 +293,12 @@
       oc_billing_monthly: 'Monthly', oc_billing_quarterly: 'Quarterly', oc_billing_save: 'Save more',
       oc_pkg_note: '* Prices shown are temporary and may be updated by the administration. Contact us for final details.',
       oc_pkg_btn: 'Subscribe to this plan',
-      oc_how_eyebrow: 'How it works', oc_how_title: '4 steps <span class="oc-accent">to get started</span>',
+      oc_how_eyebrow: 'How it works', oc_how_title: '5 steps <span class="oc-accent">to get started</span>',
       oc_how_desc: 'A simple, fast process that gets you to your first class smoothly.',
       oc_step_1_t: 'Register', oc_step_1_d: 'Fill the quick form and choose the language you want.',
       oc_step_2_t: 'Choose a plan', oc_step_2_d: 'Pick the package that fits your goal and time.',
       oc_step_3_t: 'Set level & schedule', oc_step_3_d: 'We contact you to determine your level and the best schedule.',
-      oc_step_4_t: 'Start classes', oc_step_4_d: 'Join live sessions and learn with interaction and continuous follow-up.',
+      oc_step_4_t: 'Pay', oc_step_4_d: 'Confirm your subscription by paying for your package the way that suits you.', oc_step_5_t: 'Start classes', oc_step_5_d: 'Join live sessions and learn with interaction and continuous follow-up.',
       oc_faq_eyebrow: 'FAQ', oc_faq_title: 'Questions you may <span class="oc-accent">have</span>',
       oc_faq_desc: 'Quick answers to the most common questions about online classes.',
       oc_faq_more: 'Still have a question? Contact us directly.',
@@ -340,7 +340,7 @@
       oc_pt_eyebrow: 'Test de niveau', oc_pt_title: 'Découvrez votre vrai niveau',
       oc_pt_intro: 'Un test adaptatif court, style IELTS : grammaire, vocabulaire, lecture et écoute. La difficulté s’ajuste à vos réponses pour déterminer votre niveau de A1 à C2.',
       oc_pt_questions: 'questions', oc_pt_time: 'Environ 5 minutes', oc_pt_choose: 'Choisissez la langue à tester :',
-      oc_pt_gate_note: 'Votre résultat est enregistré dès la fin du test et révélé juste après votre inscription.',
+      oc_pt_gate_note: 'Votre résultat est enregistré dès la fin du test et révélé juste après votre inscription.', oc_pt_strict: 'Protocole strict : quitter l’écran du site ou faire une capture pendant le test le ferme immédiatement et le redémarre depuis le début.', oc_pt_violation: 'Le test a été fermé pour violation du protocole (sortie d’écran ou tentative de capture). Recommencez.',
       oc_pt_question: 'Question', oc_pt_next: 'Suivant', oc_pt_finish: 'Terminer le test',
       oc_pt_listen: 'Écouter l’audio', oc_pt_skill_grammar: 'Grammaire', oc_pt_skill_vocab: 'Vocabulaire',
       oc_pt_skill_reading: 'Lecture', oc_pt_skill_listening: 'Écoute',
@@ -382,12 +382,12 @@
       oc_billing_monthly: 'Mensuel', oc_billing_quarterly: 'Trimestriel', oc_billing_save: 'Économisez',
       oc_pkg_note: "* Les prix affichés sont temporaires et peuvent être modifiés par l'administration. Contactez-nous pour les détails finaux.",
       oc_pkg_btn: 'Choisir cette formule',
-      oc_how_eyebrow: 'Comment ça marche', oc_how_title: '4 étapes <span class="oc-accent">pour commencer</span>',
+      oc_how_eyebrow: 'Comment ça marche', oc_how_title: '5 étapes <span class="oc-accent">pour commencer</span>',
       oc_how_desc: 'Un processus simple et rapide pour rejoindre votre premier cours.',
       oc_step_1_t: 'Inscrivez-vous', oc_step_1_d: 'Remplissez le formulaire rapide et choisissez votre langue.',
       oc_step_2_t: 'Choisissez la formule', oc_step_2_d: "Sélectionnez l'offre qui correspond à votre objectif.",
       oc_step_3_t: 'Niveau et horaire', oc_step_3_d: 'Nous vous contactons pour définir votre niveau et le meilleur horaire.',
-      oc_step_4_t: 'Commencez les cours', oc_step_4_d: 'Rejoignez les cours en direct avec interaction et suivi continu.',
+      oc_step_4_t: 'Payez', oc_step_4_d: 'Confirmez votre inscription en réglant votre formule comme il vous convient.', oc_step_5_t: 'Commencez les cours', oc_step_5_d: 'Rejoignez les cours en direct avec interaction et suivi continu.',
       oc_faq_eyebrow: 'FAQ', oc_faq_title: 'Questions <span class="oc-accent">fréquentes</span>',
       oc_faq_desc: 'Des réponses rapides aux questions les plus courantes sur les cours en ligne.',
       oc_faq_more: 'Encore une question ? Contactez-nous directement.',
@@ -426,7 +426,7 @@
 
   const $ = (s, ctx = document) => ctx.querySelector(s);
   const $$ = (s, ctx = document) => Array.from(ctx.querySelectorAll(s));
-  const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const prefersReduced = () => false; /* الأنيميشن يشتغل دائماً بطلب صاحب الموقع */
 
   function t(key) {
     const dict = I18N[currentLang] || I18N.ar;
@@ -1701,6 +1701,7 @@
     else renderTestIntro();
   }
   function closeTestModal() {
+    if (typeof ptGuardOff === 'function') ptGuardOff();
     const modal = $('#test-modal');
     if (!modal) return;
     modal.classList.remove('open');
@@ -1733,9 +1734,73 @@
             '<i class="fa-solid fa-arrow-left oc-pt-lang-arrow" aria-hidden="true"></i>' +
           '</button>').join('') +
       '</div>' +
-      '<p class="oc-pt-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> ' + t('oc_pt_gate_note') + '</p>';
+      '<p class="oc-pt-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> ' + t('oc_pt_gate_note') + '</p>' +
+      '<p class="oc-pt-note oc-pt-strict"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ' + t('oc_pt_strict') + '</p>';
     $$('[data-pt-lang]', body).forEach(btn =>
       btn.addEventListener('click', () => startPlacementTest(btn.dataset.ptLang)));
+  }
+
+
+  /* ── بروتوكول صارم لاختبار تحديد المستوى ── */
+  let ptGuardOn = false;
+  function ptActive() {
+    const modal = $('#test-modal');
+    return !!(ptState && modal && modal.classList.contains('open'));
+  }
+  function ptViolation() {
+    if (!ptActive()) return;
+    ptState = null;
+    ptGuardOff();
+    closeTestModal();
+    let toast = document.getElementById('oc-pt-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'oc-pt-toast';
+      toast.className = 'oc-pt-toast';
+      toast.setAttribute('role', 'alert');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = t('oc_pt_violation');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 6000);
+  }
+  function ptOnVisibility() { if (document.hidden) ptViolation(); }
+  function ptOnBlur() { ptViolation(); }
+  function ptOnKey(e) {
+    if (!ptActive()) return;
+    const k = (e.key || '').toLowerCase();
+    if (k === 'printscreen' || ((e.metaKey || e.ctrlKey) && e.shiftKey && (k === 's' || k === '3' || k === '4' || k === '5'))) {
+      e.preventDefault();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('').catch(() => {});
+      ptViolation();
+    }
+  }
+  function ptBlock(e) { if (ptActive()) e.preventDefault(); }
+  function ptGuardOnFn() {
+    if (ptGuardOn) return;
+    ptGuardOn = true;
+    document.addEventListener('visibilitychange', ptOnVisibility);
+    window.addEventListener('blur', ptOnBlur);
+    window.addEventListener('pagehide', ptOnBlur);
+    document.addEventListener('keyup', ptOnKey, true);
+    document.addEventListener('keydown', ptOnKey, true);
+    document.addEventListener('contextmenu', ptBlock, true);
+    document.addEventListener('copy', ptBlock, true);
+    document.addEventListener('dragstart', ptBlock, true);
+    document.body.classList.add('oc-pt-locked');
+  }
+  function ptGuardOff() {
+    if (!ptGuardOn) return;
+    ptGuardOn = false;
+    document.removeEventListener('visibilitychange', ptOnVisibility);
+    window.removeEventListener('blur', ptOnBlur);
+    window.removeEventListener('pagehide', ptOnBlur);
+    document.removeEventListener('keyup', ptOnKey, true);
+    document.removeEventListener('keydown', ptOnKey, true);
+    document.removeEventListener('contextmenu', ptBlock, true);
+    document.removeEventListener('copy', ptBlock, true);
+    document.removeEventListener('dragstart', ptBlock, true);
+    document.body.classList.remove('oc-pt-locked');
   }
 
   function startPlacementTest(lang) {
@@ -1743,6 +1808,7 @@
       lang, theta: 2, asked: 0, correct: 0, used: new Set(),
       skills: {}, current: null, selected: -1, plays: 0, startedAt: Date.now()
     };
+    ptGuardOnFn();
     nextPlacementQuestion();
   }
 
@@ -1847,6 +1913,7 @@
   }
 
   function finishPlacementTest() {
+    ptGuardOff();
     const idx = Math.max(0, Math.min(5, Math.round(ptState.theta)));
     const result = {
       lang: ptState.lang,
