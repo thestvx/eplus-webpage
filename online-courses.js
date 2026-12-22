@@ -440,11 +440,11 @@
   function applyTheme(mode) {
     const isLight = mode === 'light';
     document.documentElement.classList.toggle('light-mode', isLight);
-    const icon = isLight ? '☀️' : '🌙';
+    const icon = isLight ? '<i class="fa-solid fa-sun oc-3d-icon" aria-hidden="true"></i>' : '<i class="fa-solid fa-moon oc-3d-icon" aria-hidden="true"></i>';
     const btn = $('#ep-theme-toggle');
     const btnMob = $('#ep-theme-toggle-mob');
-    if (btn) btn.textContent = icon;
-    if (btnMob) btnMob.textContent = icon;
+    if (btn) btn.innerHTML = icon;
+    if (btnMob) btnMob.innerHTML = icon;
     const src = isLight ? LOGO_LIGHT : LOGO_DARK;
     const navLogo = $('#nav-logo-img');
     const footerLogo = $('#footer-logo-img');
