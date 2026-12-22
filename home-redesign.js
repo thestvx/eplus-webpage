@@ -622,3 +622,25 @@
   render();
   requestAnimationFrame(frame);
 })();
+
+/* أيقونات Hero عائمة تفاعلية مع بارالاكس المؤشر */
+(function () {
+  var hero = document.querySelector('.ep-hero');
+  if (!hero) return;
+  [['fa-book-open','hr-fi-book'],['fa-earth-europe','hr-fi-globe'],['fa-graduation-cap','hr-fi-cap'],['fa-paper-plane','hr-fi-plane']]
+    .forEach(function (it) {
+      var el = document.createElement('div');
+      el.className = 'hr-float-icon ' + it[1];
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<i class="fa-solid ' + it[0] + '"></i>';
+      hero.appendChild(el);
+    });
+  hero.addEventListener('pointermove', function (e) {
+    var r = hero.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    hero.querySelectorAll('.hr-float-icon').forEach(function (el, i) {
+      var d = (i + 1) * 7;
+      el.style.translate = (x * d) + 'px ' + (y * d) + 'px';
+    });
+  });
+})();
