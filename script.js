@@ -2715,7 +2715,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!cards.length) return;
       testCurrent = ((index % cards.length) + cards.length) % cards.length;
       const card  = cards[testCurrent];
-      testTrack.scrollTo({ left: card.offsetLeft - testTrack.offsetLeft, behavior: 'smooth' });
+      const step = card.getBoundingClientRect().width + 24;
+      const maxScroll = Math.max(0, testTrack.scrollWidth - testTrack.clientWidth);
+      const target = Math.min(testCurrent * step, maxScroll);
+      testTrack.scrollTo({ left: document.documentElement.dir === 'ltr' ? target : -target, behavior: 'smooth' });
       getDots().forEach((d, i) => d.classList.toggle('active', i === testCurrent));
     }
 
