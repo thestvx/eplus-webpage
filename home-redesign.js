@@ -720,3 +720,15 @@ window.openTermsModal = function () {
  links.querySelectorAll('li.hr-nav-keep').forEach(function(li){
    if(li.querySelector('.ep-nav-cta')){li.style.listStyle='none';r.insertBefore(li,r.firstChild);}
  });})();
+
+/* تبديل لغة صارم: كل ضغطة تفرض اللغة وتتحقق */
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('.ep-lang-btn[data-lang]');
+  if (!btn) return;
+  var lang = btn.getAttribute('data-lang');
+  if (typeof setLang === 'function') setLang(lang);
+  localStorage.setItem('ep-lang', lang);
+  document.querySelectorAll('.ep-lang-btn').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+  });
+}, true);

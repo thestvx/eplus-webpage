@@ -187,7 +187,7 @@ const i18n = {
     nav_gallery: 'المعرض',
     nav_faq: 'الأسئلة الشائعة',
     nav_join: 'انضم لفريقنا',
-    nav_register: 'سجّل الآن ✦',
+    nav_register: 'سجّل الآن',
     // Mobile menu
     mob_home: '<i class="fa-solid fa-house hr-3d-icon" aria-hidden="true"></i> الرئيسية',
     mob_programs: '<i class="fa-solid fa-book-open hr-3d-icon" aria-hidden="true"></i> البرامج',
