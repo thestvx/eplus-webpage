@@ -2036,3 +2036,31 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* Pill Nav: أقسام ضرورية فقط حول اللوقو الأوسط */
+(function () {
+  var nav = document.getElementById('ep-navbar');
+  var links = document.getElementById('ep-nav-links');
+  if (!nav || !links) return;
+  var keep = ['#programs', '#teachers', '#announcements', '#languages', '#packages', 'student.html', 'nav-register-btn', 'index.html'];
+  links.querySelectorAll('li').forEach(function (li) {
+    var a = li.querySelector('a,button');
+    var href = a ? (a.getAttribute('href') || '') : '';
+    var id = a ? a.id : '';
+    if (keep.some(function (k) { return href.indexOf(k) !== -1 || id === k; })) li.classList.add('hr-nav-keep');
+    if (a && !a.querySelector('.hr-roll')) {
+      var roll = document.createElement('span');
+      roll.className = 'hr-roll';
+      roll.innerHTML = a.innerHTML;
+      a.innerHTML = '';
+      a.appendChild(roll);
+    }
+  });
+})();
+
+/* نقل أزرار CTA لليسار من اللوقو */
+(function(){var r=document.querySelector('.ep-nav-right');var links=document.getElementById('ep-nav-links');
+ if(!r||!links)return;
+ links.querySelectorAll('li.hr-nav-keep').forEach(function(li){
+   if(li.querySelector('.ep-nav-cta')){li.style.listStyle='none';r.insertBefore(li,r.firstChild);}
+ });})();
