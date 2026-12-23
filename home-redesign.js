@@ -692,24 +692,3 @@ window.openTermsModal = function () {
   document.getElementById('hr-join-terms-close').addEventListener('click', function () { ov.remove(); });
 };
 
-/* آراء المستفيدين تتغير وحدها بأنيميشن ناعم */
-(function hrTestiAuto() {
-  var track = document.getElementById('testimonials-track');
-  if (!track || track.children.length < 2) return;
-  var idx = 0, timer;
-  function go() {
-    var card = track.children[0];
-    var w = card.getBoundingClientRect().width + 24;
-    var max = track.children.length - Math.max(1, Math.floor(track.parentElement.clientWidth / w));
-    idx = idx >= max ? 0 : idx + 1;
-    var rtl = document.documentElement.dir !== 'ltr';
-    track.style.direction = 'ltr'; track.style.transform = 'translateX(' + (-idx * w) + 'px)';
-    Array.prototype.forEach.call(track.children, function (c, i) {
-      c.style.opacity = '1';
-      c.style.transform = i === idx + 1 ? 'translateY(-8px) scale(1.02)' : 'none';
-    });
-  }
-  timer = setInterval(go, 3600);
-  track.addEventListener('pointerenter', function () { clearInterval(timer); });
-  track.addEventListener('pointerleave', function () { clearInterval(timer); timer = setInterval(go, 3600); });
-})();
