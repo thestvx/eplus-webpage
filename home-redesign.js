@@ -703,9 +703,9 @@ window.openTermsModal = function () {
     var max = track.children.length - Math.max(1, Math.floor(track.parentElement.clientWidth / w));
     idx = idx >= max ? 0 : idx + 1;
     var rtl = document.documentElement.dir !== 'ltr';
-    track.style.transform = 'translateX(' + (rtl ? idx * w : -idx * w) + 'px)';
+    track.style.direction = 'ltr'; track.style.transform = 'translateX(' + (-idx * w) + 'px)';
     Array.prototype.forEach.call(track.children, function (c, i) {
-      c.style.opacity = (i >= idx && i < idx + 3) ? '1' : '.45';
+      c.style.opacity = '1';
       c.style.transform = i === idx + 1 ? 'translateY(-8px) scale(1.02)' : 'none';
     });
   }
