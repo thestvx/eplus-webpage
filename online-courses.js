@@ -1716,9 +1716,11 @@
     const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmdGZ2cHVsdGFxdWZoc2VrZGxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NTI2NzMsImV4cCI6MjA5OTMyODY3M30.ep8b2omBGaN2qUB_XG8EE8XDhoRfAVAwnxOgEodEKBc';
     const extra=Object.assign({},lead.extra||{},extraPatch||{});
     lead.extra=extra; lead.status=status; leadSave(lead);
-    const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'return=minimal'};
+    const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'return=representation'};
     if(lead.sent){
-      await fetch(url+'?id=eq.'+encodeURIComponent(lead.id),{method:'PATCH',headers,body:JSON.stringify({status:status,extra:extra,first_name:lead.firstname,last_name:lead.lastname,phone:lead.phone})});
+      const pr=await fetch(url+'?id=eq.'+encodeURIComponent(lead.id),{method:'PATCH',headers,body:JSON.stringify({status:status,extra:extra,first_name:lead.firstname,last_name:lead.lastname,phone:lead.phone})});
+      const rows=pr.ok?await pr.json().catch(()=>[]):[];
+      if(!rows.length){ lead.sent=false; leadSave(lead); return leadUpsert(status,extraPatch); }
     }else{
       const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({id:lead.id,type:'online',first_name:lead.firstname,last_name:lead.lastname,phone:lead.phone,subjects:[],extra:extra,fee_amount:0,status:status,terms_accepted:true,created_at:new Date().toISOString()})});
       if(r.ok){ lead.sent=true; leadSave(lead); }
@@ -1741,7 +1743,7 @@
       const fn=$('#lead-firstname').value.trim(), ln=$('#lead-lastname').value.trim(), ph=$('#lead-phone').value.trim();
       if(fn.length<2||ln.length<2||!/^\+?[0-9\s-]{8,17}$/.test(ph)){ showFeedback && 0; alert(t('oc_err_name')); return; }
       const old=leadLoad();
-      const same=old&&old.phone===ph;
+      const same=old&&old.phone===ph&&old.status!=='مسجل مبدئياً'&&old.status!=='مسجل نهائياً';
       leadSave({id:same?old.id:('onl'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),
         firstname:fn,lastname:ln,phone:ph,sent:same?old.sent:false,extra:same?(old.extra||{}):{source:'placement-test'}});
       try{ await leadUpsert('مُهتم',{source:'placement-test'}); }catch(err){ console.error(err); }
