@@ -822,8 +822,13 @@ main{flex:1;position:relative;overflow:hidden}
     overlayTimer = setTimeout(function () {
       overlayTimer = null; overlayOnDone = null;
       el.className = 'scan-overlay';
-      if (typeof onDone === 'function') onDone();
     }, dismissMs || 2500);
+    // الطابور: الـoverlay بصرية فقط — listener الباركود يبقى مفتوحاً فوراً
+    // فيقدر التلميذ التالي يمسح بطاقته ويسجل حضوره بدون انتظار اختفائها
+    overlayOnDone = null;
+    processing = false;
+    try { scanner.setBusy(false); scanner.start(); } catch (e) {}
+    if (typeof onDone === 'function') { try { onDone(); } catch (e) {} }
   }
 
   // ── تصنيف التلاميذ (علمي / أدبي) — من Firestore settings/studentTags ──
