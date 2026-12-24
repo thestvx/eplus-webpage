@@ -503,8 +503,8 @@
     setOpt('#f-language option[value="french"]', t('oc_lang_fr_name'));
     setOpt('#f-language option[value="spanish"]', t('oc_lang_es_name'));
     const LVL = { ar:{A1:'مبتدئ - A1',A2:'أساسي - A2','B1+':'متوسط متقدّم - B1+','A2+':'أساسي متقدّم - A2+',B1:'متوسط - B1',B2:'فوق المتوسط - B2'},
-      en:{A1:'Beginner - A1',A2:'Elementary - A2','B1+':'Advanced beginner - A1+','A2+':'Advanced elementary - A2+',B1:'Intermediate - B1',B2:'Upper-intermediate - B2'},
-      fr:{A1:'Débutant - A1',A2:'Élémentaire - A2','B1+':'Débutant avancé - A1+','A2+':'Élémentaire avancé - A2+',B1:'Intermédiaire - B1',B2:'Intermédiaire supérieur - B2'} };
+      en:{A1:'Beginner - A1',A2:'Elementary - A2','B1+':'Advanced intermediate - B1+','A2+':'Advanced elementary - A2+',B1:'Intermediate - B1',B2:'Upper-intermediate - B2'},
+      fr:{A1:'Débutant - A1',A2:'Élémentaire - A2','B1+':'Intermédiaire avancé - B1+','A2+':'Élémentaire avancé - A2+',B1:'Intermédiaire - B1',B2:'Intermédiaire supérieur - B2'} };
     Object.keys(LVL.ar).forEach(v => setOpt('#f-level option[value="'+v+'"]', (LVL[currentLang]||LVL.ar)[v]));
     setOpt('#f-level option[value="not_sure"]', t('oc_lvl_unsure'));
 
