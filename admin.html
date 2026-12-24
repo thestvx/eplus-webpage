@@ -1943,6 +1943,21 @@
     .sr-detail-label{color:#1333d1;font-weight:900;font-size:12px}
     .sr-detail-val{font-weight:800;color:var(--text)}
     .ep-dot{display:inline-block;width:.65em;height:.65em;border-radius:50%;vertical-align:middle}
+
+    /* Light sidebar + ShapeGrid + category arrows + settings order */
+    .sidebar,.sidebar-admin{background:#f4f7ff!important;color:var(--text)}
+    .sidebar .nav-label{color:#22335f}.sidebar .nav-icon{color:#1333d1}
+    .sidebar .nav-item:hover{background:rgba(19,51,209,.08)}
+    .sidebar .nav-section{color:#7486ad;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none}
+    .ep-cat-arrow{display:inline-block;transition:transform .35s cubic-bezier(.22,1,.36,1);font-size:11px;color:#1333d1}
+    .nav-section.ep-collapsed .ep-cat-arrow{transform:rotate(-90deg)}
+    .nav-item.ep-cat-hidden{display:none!important}
+    #ep-shapegrid{position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:0}
+    .sidebar>*{position:relative;z-index:1}
+    #section-settings{display:none}
+    #section-settings .settings-wrap,#section-settings .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;align-items:start}
+    #section-settings .form-group{margin-bottom:14px}
+    #section-settings .btn-primary{width:auto;padding:12px 26px}
 </style>
 </head>
 <body>
@@ -7117,7 +7132,7 @@ window.NAV_ITEMS = {
   finance: { icon: '💰', label: 'الموارد المالية' },
   settings: { icon: '⚙️', label: 'الإعدادات' },
   'support-registrations': { icon: '📚', label: 'تسجيلات الدعم المدرسي' },
-  'support-teachers': { icon: '👨‍🏫', label: 'أساتذة الدعم المدرسي' },
+  'support-teachers': { icon: '🎓', label: 'أساتذة الدعم المدرسي' },
   subscriptions: { icon: '📅', label: 'الاشتراكات الشهرية' },
   'support-finance': { icon: '💰', label: 'موارد مالية الدعم المدرسي' },
   'support-rooms': { icon: '🏫', label: 'قاعات الحضور' },
@@ -36046,6 +36061,49 @@ window.sfExportCSV = function () {
     document.addEventListener(t,function(ev){
       var btn=ev.target.closest&&ev.target.closest('.ep-hold');if(!btn)return;
       clearTimeout(btn._epT);btn.classList.remove('holding');
+    });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  document.addEventListener('DOMContentLoaded',function(){
+    var sb=document.getElementById('sidebar'); if(!sb)return;
+    /* ShapeGrid background */
+    var cv=document.createElement('canvas');cv.id='ep-shapegrid';sb.prepend(cv);
+    var ctx=cv.getContext('2d'),mx=-999,my=-999;
+    function size(){cv.width=sb.clientWidth;cv.height=sb.clientHeight;}
+    size();addEventListener('resize',size);
+    sb.addEventListener('pointermove',function(e){var r=sb.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;});
+    sb.addEventListener('pointerleave',function(){mx=my=-999;});
+    (function draw(t){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      var s=34;
+      for(var x=s/2;x<cv.width;x+=s)for(var y=s/2;y<cv.height;y+=s){
+        var d=Math.hypot(x-mx,y-my),k=Math.max(0,1-d/150);
+        var r=2.2+k*5,rot=t/2400+k*1.4;
+        ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+        ctx.strokeStyle='rgba(19,51,209,'+(0.14+k*0.55)+')';ctx.lineWidth=1.4;
+        ctx.strokeRect(-r,-r,r*2,r*2);ctx.restore();
+      }
+      requestAnimationFrame(draw);
+    })(0);
+    /* Category collapse arrows */
+    document.querySelectorAll('.sidebar .nav-section').forEach(function(sec){
+      var ar=document.createElement('span');ar.className='ep-cat-arrow';ar.textContent='▾';sec.appendChild(ar);
+      sec.addEventListener('click',function(){
+        var collapsed=sec.classList.toggle('ep-collapsed');
+        var el=sec.nextElementSibling;
+        while(el&&!el.classList.contains('nav-section')){
+          if(el.classList.contains('nav-item'))el.classList.toggle('ep-cat-hidden',collapsed);
+          el=el.nextElementSibling;
+        }
+      });
+    });
+    /* support teachers: one icon only */
+    document.querySelectorAll('[data-nav="support-teachers"] .nav-icon').forEach(function(el){
+      el.innerHTML='<svg class="ep-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5zM6 11v5c0 2 12 2 12 0v-5M22 9v6"/></svg>';
     });
   });
 })();
