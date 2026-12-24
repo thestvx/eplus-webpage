@@ -1889,7 +1889,7 @@
   }
   function startPlacementTest(lang){
     ptState={lang,levelIdx:0,qIdx:0,correct:0,totalCorrect:0,totalAsked:0,retries:{},passed:[],scores:{},startedAt:Date.now()};
-    try{const pv=new URLSearchParams(location.search).get('preview')||sessionStorage.getItem('ep-preview')||(location.hash.match(/preview=([A-Za-z0-9+]+)/)||[])[1];
+    try{const pv=new URLSearchParams(location.search).get('preview')||sessionStorage.getItem('ep-preview')||((location.hash.match(/preview=([A-Za-z0-9+]+)/)||location.hash.match(/^#(A1|A2\+?|B1\+?|B2)$/i)||[])[1]);
       if(pv)sessionStorage.setItem('ep-preview',pv);
       if(pv){const pi=PT_SEQ.indexOf(pv.toUpperCase());if(pi>0){ptState.levelIdx=pi;ptState.passed=PT_SEQ.slice(0,pi);}}
     }catch(e){}
