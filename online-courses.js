@@ -1158,7 +1158,19 @@
       const btn = $('#form-submit');
       if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
       try {
-        await submitRegistration(data);
+        const lead=leadLoad();
+        if(lead && lead.sent && lead.phone===data.phone){
+          await leadUpsert('مسجل مبدئياً',{langType:{english:'English',french:'French',spanish:'Spanish'}[data.language]||data.language,
+            langLevel:data.placement?data.placement.level:(data.level||''),
+            package:PACKAGES[data.billing]?.[data.package]?.name.ar||data.package,packageId:data.package,
+            billing:data.billing==='quarterly'?'فصلي':'شهري',email:data.email||'',notes:data.notes||'',source:'online-courses',
+            levelTest:data.placement?'yes':(lead.extra&&lead.extra.levelTest)||'no',
+            placementLevel:data.placement?data.placement.level:((lead.extra||{}).placementLevel||''),
+            placementScore:data.placement?(data.placement.correct+'/'+data.placement.total):((lead.extra||{}).placementScore||''),
+            placementSkills:data.placement?data.placement.skills:((lead.extra||{}).placementSkills||null)});
+        } else {
+          await submitRegistration(data);
+        }
         form.reset();
         if (data.placement) {
           data.placement.revealed = true;
@@ -1693,6 +1705,51 @@
     else label.textContent = t('oc_pt_btn');
   }
 
+
+  /* ── نموذج صغير قبل الاختبار + حالات الأدمن ── */
+  const LEAD_KEY='ep-online-lead';
+  function leadLoad(){ try{return JSON.parse(localStorage.getItem(LEAD_KEY))}catch(e){return null} }
+  function leadSave(d){ try{localStorage.setItem(LEAD_KEY,JSON.stringify(d))}catch(e){} }
+  async function leadUpsert(status, extraPatch){
+    const lead=leadLoad(); if(!lead) return;
+    const url='https://jftfvpultaqufhsekdle.supabase.co/rest/v1/program_registrations';
+    const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmdGZ2cHVsdGFxdWZoc2VrZGxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NTI2NzMsImV4cCI6MjA5OTMyODY3M30.ep8b2omBGaN2qUB_XG8EE8XDhoRfAVAwnxOgEodEKBc';
+    const extra=Object.assign({},lead.extra||{},extraPatch||{});
+    lead.extra=extra; lead.status=status; leadSave(lead);
+    const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'return=minimal'};
+    if(lead.sent){
+      await fetch(url+'?id=eq.'+encodeURIComponent(lead.id),{method:'PATCH',headers,body:JSON.stringify({status:status,extra:extra,first_name:lead.firstname,last_name:lead.lastname,phone:lead.phone})});
+    }else{
+      const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({id:lead.id,type:'online',first_name:lead.firstname,last_name:lead.lastname,phone:lead.phone,subjects:[],extra:extra,fee_amount:0,status:status,terms_accepted:true,created_at:new Date().toISOString()})});
+      if(r.ok){ lead.sent=true; leadSave(lead); }
+    }
+  }
+  function renderLeadForm(){
+    const body=$('#test-body'); if(!body) return;
+    const lead=leadLoad()||{};
+    const L={ar:['الاسم *','اللقب *','رقم الهاتف *','التالي','بياناتك تُحفظ عند الضغط على التالي ليصلك فريقنا.'],
+      en:['First name *','Last name *','Phone number *','Next','Your details are saved when you tap Next so our team can reach you.'],
+      fr:['Prénom *','Nom *','Numéro de téléphone *','Suivant','Vos coordonnées sont enregistrées pour que notre équipe vous contacte.']}[currentLang]||[];
+    body.innerHTML='<form id="oc-lead-form" class="oc-form" novalidate><div class="oc-form-grid">'+
+      '<label class="oc-field"><span>'+L[0]+'</span><input id="lead-firstname" class="oc-input" required value="'+(lead.firstname||'')+'"></label>'+
+      '<label class="oc-field"><span>'+L[1]+'</span><input id="lead-lastname" class="oc-input" required value="'+(lead.lastname||'')+'"></label>'+
+      '<label class="oc-field"><span>'+L[2]+'</span><input id="lead-phone" class="oc-input" type="tel" inputmode="tel" required value="'+(lead.phone||'')+'" placeholder="05 XX XX XX XX"></label>'+
+      '</div><p class="oc-pt-note">'+L[4]+'</p>'+
+      '<button type="submit" class="ep-btn-primary oc-btn-primary" style="width:100%">'+L[3]+'</button></form>';
+    $('#oc-lead-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const fn=$('#lead-firstname').value.trim(), ln=$('#lead-lastname').value.trim(), ph=$('#lead-phone').value.trim();
+      if(fn.length<2||ln.length<2||!/^\+?[0-9\s-]{8,17}$/.test(ph)){ showFeedback && 0; alert(t('oc_err_name')); return; }
+      const old=leadLoad();
+      const same=old&&old.phone===ph;
+      leadSave({id:same?old.id:('onl'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),
+        firstname:fn,lastname:ln,phone:ph,sent:same?old.sent:false,extra:same?(old.extra||{}):{source:'placement-test'}});
+      try{ await leadUpsert('مُهتم',{source:'placement-test'}); }catch(err){ console.error(err); }
+      const d=ptLoad();
+      if(d&&d.level) renderTestResult(d,true); else renderTestIntro();
+    });
+  }
+
   function openTestModal() {
     const modal = $('#test-modal');
     if (!modal) return;
@@ -1700,10 +1757,7 @@
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    const d = ptLoad();
-    if (d && d.level && d.revealed) renderTestResult(d, true);
-    else if (d && d.level && !d.revealed) renderTestLocked(d);
-    else renderTestIntro();
+    renderLeadForm();
   }
   function closeTestModal() {
     if (typeof ptGuardOff === 'function') ptGuardOff();
@@ -1930,10 +1984,14 @@
       date: new Date().toISOString(),
       revealed: false
     };
+    result.revealed = true;
     ptSave(result);
     ptState = null;
     updateTestButton();
-    renderTestLocked(result);
+    leadUpsert('اجتاز الاختبار',{langType:{english:'English',french:'French',spanish:'Spanish'}[result.lang]||result.lang,
+      langLevel:result.level,levelTest:'yes',placementLevel:result.level,
+      placementScore:result.correct+'/'+result.total,placementSkills:result.skills,source:'placement-test'}).catch(()=>{});
+    renderTestResult(result, true);
   }
 
 
@@ -1991,9 +2049,19 @@
         '<p>' + desc + '</p>' +
         '<div class="oc-pt-scale">' + PT_LEVELS.map(l =>
           '<span class="' + (l === result.level ? 'active' : '') + '">' + l + '</span>').join('') + '</div>' +
+        '<button type="button" class="ep-btn-primary oc-btn-primary oc-pt-register" id="pt-complete-btn">' +
+          ({ar:'إتمام التسجيل',en:'Complete registration',fr:"Terminer l'inscription"}[currentLang]||'إتمام التسجيل') + '</button>' +
         (showRetake ? '<button type="button" class="oc-pt-retake" id="pt-retake-btn">' + t('oc_pt_retake') + '</button>' : '') +
       '</div>';
     $('#pt-retake-btn')?.addEventListener('click', () => renderTestRetakeConfirm(() => renderTestResult(result, showRetake)));
+    $('#pt-complete-btn')?.addEventListener('click', () => {
+      closeTestModal(); openModal();
+      const lead=leadLoad();
+      if(lead){ const a=$('#f-firstname'),b=$('#f-lastname'),c=$('#f-phone');
+        if(a)a.value=lead.firstname||''; if(b)b.value=lead.lastname||''; if(c)c.value=lead.phone||''; }
+      const ls=$('#f-language'); if(ls) ls.value=result.lang;
+      const lv=$('#f-level'); if(lv) lv.value=['A1','A2','A1+','A2+','B1','B2'].includes(result.level)?result.level:'B2';
+    });
   }
 
   function initPlacementTest() {
