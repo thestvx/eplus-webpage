@@ -1784,7 +1784,7 @@
       '<div class="oc-pt-meta">' +
         '<span><i class="fa-solid fa-list-check" aria-hidden="true"></i>' + PT_TOTAL + ' ' + t('oc_pt_questions') + '</span>' +
         '<span><i class="fa-regular fa-clock" aria-hidden="true"></i>' + t('oc_pt_time') + '</span>' +
-        '<span><i class="fa-solid fa-layer-group" aria-hidden="true"></i>A1 → C2</span>' +
+        '<span><i class="fa-solid fa-layer-group" aria-hidden="true"></i>A1 → B2</span>' +
       '</div>' +
       '<p class="oc-pt-choose">' + t('oc_pt_choose') + '</p>' +
       '<div class="oc-pt-langs">' +
@@ -1864,138 +1864,118 @@
     document.body.classList.remove('oc-pt-locked');
   }
 
-  function startPlacementTest(lang) {
-    ptState = {
-      lang, theta: 2, asked: 0, correct: 0, used: new Set(),
-      skills: {}, current: null, selected: -1, plays: 0, startedAt: Date.now()
-    };
+
+  /* ═══ اختبار اجتياز المستويات: A1→A2→A1+→A2+→B1→B2 ═══
+     10 أسئلة كتابة لكل مستوى، الاجتياز بـ8 صح أو أكثر،
+     فرصة إعادة واحدة لكل مستوى، 40 ثانية لكل سؤال. */
+  const PT_SEQ = ['A1','A2','A1+','A2+','B1','B2'];
+  const PT_WRITE = {"english": {"A1": [["She ___ a teacher. (be)", ["is"]], ["I ___ from Algeria. (be)", ["am"]], ["They ___ students. (be)", ["are"]], ["He ___ a car. (have)", ["has"]], ["We ___ English every day. (study)", ["study"]], ["The opposite of 'hot' is ___.", ["cold"]], ["I have two ___. (child)", ["children"]], ["She ___ to school by bus. (go)", ["goes"]], ["This is ___ apple. (a/an)", ["an"]], ["My mother ___ cooking now. (be)", ["is"]]], "A2": [["Yesterday we ___ to the beach. (go)", ["went"]], ["She ___ TV last night. (watch)", ["watched"]], ["This book is ___ than that one. (easy)", ["easier"]], ["I am ___ than my brother. (tall)", ["taller"]], ["They ___ football yesterday. (play)", ["played"]], ["He didn't ___ to school. (go)", ["go"]], ["We were ___ dinner at 8 pm. (have)", ["having"]], ["Can I ___ your pen, please? (borrow/lend)", ["borrow"]], ["She speaks English ___. (good)", ["well"]], ["There isn't ___ milk in the fridge. (some/any)", ["any"]]], "A1+": [["I have lived here ___ 2019. (for/since)", ["since"]], ["She has ___ finished her homework. (already/yet)", ["already"]], ["Have you ever ___ to London? (be)", ["been"]], ["He is the ___ student in class. (good)", ["best"]], ["We must ___ quiet in the library. (be)", ["be"]], ["You ___ smoke here. It's forbidden. (mustn't/don't have to)", ["mustn't", "must not"]], ["The film was very ___. I loved it. (interest)", ["interesting"]], ["I was ___ by the long journey. (tire)", ["tired"]], ["She runs ___ than me. (fast)", ["faster"]], ["If it rains, we ___ at home. (stay)", ["will stay", "'ll stay"]]], "A2+": [["I ___ my keys. I can't find them. (lose)", ["have lost", "'ve lost"]], ["She ___ in Algiers for ten years. (live)", ["has lived", "has been living"]], ["The bridge ___ in 1998. (build)", ["was built"]], ["This room ___ every day. (clean)", ["is cleaned"]], ["He asked me where I ___. (live)", ["lived"]], ["She told me she ___ busy. (be)", ["was"]], ["You ___ see a doctor. You look ill. (should/mustn't)", ["should"]], ["I'm looking forward ___ seeing you. (to/for)", ["to"]], ["He's interested ___ music. (in/on)", ["in"]], ["The man ___ lives next door is a doctor. (who/which)", ["who"]]], "B1": [["If I ___ rich, I would travel the world. (be)", ["were", "was"]], ["I wish I ___ more time. (have)", ["had"]], ["By this time tomorrow, we ___ in Oran. (be)", ["will be"]], ["She suggested ___ early. (leave)", ["leaving"]], ["He denied ___ the money. (take)", ["taking"]], ["The report must ___ by Friday. (finish)", ["be finished"]], ["Despite ___ tired, he finished the work. (be)", ["being"]], ["Hardly had we arrived ___ it started to rain. (when/than)", ["when"]], ["She speaks as if she ___ everything. (know)", ["knew"]], ["I'd rather you ___ here. (stay)", ["stayed"]]], "B2": [["Rarely ___ such a beautiful voice. (I have heard / have I heard)", ["have i heard"]], ["___ for your help, we would have failed. (Had it not been / If it was not)", ["had it not been"]], ["The doctor suggested that he ___ more rest. (get)", ["get"]], ["No sooner had he left ___ the phone rang. (than/when)", ["than"]], ["She is believed ___ abroad. (live)", ["to live"]], ["He acted as though he ___ the boss. (be)", ["were", "was"]], ["___ the bad weather, the match continued. (Despite/Although)", ["despite"]], ["It is high time we ___ home. (go)", ["went"]], ["The more you practise, the ___ you become. (good)", ["better"]], ["He denied ___ anything about the plan. (know)", ["knowing"]]]}, "french": {"A1": [["Elle ___ étudiante. (être)", ["est"]], ["Je ___ algérien. (être)", ["suis"]], ["Ils ___ professeurs. (être)", ["sont"]], ["Il ___ une voiture. (avoir)", ["a"]], ["Nous ___ le français. (étudier)", ["étudions", "etudions"]], ["Le contraire de « grand » est ___.", ["petit"]], ["J'ai deux ___. (enfant)", ["enfants"]], ["Elle ___ à l'école en bus. (aller)", ["va"]], ["C'est ___ pomme. (un/une)", ["une"]], ["Ma mère ___ la cuisine maintenant. (faire)", ["fait"]]], "A2": [["Hier, nous ___ à la plage. (aller)", ["sommes allés", "sommes alles"]], ["Elle ___ la télé hier soir. (regarder)", ["a regardé", "a regarde"]], ["Ce livre est ___ que l'autre. (facile)", ["plus facile"]], ["Je suis ___ que mon frère. (grand)", ["plus grand"]], ["Ils ___ au football hier. (jouer)", ["ont joué", "ont joue"]], ["Il n'___ pas allé à l'école. (être)", ["est"]], ["Nous ___ en train de dîner à 20h. (être)", ["étions", "etions"]], ["Je peux ___ ton stylo ? (emprunter/prêter)", ["emprunter"]], ["Elle parle ___ français. (bon)", ["bien"]], ["Il n'y a pas ___ lait. (du/de)", ["de"]]], "A1+": [["J'habite ici ___ 2019. (depuis/pendant)", ["depuis"]], ["Elle a ___ fini ses devoirs. (déjà/encore)", ["déjà", "deja"]], ["Tu ___ déjà allé à Paris ? (être)", ["es"]], ["C'est le ___ élève de la classe. (bon)", ["meilleur"]], ["Il faut ___ silencieux. (être)", ["être", "etre"]], ["Tu ne ___ pas fumer ici. (devoir)", ["dois"]], ["Le film était très ___. (intéressant)", ["intéressant", "interessant"]], ["J'étais ___ par le voyage. (fatiguer)", ["fatigué", "fatigue"]], ["Elle court ___ que moi. (vite)", ["plus vite"]], ["S'il pleut, nous ___ à la maison. (rester)", ["resterons"]]], "A2+": [["J'___ mes clés. (perdre)", ["ai perdu"]], ["Elle ___ à Alger depuis dix ans. (habiter)", ["habite"]], ["Le pont ___ en 1998. (construire)", ["a été construit", "a ete construit"]], ["Cette chambre ___ chaque jour. (nettoyer)", ["est nettoyée", "est nettoyee"]], ["Il m'a demandé où j'___. (habiter)", ["habitais"]], ["Elle m'a dit qu'elle ___ occupée. (être)", ["était", "etait"]], ["Tu ___ voir un médecin. (devoir)", ["devrais"]], ["J'ai hâte ___ te voir. (de/à)", ["de"]], ["Il s'intéresse ___ la musique. (à/de)", ["à", "a"]], ["L'homme ___ habite à côté est médecin. (qui/que)", ["qui"]]], "B1": [["Si j'___ riche, je voyagerais. (être)", ["étais", "etais"]], ["Je voudrais ___ plus de temps. (avoir)", ["avoir"]], ["Demain à cette heure, nous ___ à Oran. (être)", ["serons"]], ["Elle a suggéré ___ tôt. (partir)", ["de partir"]], ["Il a nié ___ l'argent. (prendre)", ["avoir pris"]], ["Le rapport doit ___ avant vendredi. (finir)", ["être fini", "etre fini"]], ["Malgré ___ fatigué, il a fini. (être)", ["être", "etre"]], ["À peine étions-nous arrivés ___ il a plu. (que/quand)", ["quand", "que"]], ["Elle parle comme si elle ___ tout. (savoir)", ["savait"]], ["Je préfère que tu ___ ici. (rester)", ["restes"]]], "B2": [["Rarement ___ une si belle voix. (j'ai entendu / ai-je entendu)", ["ai-je entendu"]], ["___ ton aide, nous aurions échoué. (Sans/Malgré)", ["sans"]], ["Il faut que tu ___ plus tôt. (partir)", ["partes"]], ["À peine était-il parti ___ le téléphone a sonné. (que/quand)", ["que"]], ["On croit qu'elle ___ à l'étranger. (vivre)", ["vit"]], ["Il agit comme s'il ___ le chef. (être)", ["était", "etait"]], ["___ le mauvais temps, le match a continué. (Malgré/Bien que)", ["malgré", "malgre"]], ["Il est grand temps que nous ___ . (partir)", ["partions"]], ["Plus tu pratiques, ___ tu deviens. (bon)", ["meilleur"]], ["Il a nié ___ le plan. (connaître)", ["connaître", "connaitre"]]]}, "spanish": {"A1": [["Ella ___ estudiante. (ser)", ["es"]], ["Yo ___ argelino. (ser)", ["soy"]], ["Ellos ___ profesores. (ser)", ["son"]], ["Él ___ un coche. (tener)", ["tiene"]], ["Nosotros ___ español. (estudiar)", ["estudiamos"]], ["El contrario de «grande» es ___.", ["pequeño", "pequeno"]], ["Tengo dos ___. (niño)", ["niños", "ninos"]], ["Ella ___ a la escuela en autobús. (ir)", ["va"]], ["Es ___ manzana. (un/una)", ["una"]], ["Mi madre ___ cocinando ahora. (estar)", ["está", "esta"]]], "A2": [["Ayer ___ a la playa. (ir)", ["fuimos"]], ["Ella ___ la televisión anoche. (mirar)", ["miró", "miro"]], ["Este libro es ___ que el otro. (fácil)", ["más fácil", "mas facil"]], ["Soy ___ que mi hermano. (alto)", ["más alto", "mas alto"]], ["Ellos ___ al fútbol ayer. (jugar)", ["jugaron"]], ["Él no ___ a la escuela. (ir)", ["fue"]], ["Nosotros ___ cenando a las ocho. (estar)", ["estábamos", "estabamos"]], ["¿Puedo ___ tu bolígrafo? (pedir prestado/prestar)", ["pedir prestado"]], ["Ella habla ___ español. (bueno)", ["bien"]], ["No hay ___ leche. (algo/nada)", ["nada"]]], "A1+": [["Vivo aquí ___ 2019. (desde/durante)", ["desde"]], ["Ella ya ___ terminado. (haber)", ["ha"]], ["¿___ estado en Madrid? (haber)", ["has"]], ["Es el ___ alumno de la clase. (bueno)", ["mejor"]], ["Hay que ___ en silencio. (estar)", ["estar"]], ["No ___ fumar aquí. (deber)", ["debes"]], ["La película fue muy ___. (interesante)", ["interesante"]], ["Estaba ___ por el viaje. (cansar)", ["cansado"]], ["Ella corre ___ que yo. (rápido)", ["más rápido", "mas rapido"]], ["Si llueve, ___ en casa. (quedarse)", ["nos quedaremos"]]], "A2+": [["___ mis llaves. (perder)", ["he perdido"]], ["Ella ___ en Argel desde hace diez años. (vivir)", ["vive"]], ["El puente ___ en 1998. (construir)", ["fue construido"]], ["Esta habitación ___ cada día. (limpiar)", ["se limpia", "es limpiada"]], ["Me preguntó dónde ___. (vivir)", ["vivía", "vivia"]], ["Me dijo que ___ ocupada. (estar)", ["estaba"]], ["___ ver a un médico. (deber)", ["deberías", "deberias"]], ["Tengo ganas ___ verte. (de/a)", ["de"]], ["Le interesa ___ música. (la/el)", ["la"]], ["El hombre ___ vive al lado es médico. (que/quien)", ["que"]]], "B1": [["Si ___ rico, viajaría. (ser)", ["fuera"]], ["Quisiera ___ más tiempo. (tener)", ["tener"]], ["Mañana a esta hora ___ en Orán. (estar)", ["estaremos"]], ["Ella sugirió ___ temprano. (salir)", ["salir"]], ["Él negó ___ el dinero. (tomar)", ["haber tomado"]], ["El informe debe ___ antes del viernes. (terminar)", ["estar terminado", "terminarse"]], ["A pesar de ___ cansado, terminó. (estar)", ["estar"]], ["Apenas llegamos ___ empezó a llover. (cuando/que)", ["cuando"]], ["Habla como si ___ todo. (saber)", ["supiera"]], ["Prefiero que ___ aquí. (quedarse)", ["te quedes"]]], "B2": [["Rara vez ___ una voz tan bonita. (he oído)", ["he oído", "he oido"]], ["___ tu ayuda, habríamos fracasado. (Sin/A pesar de)", ["sin"]], ["Es importante que ___ más temprano. (salir)", ["salgas"]], ["Apenas salió ___ sonó el teléfono. (cuando/que)", ["cuando"]], ["Se cree que ella ___ en el extranjero. (vivir)", ["vive"]], ["Actúa como si ___ el jefe. (ser)", ["fuera"]], ["___ el mal tiempo, el partido continuó. (A pesar de/Aunque)", ["a pesar de"]], ["Ya es hora de que ___ . (irse)", ["nos vayamos"]], ["Cuanto más practicas, ___ eres. (bueno)", ["mejor"]], ["Negó ___ el plan. (conocer)", ["conocer"]]]}}
+;
+  let ptTimer = null;
+  function ptStopTimer(){ if(ptTimer){ clearInterval(ptTimer); ptTimer=null; } }
+  function ptNorm(s){ return String(s||'').toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]+$/,''); }
+  function ptSegments(){
+    return '<div class="oc-pt-levels">' + PT_SEQ.map((l,i)=>{
+      const cls = i<ptState.levelIdx ? 'done' : (i===ptState.levelIdx ? 'current' : '');
+      const icon = i<ptState.levelIdx ? '<i class="fa-solid fa-check"></i>' : l;
+      return '<span class="oc-pt-level-seg '+cls+'"><b>'+icon+'</b><small>'+l+'</small></span>';
+    }).join('<span class="oc-pt-level-link"></span>') + '</div>';
+  }
+  function startPlacementTest(lang){
+    ptState={lang,levelIdx:0,qIdx:0,correct:0,totalCorrect:0,totalAsked:0,retries:{},passed:[],scores:{},startedAt:Date.now()};
     ptGuardOnFn();
-    nextPlacementQuestion();
+    renderLevelIntro(false);
   }
-
-  function pickPlacementQuestion() {
-    const bank = PT_BANK[ptState.lang];
-    const skill = PT_SKILL_CYCLE[ptState.asked % PT_SKILL_CYCLE.length];
-    let pool = bank.map((q, i) => ({ q, i })).filter(x => !ptState.used.has(x.i) && x.q[1] === skill);
-    if (!pool.length) pool = bank.map((q, i) => ({ q, i })).filter(x => !ptState.used.has(x.i));
-    pool.sort((a, b) =>
-      Math.abs(a.q[0] - ptState.theta) - Math.abs(b.q[0] - ptState.theta) || Math.random() - 0.5);
-    const near = pool.filter(x => Math.abs(x.q[0] - ptState.theta) <= Math.abs(pool[0].q[0] - ptState.theta) + 0.01);
-    return near[Math.floor(Math.random() * near.length)];
+  function renderLevelIntro(isRetry){
+    ptStopTimer();
+    const body=$('#test-body'); if(!body) return;
+    const lvl=PT_SEQ[ptState.levelIdx];
+    const L={ar:['اجتياز مستوى','10 أسئلة كتابة · تحتاج 8 إجابات صحيحة أو أكثر للاجتياز · 40 ثانية لكل سؤال','ابدأ','محاولة ثانية أخيرة لهذا المستوى'],
+      en:['Pass level','10 writing questions · 8 or more correct to pass · 40 seconds per question','Start','One last retry for this level'],
+      fr:['Valider le niveau','10 questions écrites · 8 bonnes réponses ou plus · 40 secondes par question','Commencer','Dernier essai pour ce niveau']}[currentLang];
+    body.innerHTML=ptSegments()+
+      '<div class="oc-pt-level-hero"><div class="oc-pt-level-badge">'+lvl+'</div>'+
+      '<h3>'+L[0]+' '+lvl+'</h3><p>'+(isRetry?L[3]:L[1])+'</p>'+
+      '<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-start">'+L[2]+' '+lvl+'</button></div>';
+    $('#pt-level-start').addEventListener('click',()=>{ ptState.qIdx=0; ptState.correct=0; renderWriteQuestion(); });
   }
-
-  function nextPlacementQuestion() {
-    if (ptState.asked >= PT_TOTAL) { finishPlacementTest(); return; }
-    const pick = pickPlacementQuestion();
-    ptState.used.add(pick.i);
-    ptState.current = pick.q;
-    ptState.selected = -1;
-    ptState.plays = 0;
-    renderPlacementQuestion();
+  function renderWriteQuestion(){
+    const body=$('#test-body'); if(!body) return;
+    const lvl=PT_SEQ[ptState.levelIdx];
+    const q=PT_WRITE[ptState.lang][lvl][ptState.qIdx];
+    const pct=Math.round((ptState.qIdx/10)*100);
+    body.innerHTML=ptSegments()+
+      '<div class="oc-pt-progress-head"><span>'+lvl+' · '+(ptState.qIdx+1)+' / 10</span>'+
+      '<span class="oc-pt-timer" id="pt-timer"><i class="fa-regular fa-clock"></i> 40</span></div>'+
+      '<div class="oc-pt-progress"><span style="width:'+pct+'%"></span></div>'+
+      '<p class="oc-pt-prompt" dir="ltr">'+q[0]+'</p>'+
+      '<form id="pt-write-form"><input id="pt-write-input" class="oc-input" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="...">'+
+      '<div class="oc-pt-actions"><button type="submit" class="ep-btn-primary oc-btn-primary"><span>'+t('oc_pt_next')+'</span></button></div></form>';
+    const input=$('#pt-write-input'); input.focus();
+    let left=40;
+    ptStopTimer();
+    ptTimer=setInterval(()=>{
+      left--;
+      const el=$('#pt-timer');
+      if(el){ el.innerHTML='<i class="fa-regular fa-clock"></i> '+left; el.classList.toggle('urgent',left<=10); }
+      if(left<=0){ ptStopTimer(); submitWriteAnswer(''); }
+    },1000);
+    $('#pt-write-form').addEventListener('submit',e=>{ e.preventDefault(); ptStopTimer(); submitWriteAnswer(input.value); });
   }
-
-  function renderPlacementQuestion() {
-    const body = $('#test-body');
-    if (!body || !ptState.current) return;
-    const [lvl, skill, prompt, options, , extra] = ptState.current;
-    const n = ptState.asked + 1;
-    const pct = Math.round((ptState.asked / PT_TOTAL) * 100);
-    const skillLabel = t('oc_pt_skill_' + skill);
-    let extraHtml = '';
-    if (skill === 'reading' && extra) {
-      extraHtml = '<div class="oc-pt-passage" dir="ltr" lang="' + ptState.lang.slice(0, 2) + '">' + extra + '</div>';
-    } else if (skill === 'listening' && extra) {
-      extraHtml = '<button type="button" class="oc-pt-audio" id="pt-audio-btn">' +
-        '<i class="fa-solid fa-volume-high" aria-hidden="true"></i><span>' + t('oc_pt_listen') + '</span>' +
-        '<small id="pt-plays-left"></small></button>';
+  function submitWriteAnswer(value){
+    const lvl=PT_SEQ[ptState.levelIdx];
+    const q=PT_WRITE[ptState.lang][lvl][ptState.qIdx];
+    if(q[1].some(a=>ptNorm(a)===ptNorm(value))) ptState.correct++;
+    ptState.totalAsked++;
+    ptState.qIdx++;
+    if(ptState.qIdx<10){ renderWriteQuestion(); return; }
+    ptState.scores[lvl]=ptState.correct;
+    if(ptState.correct>=8){
+      ptState.passed.push(lvl); ptState.totalCorrect+=ptState.correct;
+      if(ptState.levelIdx>=PT_SEQ.length-1){ finishPlacementTest(); return; }
+      ptState.levelIdx++;
+      renderLevelPassed(lvl);
+    } else if(!ptState.retries[lvl]){
+      ptState.retries[lvl]=true;
+      renderLevelFailed(lvl,true);
+    } else {
+      renderLevelFailed(lvl,false);
     }
-    body.innerHTML =
-      '<div class="oc-pt-progress-head"><span>' + t('oc_pt_question') + ' ' + n + ' / ' + PT_TOTAL + '</span>' +
-      '<span class="oc-pt-skill"><i class="fa-solid ' + { grammar: 'fa-pen', vocab: 'fa-book-open', reading: 'fa-newspaper', listening: 'fa-headphones' }[skill] + '" aria-hidden="true"></i>' + skillLabel + '</span></div>' +
-      '<div class="oc-pt-progress"><span style="width:' + pct + '%"></span></div>' +
-      extraHtml +
-      '<p class="oc-pt-prompt" dir="ltr" lang="' + ptState.lang.slice(0, 2) + '">' + prompt + '</p>' +
-      '<div class="oc-pt-options" role="radiogroup">' +
-        options.map((opt, i) =>
-          '<button type="button" class="oc-pt-option" role="radio" aria-checked="false" data-pt-opt="' + i + '" dir="ltr">' +
-          '<span class="oc-pt-opt-letter">' + 'ABCD'[i] + '</span><span>' + opt + '</span></button>').join('') +
-      '</div>' +
-      '<div class="oc-pt-actions"><button type="button" class="ep-btn-primary oc-btn-primary" id="pt-next" disabled>' +
-        '<span>' + (n === PT_TOTAL ? t('oc_pt_finish') : t('oc_pt_next')) + '</span>' +
-        '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button></div>';
-    $$('[data-pt-opt]', body).forEach(btn => btn.addEventListener('click', () => {
-      ptState.selected = parseInt(btn.dataset.ptOpt, 10);
-      $$('[data-pt-opt]', body).forEach(b => {
-        b.classList.toggle('selected', b === btn);
-        b.setAttribute('aria-checked', b === btn ? 'true' : 'false');
-      });
-      const next = $('#pt-next');
-      if (next) next.disabled = false;
-    }));
-    const audioBtn = $('#pt-audio-btn');
-    if (audioBtn) {
-      const updatePlays = () => {
-        const el = $('#pt-plays-left');
-        if (el) el.textContent = '(' + Math.max(0, 2 - ptState.plays) + ')';
-        audioBtn.disabled = ptState.plays >= 2;
-      };
-      updatePlays();
-      audioBtn.addEventListener('click', () => {
-        if (ptState.plays >= 2) return;
-        ptState.plays++;
-        updatePlays();
-        if ('speechSynthesis' in window) {
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(extra);
-          u.lang = { english: 'en-GB', french: 'fr-FR', spanish: 'es-ES' }[ptState.lang];
-          u.rate = 0.92;
-          speechSynthesis.speak(u);
-        }
-      });
-    }
-    $('#pt-next')?.addEventListener('click', answerPlacementQuestion);
   }
-
-  function answerPlacementQuestion() {
-    if (!ptState || ptState.selected < 0) return;
-    const [lvl, skill, , , answer] = ptState.current;
-    const isCorrect = ptState.selected === answer;
-    if (isCorrect) ptState.correct++;
-    if (!ptState.skills[skill]) ptState.skills[skill] = { correct: 0, total: 0 };
-    ptState.skills[skill].total++;
-    if (isCorrect) ptState.skills[skill].correct++;
-    /* تحديث القدرة: نموذج لوجستي بخطوة متناقصة */
-    const expected = 1 / (1 + Math.exp(-(ptState.theta - lvl)));
-    const k = 1.15 - (ptState.asked / PT_TOTAL) * 0.6;
-    ptState.theta = Math.max(-0.4, Math.min(5.4, ptState.theta + k * ((isCorrect ? 1 : 0) - expected)));
-    ptState.asked++;
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
-    nextPlacementQuestion();
+  function renderLevelPassed(lvl){
+    const body=$('#test-body'); if(!body) return;
+    const L={ar:['أحسنت! اجتزت مستوى','إلى المستوى التالي'],en:['Well done! You passed','Next level'],fr:['Bravo ! Niveau validé','Niveau suivant']}[currentLang];
+    body.innerHTML=ptSegments()+
+      '<div class="oc-pt-level-hero oc-pt-passed"><div class="oc-pt-level-badge pop"><i class="fa-solid fa-check"></i></div>'+
+      '<h3>'+L[0]+' '+lvl+' 🎉</h3><p>'+ptState.scores[lvl]+' / 10</p>'+
+      '<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-next">'+L[1]+': '+PT_SEQ[ptState.levelIdx]+'</button></div>';
+    $('#pt-level-next').addEventListener('click',()=>renderLevelIntro(false));
   }
-
-  function finishPlacementTest() {
-    ptGuardOff();
-    const idx = Math.max(0, Math.min(5, Math.round(ptState.theta)));
-    const result = {
-      lang: ptState.lang,
-      level: PT_LEVELS[idx],
-      theta: Math.round(ptState.theta * 100) / 100,
-      correct: ptState.correct,
-      total: PT_TOTAL,
-      skills: ptState.skills,
-      date: new Date().toISOString(),
-      revealed: false
-    };
-    result.revealed = true;
-    ptSave(result);
-    ptState = null;
-    updateTestButton();
+  function renderLevelFailed(lvl,canRetry){
+    const body=$('#test-body'); if(!body) return;
+    const L={ar:['لم تجتز مستوى','تحتاج 8 إجابات صحيحة أو أكثر','حاول مرة أخرى','إنهاء وعرض نتيجتي'],
+      en:['You did not pass','You need 8 or more correct answers','Try once more','Finish and see my result'],
+      fr:['Niveau non validé','Il faut 8 bonnes réponses ou plus','Réessayer une fois','Terminer et voir mon résultat']}[currentLang];
+    body.innerHTML=ptSegments()+
+      '<div class="oc-pt-level-hero"><div class="oc-pt-level-badge fail"><i class="fa-solid fa-xmark"></i></div>'+
+      '<h3>'+L[0]+' '+lvl+'</h3><p>'+ptState.correct+' / 10 · '+L[1]+'</p>'+
+      (canRetry?'<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-retry">'+L[2]+'</button>':'')+
+      '<button type="button" class="oc-pt-retake" id="pt-level-finish">'+L[3]+'</button></div>';
+    if(canRetry) $('#pt-level-retry').addEventListener('click',()=>renderLevelIntro(true));
+    $('#pt-level-finish').addEventListener('click',finishPlacementTest);
+  }
+  function finishPlacementTest(){
+    ptStopTimer(); ptGuardOff();
+    const level=ptState.passed.length?ptState.passed[ptState.passed.length-1]:'A1';
+    const result={lang:ptState.lang,level:level,correct:ptState.totalCorrect,total:ptState.totalAsked,
+      skills:{writing:{correct:ptState.totalCorrect,total:ptState.totalAsked}},
+      scores:ptState.scores,date:new Date().toISOString(),revealed:true};
+    ptSave(result); ptState=null; updateTestButton();
     leadUpsert('اجتاز الاختبار',{langType:{english:'English',french:'French',spanish:'Spanish'}[result.lang]||result.lang,
       langLevel:result.level,levelTest:'yes',placementLevel:result.level,
       placementScore:result.correct+'/'+result.total,placementSkills:result.skills,source:'placement-test'}).catch(()=>{});
-    renderTestResult(result, true);
+    renderTestResult(result,true);
   }
-
 
   function renderTestRetakeConfirm(back) {
     const body = $('#test-body');
@@ -2043,13 +2023,13 @@
   function renderTestResult(result, showRetake) {
     const body = $('#test-body');
     if (!body) return;
-    const desc = t('oc_pt_level_' + result.level.toLowerCase());
+    const desc = t('oc_pt_level_' + result.level.toLowerCase().replace('+','')) || '';
     body.innerHTML =
       '<div class="oc-pt-result">' +
         '<span class="oc-pt-result-eyebrow">' + t('oc_pt_your_level') + ' · ' + ptLangName(result.lang) + '</span>' +
         '<div class="oc-pt-result-level">' + result.level + '</div>' +
         '<p>' + desc + '</p>' +
-        '<div class="oc-pt-scale">' + PT_LEVELS.map(l =>
+        '<div class="oc-pt-scale">' + ['A1','A2','A1+','A2+','B1','B2'].map(l =>
           '<span class="' + (l === result.level ? 'active' : '') + '">' + l + '</span>').join('') + '</div>' +
         '<button type="button" class="ep-btn-primary oc-btn-primary oc-pt-register" id="pt-complete-btn">' +
           ({ar:'إتمام التسجيل',en:'Complete registration',fr:"Terminer l'inscription"}[currentLang]||'إتمام التسجيل') + '</button>' +
