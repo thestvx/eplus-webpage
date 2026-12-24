@@ -1889,6 +1889,9 @@
   }
   function startPlacementTest(lang){
     ptState={lang,levelIdx:0,qIdx:0,correct:0,totalCorrect:0,totalAsked:0,retries:{},passed:[],scores:{},startedAt:Date.now()};
+    try{const pv=new URLSearchParams(location.search).get('preview');
+      if(pv){const pi=PT_SEQ.indexOf(pv.toUpperCase());if(pi>0){ptState.levelIdx=pi;ptState.passed=PT_SEQ.slice(0,pi);}}
+    }catch(e){}
     ptGuardOnFn();
     renderLevelIntro(false);
   }
