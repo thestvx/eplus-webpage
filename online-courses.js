@@ -1718,9 +1718,9 @@
     lead.extra=extra; lead.status=status; leadSave(lead);
     const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'return=representation'};
     if(lead.sent){
-      const pr=await fetch(url+'?id=eq.'+encodeURIComponent(lead.id),{method:'PATCH',headers,body:JSON.stringify({status:status,extra:extra,first_name:lead.firstname,last_name:lead.lastname,phone:lead.phone})});
+      const pr=await fetch(url+'?id=eq.'+encodeURIComponent(lead.id)+'&deleted_at=is.null',{method:'PATCH',headers,body:JSON.stringify({status:status,extra:extra,first_name:lead.firstname,last_name:lead.lastname,phone:lead.phone})});
       const rows=pr.ok?await pr.json().catch(()=>[]):[];
-      if(!rows.length){ lead.sent=false; leadSave(lead); return leadUpsert(status,extraPatch); }
+      if(!rows.length){ lead.sent=false; lead.id='onl'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); leadSave(lead); return leadUpsert(status,extraPatch); }
     }else{
       const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({id:lead.id,type:'online',first_name:lead.firstname,last_name:lead.lastname,phone:lead.phone,subjects:[],extra:extra,fee_amount:0,status:status,terms_accepted:true,created_at:new Date().toISOString()})});
       if(r.ok){ lead.sent=true; leadSave(lead); }
