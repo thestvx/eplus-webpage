@@ -1906,11 +1906,14 @@
   function ptBuildQuestions(){
     const lvl=PT_SEQ[ptState.levelIdx];
     if(ptState.lang==='english' && PT_PARTS[lvl]){
-      const per = lvl==='A1' ? 2 : 1;
+      const parts=PT_PARTS[lvl];
+      const base=Math.floor(10/parts.length), extra=10-base*parts.length;
+      const order=parts.map((p,i)=>i).sort(()=>Math.random()-0.5);
       const qs=[];
-      PT_PARTS[lvl].forEach(part=>{
-        const pool=part.questions.slice().sort(()=>Math.random()-0.5).slice(0,per);
-        pool.forEach(q=>qs.push({type:'writing',part:part.title,prompt:q[0],options:q[1],answer:q[2]}));
+      parts.forEach((part,i)=>{
+        const take=base+(order.indexOf(i)<extra?1:0);
+        part.questions.slice().sort(()=>Math.random()-0.5).slice(0,take)
+          .forEach(q=>qs.push({type:'writing',part:part.title,prompt:q[0],options:q[1],answer:q[2]}));
       });
       return qs.sort(()=>Math.random()-0.5);
     }
