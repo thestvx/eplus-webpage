@@ -488,7 +488,8 @@
     if (closeBtn) closeBtn.setAttribute('aria-label', t('oc_close_aria'));
     const name = $('#f-firstname');
     const notes = $('#f-notes');
-    if (name) name.placeholder = t('oc_ph_name');
+    if (name) name.placeholder = currentLang==='ar' ? 'مثال: أحمد' : (currentLang==='fr' ? 'Ex : Ahmed' : 'e.g. Ahmed');
+    const ln = $('#f-lastname'); if (ln) ln.placeholder = currentLang==='ar' ? 'مثال: بن علي' : (currentLang==='fr' ? 'Ex : Ben Ali' : 'e.g. Ben Ali');
     if (notes) notes.placeholder = t('oc_ph_notes');
 
     /* خيارات القوائم المنسدلة */
