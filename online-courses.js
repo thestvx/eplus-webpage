@@ -224,7 +224,7 @@
       oc_footer_copy: '© 2026 E-PLUS Center — جميع الحقوق محفوظة.',
       oc_footer_programs: 'البرامج', oc_footer_faq: 'الأسئلة الشائعة', oc_footer_contact: 'التواصل',
       oc_modal_eyebrow: 'التسجيل في الدروس الأونلاين', oc_modal_title: 'احجز مكانك الآن',
-      oc_f_name: 'الاسم الكامل *', oc_f_phone: 'رقم الهاتف *', oc_f_email: 'البريد الإلكتروني',
+      oc_f_name: 'الاسم الكامل *', oc_f_firstname: 'الاسم *', oc_f_lastname: 'اللقب *', oc_f_phone: 'رقم الهاتف *', oc_f_email: 'البريد الإلكتروني',
       oc_f_lang: 'اللغة المطلوبة *', oc_f_package: 'الباقة *', oc_f_level: 'المستوى', oc_f_notes: 'ملاحظات',
       oc_f_select: 'اختر…', oc_f_cancel: 'إلغاء', oc_f_submit: 'إرسال التسجيل',
       oc_f_note: 'بعد الإرسال سيتواصل معك فريق E-PLUS لتأكيد التفاصيل. بياناتك تبقى خاصة.',
@@ -313,7 +313,7 @@
       oc_footer_copy: '© 2026 E-PLUS Center — All rights reserved.',
       oc_footer_programs: 'Programs', oc_footer_faq: 'FAQ', oc_footer_contact: 'Contact',
       oc_modal_eyebrow: 'Online classes registration', oc_modal_title: 'Reserve your spot now',
-      oc_f_name: 'Full name *', oc_f_phone: 'Phone number *', oc_f_email: 'Email',
+      oc_f_name: 'Full name *', oc_f_firstname: 'First name *', oc_f_lastname: 'Last name *', oc_f_phone: 'Phone number *', oc_f_email: 'Email',
       oc_f_lang: 'Desired language *', oc_f_package: 'Package *', oc_f_level: 'Level', oc_f_notes: 'Notes',
       oc_f_select: 'Select…', oc_f_cancel: 'Cancel', oc_f_submit: 'Submit registration',
       oc_f_note: 'After submitting, the E-PLUS team will contact you to confirm the details. Your data stays private.',
@@ -402,7 +402,7 @@
       oc_footer_copy: '© 2026 E-PLUS Center — Tous droits réservés.',
       oc_footer_programs: 'Programmes', oc_footer_faq: 'FAQ', oc_footer_contact: 'Contact',
       oc_modal_eyebrow: 'Inscription aux cours en ligne', oc_modal_title: 'Réservez votre place',
-      oc_f_name: 'Nom complet *', oc_f_phone: 'Téléphone *', oc_f_email: 'Email',
+      oc_f_name: 'Nom complet *', oc_f_firstname: 'Prénom *', oc_f_lastname: 'Nom *', oc_f_phone: 'Téléphone *', oc_f_email: 'Email',
       oc_f_lang: 'Langue souhaitée *', oc_f_package: 'Formule *', oc_f_level: 'Niveau', oc_f_notes: 'Remarques',
       oc_f_select: 'Choisir…', oc_f_cancel: 'Annuler', oc_f_submit: 'Envoyer',
       oc_f_note: "Après l'envoi, l'équipe E-PLUS vous contactera pour confirmer les détails. Vos données restent privées.",
@@ -486,7 +486,7 @@
     if (hamburger) hamburger.setAttribute('aria-label', t('oc_menu_aria'));
     const closeBtn = $('#modal-close');
     if (closeBtn) closeBtn.setAttribute('aria-label', t('oc_close_aria'));
-    const name = $('#f-name');
+    const name = $('#f-firstname');
     const notes = $('#f-notes');
     if (name) name.placeholder = t('oc_ph_name');
     if (notes) notes.placeholder = t('oc_ph_notes');
@@ -501,9 +501,10 @@
     setOpt('#f-language option[value="english"]', t('oc_lang_en_name'));
     setOpt('#f-language option[value="french"]', t('oc_lang_fr_name'));
     setOpt('#f-language option[value="spanish"]', t('oc_lang_es_name'));
-    setOpt('#f-level option[value="beginner"]', t('oc_lvl_beginner'));
-    setOpt('#f-level option[value="intermediate"]', t('oc_lvl_intermediate'));
-    setOpt('#f-level option[value="advanced"]', t('oc_lvl_advanced'));
+    const LVL = { ar:{A1:'مبتدئ - A1',A2:'أساسي - A2','A1+':'مبتدئ متقدّم - A1+','A2+':'أساسي متقدّم - A2+',B1:'متوسط - B1',B2:'فوق المتوسط - B2'},
+      en:{A1:'Beginner - A1',A2:'Elementary - A2','A1+':'Advanced beginner - A1+','A2+':'Advanced elementary - A2+',B1:'Intermediate - B1',B2:'Upper-intermediate - B2'},
+      fr:{A1:'Débutant - A1',A2:'Élémentaire - A2','A1+':'Débutant avancé - A1+','A2+':'Élémentaire avancé - A2+',B1:'Intermédiaire - B1',B2:'Intermédiaire supérieur - B2'} };
+    Object.keys(LVL.ar).forEach(v => setOpt('#f-level option[value="'+v+'"]', (LVL[currentLang]||LVL.ar)[v]));
     setOpt('#f-level option[value="not_sure"]', t('oc_lvl_unsure'));
 
     initRotatingText();
@@ -937,7 +938,7 @@
       if (lvlSel) lvlSel.value = 'not_sure';
       if (banner) { banner.hidden = false; banner.querySelector('span').textContent = t('oc_pt_banner'); }
     } else if (banner) banner.hidden = true;
-    setTimeout(() => $('#f-name')?.focus(), 60);
+    setTimeout(() => $('#f-firstname')?.focus(), 60);
   }
   window.openModal = openModal;
 
@@ -1001,7 +1002,8 @@
       return ok;
     };
     let ok = true;
-    ok = check('f-name', data.name.trim().length >= 3, t('oc_err_name')) && ok;
+    ok = check('f-firstname', (data.firstname||'').trim().length >= 2, t('oc_err_name')) && ok;
+    ok = check('f-lastname', (data.lastname||'').trim().length >= 2, t('oc_err_name')) && ok;
     const phone = (data.phone || '').replace(/[\s-]/g, '');
     ok = check('f-phone', /^\+?[0-9]{8,15}$/.test(phone), t('oc_err_phone')) && ok;
     ok = check('f-email', !data.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email), t('oc_err_email')) && ok;
@@ -1013,7 +1015,9 @@
 
   function getFormData() {
     return {
-      name: $('#f-name')?.value.trim() || '',
+      firstname: $('#f-firstname')?.value.trim() || '',
+      lastname: $('#f-lastname')?.value.trim() || '',
+      name: (($('#f-firstname')?.value.trim() || '') + ' ' + ($('#f-lastname')?.value.trim() || '')).trim(),
       phone: $('#f-phone')?.value.trim() || '',
       email: $('#f-email')?.value.trim() || '',
       language: $('#f-language')?.value || '',
@@ -1056,8 +1060,8 @@
     const payload = {
       id: 'onl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       type: 'online',
-      first_name: parts[0] || data.name,
-      last_name: parts.slice(1).join(' '),
+      first_name: data.firstname || parts[0] || data.name,
+      last_name: data.lastname || parts.slice(1).join(' '),
       phone: data.phone,
       subjects: [],
       extra: {
@@ -1168,7 +1172,7 @@
         if (btn) { btn.disabled = false; btn.style.opacity = ''; }
       }
     });
-    ['f-name', 'f-phone', 'f-email', 'f-language', 'f-package'].forEach(id => {
+    ['f-firstname', 'f-lastname', 'f-phone', 'f-email', 'f-language', 'f-package'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => showError(id, ''));
@@ -2076,3 +2080,11 @@ document.addEventListener('click', function (e) {
     b.classList.toggle('active', b.getAttribute('data-lang') === lang);
   });
 }, true);
+
+/* لست متأكداً -> زر اختبار المستوى */
+(function(){
+  var sel=document.getElementById('f-level'), btn=document.getElementById('f-level-test-btn');
+  if(!sel||!btn) return;
+  sel.addEventListener('change',function(){ btn.hidden = sel.value!=='not_sure'; });
+  btn.addEventListener('click',function(){ var h=document.getElementById('hero-test-btn'); if(h) h.click(); });
+})();
