@@ -1892,7 +1892,7 @@
     return '<div class="oc-pt-levels">' + PT_SEQ.map((l,i)=>{
       const cls = i<ptState.levelIdx ? 'done' : (i===ptState.levelIdx ? 'current' : '');
       const icon = i<ptState.levelIdx ? '<i class="fa-solid fa-check"></i>' : l;
-      return '<span class="oc-pt-level-seg '+cls+'"><b>'+icon+'</b><small>'+l+'</small></span>';
+      return '<span class="oc-pt-level-seg '+cls+'"><b>'+icon+'</b></span>';
     }).join('<span class="oc-pt-level-link"></span>') + '</div>';
   }
   function startPlacementTest(lang){
