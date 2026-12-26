@@ -2026,7 +2026,7 @@
     const L={ar:['أحسنت! اجتزت مستوى','إلى المستوى التالي'],en:['Well done! You passed','Next level'],fr:['Bravo ! Niveau validé','Niveau suivant']}[currentLang];
     body.innerHTML=ptSegments()+
       '<div class="oc-pt-level-hero oc-pt-passed"><div class="oc-pt-level-badge pop"><i class="fa-solid fa-check"></i></div>'+
-      '<h3>'+L[0]+' '+lvl+' 🎉</h3><p>'+ptState.scores[lvl]+' / '+ptState.questions.length+'</p>'+
+      '<h3>'+L[0]+' '+lvl+'</h3><p>'+ptState.scores[lvl]+' / '+ptState.questions.length+'</p>'+
       '<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-next">'+L[1]+': '+PT_SEQ[ptState.levelIdx]+'</button></div>';
     $('#pt-level-next').addEventListener('click',()=>renderLevelIntro(false));
   }
