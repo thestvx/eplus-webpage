@@ -10,7 +10,7 @@ body{font-family:'Cairo',Tahoma,Arial,sans-serif}
 </style></head>
 <body style="margin:0;background-color:#1333d1;color:#101828">
 <div style="max-width:660px;margin:0 auto;background:#fff">
-  <div style="background:#050b14;padding:38px 44px 30px;text-align:center;border-bottom:4px solid #c8a84b">
+  <div style="background:#1333d1;padding:38px 44px 30px;text-align:center;border-bottom:4px solid #c8a84b">
     <img src="https://epluscenter.com/schoollogo/schoollogowhite.PNG" alt="E-PLUS" width="190" style="width:280px;max-width:80%;height:auto;display:block;margin:0 auto">
     <div style="color:#c8a84b;font-weight:900;font-size:15px;margin-top:16px">دروس اللغات الأونلاين</div>
     <div style="color:#9db8ff;font-size:13px;margin-top:4px">وصل دفع · تأكيد تسجيل</div>
@@ -44,7 +44,7 @@ body{font-family:'Cairo',Tahoma,Arial,sans-serif}
   <div style="padding:26px 44px 38px;text-align:center">
     <a href="https://epluscenter.com/online-courses.html" style="display:inline-block;background:#c8a84b;color:#10131a;font-weight:900;text-decoration:none;padding:16px 42px;border-radius:999px;font-size:16px">صفحة الدروس الأونلاين</a>
     <p style="color:#475467;line-height:2;font-size:14.5px;margin:22px 0 0">سيتواصل معك فريقنا قريباً لتحديد مواعيد حصصك.<br><div style="margin-top:10px"><img src="https://img.icons8.com/ios-filled/100/c8a84b/phone.png" width="18" height="18" alt="" style="vertical-align:-4px"> <span dir="ltr" style="font-weight:700;color:#0b1220">+213 474 431 676</span> &nbsp;·&nbsp; <img src="https://img.icons8.com/ios-filled/100/c8a84b/globe--v1.png" width="18" height="18" alt="" style="vertical-align:-4px"> <a href="https://epluscenter.com" style="color:#1333d1;font-weight:700;text-decoration:none">epluscenter.com</a></div></div>
-  <div style="background:#050b14;color:#9db8ff;text-align:center;padding:26px;font-size:13.5px;line-height:2">
+  <div style="background:#1333d1;color:#9db8ff;text-align:center;padding:26px;font-size:13.5px;line-height:2">
     <span style="color:#fff;font-weight:900">E-PLUS</span> — Education Plus Center<br>
     <span dir="ltr">epluscenter.com</span> · رحلتـــك نحـــو النجـــاح تبدأ من هنـــا
   </div>
