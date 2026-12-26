@@ -1746,7 +1746,7 @@
       const same=old&&old.phone===ph&&old.status!=='مسجل مبدئياً'&&old.status!=='مسجل نهائياً';
       leadSave({id:same?old.id:('onl'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),
         firstname:fn,lastname:ln,phone:ph,sent:same?old.sent:false,extra:same?(old.extra||{}):{source:'placement-test'}});
-      try{ await leadUpsert('مُهتم',{source:'placement-test'}); }catch(err){ console.error(err); }
+      try{ await leadUpsert('مُهتم',{source:'placement-test',langType:{english:'English',french:'French',spanish:'Spanish'}[window._ptChosenLang]||window._ptChosenLang||''}); }catch(err){ console.error(err); }
       const d=ptLoad();
       if(d&&d.level&&!window._ptChosenLang) renderTestResult(d,true); else startPlacementTest(window._ptChosenLang||'english');
     });
