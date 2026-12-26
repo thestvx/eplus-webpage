@@ -1748,7 +1748,7 @@
         firstname:fn,lastname:ln,phone:ph,sent:same?old.sent:false,extra:same?(old.extra||{}):{source:'placement-test'}});
       try{ await leadUpsert('مُهتم',{source:'placement-test'}); }catch(err){ console.error(err); }
       const d=ptLoad();
-      if(d&&d.level) renderTestResult(d,true); else renderTestIntro();
+      if(d&&d.level&&!window._ptChosenLang) renderTestResult(d,true); else startPlacementTest(window._ptChosenLang||'english');
     });
   }
 
@@ -1759,7 +1759,7 @@
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    renderLeadForm();
+    renderTestIntro();
   }
   function closeTestModal() {
     if (typeof ptGuardOff === 'function') ptGuardOff();
@@ -1798,7 +1798,7 @@
       '<p class="oc-pt-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> ' + t('oc_pt_gate_note') + '</p>' +
       '<p class="oc-pt-note oc-pt-strict"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ' + t('oc_pt_strict') + '</p>';
     $$('[data-pt-lang]', body).forEach(btn =>
-      btn.addEventListener('click', () => startPlacementTest(btn.dataset.ptLang)));
+      btn.addEventListener('click', () => { window._ptChosenLang=btn.dataset.ptLang; renderLeadForm(); }));
   }
 
 
