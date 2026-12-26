@@ -22,7 +22,7 @@ body{font-family:'Cairo',Tahoma,Arial,sans-serif}
       </div>
     </div>
     <h1 style="font-size:30px;font-weight:900;margin:24px 0 10px">تم تأكيد تسجيلك بنجاح</h1>
-    <p style="color:#475467;line-height:2;margin:0;font-size:16px">السيد/ة <b style="color:#1333d1">{{first_name}}</b> المحترم/ة،<br>نؤكد لكم استلام دفعتكم وإتمام تسجيلكم في دروس اللغات الأونلاين لدى مركز E-PLUS.</p>
+    <p style="color:#475467;line-height:2;margin:0;font-size:16px">تحية طيبة <b style="color:#1333d1">{{first_name}}</b>،<br>نؤكد لكم استلام دفعتكم وإتمام تسجيلكم في دروس اللغات الأونلاين لدى مركز E-PLUS.</p>
   </div>
   <div style="margin:30px 44px 6px;background:#1333d1;border-radius:20px;padding:26px;text-align:center;color:#fff">
     <div style="opacity:.85;font-weight:700;font-size:14px">رقم التسجيل الخاص بك</div>
