@@ -159,7 +159,7 @@
       oc_hero_sub: 'حصص مباشرة تفاعلية ومتابعة مستمرة تساعدك على التقدّم بثقة في الإنجليزية أو الفرنسية أو الإسبانية، من أي مكان كنت.',
       oc_hero_cta_primary: 'اشترك الآن', oc_hero_cta_secondary: 'تعرّف على الباقات',
       oc_pt_btn: 'اختبر مستواك', oc_pt_btn_ready: 'نتيجتك جاهزة', oc_pt_btn_level: 'مستواك:',
-      oc_pt_eyebrow: 'اختبار تحديد المستوى', oc_pt_title: 'اعرف مستواك الحقيقي',
+      oc_pt_eyebrow: 'اختبار تحديد المستوى', oc_pt_title: 'قياس دقيق لمستواك اللغوي',
       oc_pt_intro: 'اختبار تكيّفي قصير بأسلوب IELTS يقيس القواعد والمفردات والقراءة والاستماع، ويتدرّج في الصعوبة حسب إجاباتك حتى يحدّد مستواك من A1 إلى C2.',
       oc_pt_questions: 'سؤالاً', oc_pt_time: 'حوالي 5 دقائق', oc_pt_choose: 'اختر اللغة التي تريد اختبارها:',
       oc_pt_gate_note: 'نتيجتك تُحفظ فور انتهاء الاختبار، وتظهر لك مباشرة بعد إتمام التسجيل.', oc_pt_strict: 'بروتوكول صارم: مغادرة شاشة الموقع أو تصوير الشاشة أثناء الاختبار يُغلق الاختبار فوراً ويعيده من البداية.', oc_pt_violation: 'تم إغلاق الاختبار لمخالفة البروتوكول (مغادرة الشاشة أو محاولة تصويرها). ابدأ من جديد.',
@@ -1976,7 +1976,7 @@
       ? '<i class="fa-solid fa-newspaper"></i> '+({ar:'قراءة',en:'Reading',fr:'Lecture'}[currentLang])
       : '<i class="fa-solid fa-pen"></i> '+({ar:'كتابة',en:'Writing',fr:'Écriture'}[currentLang]);
     body.innerHTML=ptSegments()+
-      '<div class="oc-pt-progress-head"><span>'+lvl+' · '+(ptState.qIdx+1)+' / '+ptState.questions.length+(q.part?' · '+q.part:'')+' · '+typeLabel+'</span>'+
+      '<div class="oc-pt-progress-head"><span class="oc-pt-qcount">'+({ar:'السؤال ',en:'Question ',fr:'Question '}[currentLang]||'')+(ptState.qIdx+1)+({ar:' من ',en:' of ',fr:' sur '}[currentLang]||' / ')+ptState.questions.length+'</span>'+
       '<span class="oc-pt-timer" id="pt-timer"><i class="fa-regular fa-clock"></i> 40</span></div>'+
       '<div class="oc-pt-progress"><span style="width:'+pct+'%"></span></div>'+
       (q.passage?'<div class="oc-pt-passage" dir="ltr">'+q.passage+'</div>':'')+
