@@ -1843,7 +1843,9 @@
     }
   }
   function ptBlock(e) { if (ptActive()) e.preventDefault(); }
+  const PT_GUARD_ENABLED=false; /* بروتوكول الحماية موقوف مؤقتاً بطلب المستخدم 2026-12-26 */
   function ptGuardOnFn() {
+    if (!PT_GUARD_ENABLED) return;
     if (ptGuardOn) return;
     ptGuardOn = true;
     document.addEventListener('visibilitychange', ptOnVisibility);
