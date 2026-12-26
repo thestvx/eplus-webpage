@@ -1914,7 +1914,7 @@
     const rules=L[1].split('·').map(s=>s.trim()).filter(Boolean);
     body.innerHTML=ptSegments()+
       '<div class="oc-pt-level-hero">'+
-      (isRetry?'<p class="oc-pt-retry-note">'+L[3]+'</p>':'')+
+      (isRetry?'<h3 class="oc-pt-retry-title">'+({ar:'المحاولة الأخيرة',en:'Last attempt',fr:'Dernier essai'}[currentLang]||'')+'</h3><ul class="oc-pt-rules oc-pt-rules-retry"><li>'+L[3]+'</li></ul>':'')+
       '<ul class="oc-pt-rules">'+rules.map(r=>'<li>'+r+'</li>').join('')+'</ul>'+
       '<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-start">'+({ar:'ابدأ اجتياز الاختبار',en:'Start the test',fr:'Commencer le test'}[currentLang]||L[2])+'</button></div>';
     $('#pt-level-start').addEventListener('click',()=>{ ptState.qIdx=0; ptState.correct=0; ptState.questions=ptBuildQuestions(); renderWriteQuestion(); });
