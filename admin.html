@@ -31815,6 +31815,20 @@ async function pregConfirm(typeKey, id) {
   }
 }
 
+async function pregSendReceipt(r){
+  const e=r.extra||{}; if(!e.email) return;
+  const amounts={'الباقة الأساسية':'4,000','الباقة المميزة':'7,000','الباقة الفردية VIP':'2,500'};
+  try{
+    const res=await pregFetch(PREG_URL+'/functions/v1/send-receipt',{method:'POST',body:JSON.stringify({
+      email:e.email, first_name:r.first_name||'', full_name:((r.first_name||'')+' '+(r.last_name||'')).trim(),
+      reg_number:e.regNumber||'', language:PREG_ONLINE_LANG[e.langType]||e.langType||'',
+      level:pregOnlineLevel(e), package:e.package||'', group:e.group||'بدون فوج',
+      amount:amounts[e.package]||''})});
+    const out=await res.json().catch(()=>({}));
+    srShowToast(out.ok?'أُرسل وصل الدفع إلى إيمايل الطالب':'تعذّر إرسال الوصل (خدمة الإيميل غير مفعّلة بعد)', out.ok?'success':'error');
+  }catch(err){ srShowToast('تعذّر إرسال الوصل: '+err.message,'error'); }
+}
+
 async function pregConfirmFree(typeKey, id) {
   const r = pregAllData.find(x => String(x.id) === String(id));
   if (!r) return;
@@ -31826,6 +31840,7 @@ async function pregConfirmFree(typeKey, id) {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     srShowToast('🎁 تم التأكيد بدون رسوم', 'success');
+    if (typeKey === 'online') pregSendReceipt(r);
     if (window.dashLog) window.dashLog('تسجيلات البرامج', 'تأكيد مجاني', 'تأكيد مجاني ' + PREG_TITLES[typeKey] + ' — ' + ((r.first_name || '') + ' ' + (r.last_name || '')));
     pregCloseDetail();
     await pregLoadData();
