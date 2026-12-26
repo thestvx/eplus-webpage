@@ -2148,6 +2148,7 @@
         if(a)a.value=lead.firstname||''; if(b)b.value=lead.lastname||''; if(c)c.value=lead.phone||''; }
       const ls=$('#f-language'); if(ls) ls.value=result.lang;
       const lv=$('#f-level'); if(lv) lv.value=['A1','A2','A2+','B1','B1+','B2'].includes(result.level)?result.level:'B2';
+      [ls,lv].forEach(s=>{ if(s){ s.disabled=true; s.classList.add('oc-locked-field'); s.title=({ar:'مثبت من نتيجة الاختبار',en:'Locked from your test result',fr:'Verrouillé par votre résultat'}[currentLang]||''); } });
     });
   }
 
