@@ -1966,32 +1966,56 @@
     }
     return qs;
   }
-  function renderWriteQuestion(){
+  function ptIsBLevel(lvl){ return ['B1','B1+','B2'].includes(lvl); }
+  function ptQSeconds(lvl){ return ['A1','A2','A2+'].includes(lvl)?30:45; }
+  function renderReadingScreen(q){
+    const body=$('#test-body'); if(!body) return;
+    const L={ar:['اقرأ النص بهدوء','عرض الأسئلة'],en:['Read the text calmly','Show the questions'],fr:['Lisez le texte calmement','Afficher les questions']}[currentLang];
+    body.innerHTML=ptSegments()+
+      '<div class="oc-pt-progress-head"><span class="oc-pt-qcount">'+L[0]+'</span>'+
+      '<span class="oc-pt-timer" id="pt-timer"><i class="fa-regular fa-clock"></i> 2:30</span></div>'+
+      '<div class="oc-pt-reading"><div class="oc-pt-passage oc-pt-passage-solo" dir="ltr">'+q.passage+'</div>'+
+      '<button type="button" class="ep-btn-primary oc-btn-primary oc-pt-show-q" id="pt-show-q">'+L[1]+'</button></div>';
+    let left=150; ptStopTimer();
+    const reveal=()=>{ ptStopTimer(); ptState.revealed=ptState.revealed||{}; ptState.revealed[q.passage.slice(0,80)]=true; renderWriteQuestion(true); };
+    ptTimer=setInterval(()=>{
+      left--;
+      const el=$('#pt-timer');
+      if(el){ el.innerHTML='<i class="fa-regular fa-clock"></i> '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); el.classList.toggle('urgent',left<=15); }
+      if(left<=0) reveal();
+    },1000);
+    $('#pt-show-q').addEventListener('click',reveal);
+  }
+  function renderWriteQuestion(justRevealed){
     const body=$('#test-body'); if(!body) return;
     const lvl=PT_SEQ[ptState.levelIdx];
     const q=ptState.questions[ptState.qIdx];
     ptState.selected=-1;
+    if(ptIsBLevel(lvl) && q.passage && !(ptState.revealed&&ptState.revealed[q.passage.slice(0,80)])){
+      renderReadingScreen(q); return;
+    }
     const pct=Math.round((ptState.qIdx/ptState.questions.length)*100);
-    const typeLabel=q.type==='reading'
-      ? '<i class="fa-solid fa-newspaper"></i> '+({ar:'قراءة',en:'Reading',fr:'Lecture'}[currentLang])
-      : '<i class="fa-solid fa-pen"></i> '+({ar:'كتابة',en:'Writing',fr:'Écriture'}[currentLang]);
-    body.innerHTML=ptSegments()+
-      '<div class="oc-pt-progress-head"><span class="oc-pt-qcount">'+({ar:'السؤال ',en:'Question ',fr:'Question '}[currentLang]||'')+(ptState.qIdx+1)+({ar:' من ',en:' of ',fr:' sur '}[currentLang]||' / ')+ptState.questions.length+'</span>'+
-      '<span class="oc-pt-timer" id="pt-timer"><i class="fa-regular fa-clock"></i> '+(['A1','A2','A2+'].includes(lvl)?30:40)+'</span></div>'+
-      '<div class="oc-pt-progress"><span style="width:'+pct+'%"></span></div>'+
-      (q.passage?'<div class="oc-pt-passage" dir="ltr">'+q.passage+'</div>':'')+
-      '<p class="oc-pt-prompt" dir="ltr">'+q.prompt+'</p>'+
+    const secs=ptQSeconds(lvl);
+    const split=ptIsBLevel(lvl) && !!q.passage;
+    const qHtml='<p class="oc-pt-prompt" dir="ltr">'+q.prompt+'</p>'+
       '<div class="oc-pt-options" role="radiogroup">'+
         q.options.map((opt,i)=>'<button type="button" class="oc-pt-option" role="radio" aria-checked="false" data-pt-opt="'+i+'" dir="ltr">'+
           '<span class="oc-pt-opt-letter">'+'ABCD'[i]+'</span><span>'+opt+'</span></button>').join('')+
       '</div>'+
       '<div class="oc-pt-actions"><button type="button" class="ep-btn-primary oc-btn-primary" id="pt-next" disabled><span>'+t('oc_pt_next')+'</span></button></div>';
+    body.innerHTML=ptSegments()+
+      '<div class="oc-pt-progress-head"><span class="oc-pt-qcount">'+({ar:'السؤال ',en:'Question ',fr:'Question '}[currentLang]||'')+(ptState.qIdx+1)+({ar:' من ',en:' of ',fr:' sur '}[currentLang]||' / ')+ptState.questions.length+'</span>'+
+      '<span class="oc-pt-timer'+(justRevealed?' oc-pt-timer-in':'')+'" id="pt-timer"><i class="fa-regular fa-clock"></i> '+secs+'</span></div>'+
+      '<div class="oc-pt-progress"><span style="width:'+pct+'%"></span></div>'+
+      (split
+        ? '<div class="oc-pt-split'+(justRevealed?' oc-pt-split-in':'')+'"><div class="oc-pt-pane oc-pt-pane-text"><div class="oc-pt-passage" dir="ltr">'+q.passage+'</div></div><div class="oc-pt-pane oc-pt-pane-q">'+qHtml+'</div></div>'
+        : (q.passage?'<div class="oc-pt-passage" dir="ltr">'+q.passage+'</div>':'')+qHtml);
     $$('[data-pt-opt]',body).forEach(btn=>btn.addEventListener('click',()=>{
       ptState.selected=parseInt(btn.dataset.ptOpt,10);
       $$('[data-pt-opt]',body).forEach(b=>{ b.classList.toggle('selected',b===btn); b.setAttribute('aria-checked',b===btn?'true':'false'); });
       const n=$('#pt-next'); if(n) n.disabled=false;
     }));
-    let left=['A1','A2','A2+'].includes(lvl)?30:40;
+    let left=secs;
     ptStopTimer();
     ptTimer=setInterval(()=>{
       left--;
