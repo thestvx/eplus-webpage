@@ -60,10 +60,19 @@ Deno.serve(async (req) => {
     let html = TEMPLATE;
     const map = { first_name: d.first_name||'', reg_number: d.reg_number||'', full_name: d.full_name||'', language: d.language||'', level: d.level||'', package: d.package||'', group: d.group||'بدون فوج', amount: d.amount||'' };
     for (const [k,v] of Object.entries(map)) html = html.split('{{'+k+'}}').join(String(v));
+    let apiKey = Deno.env.get('RESEND_API_KEY');
+    let from = Deno.env.get('RECEIPT_FROM');
+    if (!apiKey) {
+      const sr = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      const base = Deno.env.get('SUPABASE_URL');
+      const r = await fetch(base + '/rest/v1/app_secrets?select=name,value', { headers: { apikey: sr, Authorization: 'Bearer ' + sr } });
+      const rows = await r.json().catch(() => []);
+      for (const row of rows) { if (row.name === 'RESEND_API_KEY') apiKey = row.value; if (row.name === 'RECEIPT_FROM') from = row.value; }
+    }
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + Deno.env.get('RESEND_API_KEY'), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: Deno.env.get('RECEIPT_FROM') || 'E-PLUS <onboarding@resend.dev>', to: [d.email], subject: 'وصل دفع وتأكيد تسجيل — E-PLUS', html })
+      headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: from || 'E-PLUS <noreply@mail.epluscenter.com>', to: [d.email], subject: 'وصل دفع وتأكيد تسجيل — E-PLUS', html })
     });
     const out = await res.json().catch(() => ({}));
     return new Response(JSON.stringify({ ok: res.ok, resend: out }), { headers: { ...cors, 'Content-Type': 'application/json' } });
