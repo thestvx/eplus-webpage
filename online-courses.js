@@ -19,39 +19,39 @@
     monthly: {
       basic: {
         id: 'basic', icon: 'fa-seedling', featured: false,
-        price: '0000 دج',
+        price: '4,000 دج',
         period: { ar: 'شهرياً', en: 'per month', fr: 'par mois' },
-        name: { ar: 'الأساسية', en: 'Basic', fr: 'Essentielle' },
+        name: { ar: 'STANDARD الباقة الأساسية', en: 'STANDARD', fr: 'STANDARD' },
         desc: { ar: 'بداية ممتازة لبناء الأساس', en: 'A great start to build your foundation', fr: 'Un excellent départ pour bâtir les bases' },
         features: {
-          ar: ['حصص مباشرة أونلاين', 'فوج مناسب لمستواك', 'متابعة أساسية للتقدم', 'دعم عبر الرسائل'],
-          en: ['Live online classes', 'A group suited to your level', 'Basic progress follow-up', 'Support via messages'],
-          fr: ['Cours en direct en ligne', 'Groupe adapté à votre niveau', 'Suivi de progression de base', 'Support par messages']
+          ar: ['حصتان أسبوعياً (8 حصص شهرياً)', 'أفواج مصغرة: 8 طلبة لكل فوج', 'تطوير مهارات التواصل والمحادثة', 'محتوى تعليمي غني ومتنوع', 'تقييمات وشهادة إتمام المستوى'],
+          en: ['2 sessions per week (8 per month)', 'Small groups: 8 students per group', 'Communication & conversation skills', 'Rich, varied learning content', 'Assessments & level completion certificate'],
+          fr: ['2 séances par semaine (8 par mois)', 'Petits groupes : 8 étudiants', 'Compétences de communication et conversation', 'Contenu riche et varié', 'Évaluations et certificat de niveau']
         }
       },
       pro: {
         id: 'pro', icon: 'fa-star', featured: true,
         badge: { ar: 'الموصى بها', en: 'Recommended', fr: 'Recommandé' },
-        price: '0000 دج',
-        period: { ar: 'شهرياً', en: 'per month', fr: 'par mois' },
-        name: { ar: 'المميزة', en: 'Premium', fr: 'Premium' },
+        price: '7,000 دج',
+        period: { ar: 'للمستوى', en: 'per level', fr: 'par niveau' },
+        name: { ar: 'PREMIUM الباقة المميزة', en: 'PREMIUM', fr: 'PREMIUM' },
         desc: { ar: 'التوازن المثالي بين القيمة والنتائج', en: 'The perfect balance of value and results', fr: 'Le meilleur équilibre entre prix et résultats' },
         features: {
-          ar: ['كل مزايا الأساسية', 'حصص أسبوعية أكثر', 'متابعة أقرب للطالب', 'تمارين وتقييمات منتظمة', 'أولوية في التواصل'],
-          en: ['Everything in Basic', 'More weekly sessions', 'Closer student follow-up', 'Regular exercises & assessments', 'Priority communication'],
-          fr: ['Tout le contenu Essentiel', 'Plus de séances par semaine', 'Suivi plus rapproché', 'Exercices et évaluations réguliers', 'Communication prioritaire']
+          ar: ['جميع مزايا STANDARD وأكثر', '16 حصة لكل مستوى', 'برنامج مكثف لتسريع التعلم', 'ورشات لتعزيز الطلاقة والثقة', 'متابعة شخصية وموارد تعليمية حصرية'],
+          en: ['All STANDARD benefits and more', '16 sessions per level', 'Intensive program to accelerate learning', 'Fluency & confidence workshops', 'Personal follow-up & exclusive resources'],
+          fr: ['Tous les avantages STANDARD et plus', '16 séances par niveau', 'Programme intensif pour accélérer', 'Ateliers fluidité et confiance', 'Suivi personnel et ressources exclusives']
         }
       },
       vip: {
         id: 'vip', icon: 'fa-crown', featured: false,
-        price: '0000 دج',
-        period: { ar: 'شهرياً', en: 'per month', fr: 'par mois' },
-        name: { ar: 'المتقدمة VIP', en: 'Advanced VIP', fr: 'Avancée VIP' },
+        price: '2500 دج',
+        period: { ar: 'للحصة', en: 'per session', fr: 'par séance' },
+        name: { ar: 'VIP الباقة الفردية', en: 'VIP', fr: 'VIP' },
         desc: { ar: 'أقصى متابعة ومرونة', en: 'Maximum follow-up and flexibility', fr: 'Suivi maximal et flexibilité' },
         features: {
-          ar: ['كل مزايا المميزة', 'متابعة شخصية مكثفة', 'مرونة أكبر في المواعيد', 'خطة تعلم حسب الهدف', 'دعم مباشر وأولوية قصوى'],
-          en: ['Everything in Premium', 'Intensive personal follow-up', 'More schedule flexibility', 'Goal-based learning plan', 'Direct support & top priority'],
-          fr: ['Tout le contenu Premium', 'Suivi personnel intensif', 'Plus de flexibilité horaire', 'Plan selon vos objectifs', 'Support direct et priorité maximale']
+          ar: ['أستاذ خاص (One-to-One)', 'برنامج مصمم خصيصاً لأهدافك', 'مرونة في اختيار مواعيد الحصص', 'تجربة تعليمية مخصصة بالكامل', 'متابعة شخصية ودعم مستمر'],
+          en: ['Private teacher (One-to-One)', 'Program designed for your goals', 'Flexible session scheduling', 'Fully personalized learning experience', 'Personal follow-up & continuous support'],
+          fr: ['Professeur privé (One-to-One)', 'Programme conçu pour vos objectifs', 'Horaires flexibles', 'Expérience entièrement personnalisée', 'Suivi personnel et soutien continu']
         }
       }
     },
@@ -502,9 +502,9 @@
     setOpt('#f-language option[value="english"]', t('oc_lang_en_name'));
     setOpt('#f-language option[value="french"]', t('oc_lang_fr_name'));
     setOpt('#f-language option[value="spanish"]', t('oc_lang_es_name'));
-    const LVL = { ar:{A1:'مبتدئ - A1',A2:'أساسي - A2','B1+':'متوسط متقدّم - B1+','A2+':'أساسي متقدّم - A2+',B1:'متوسط - B1',B2:'فوق المتوسط - B2'},
-      en:{A1:'Beginner - A1',A2:'Elementary - A2','B1+':'Advanced intermediate - B1+','A2+':'Advanced elementary - A2+',B1:'Intermediate - B1',B2:'Upper-intermediate - B2'},
-      fr:{A1:'Débutant - A1',A2:'Élémentaire - A2','B1+':'Intermédiaire avancé - B1+','A2+':'Élémentaire avancé - A2+',B1:'Intermédiaire - B1',B2:'Intermédiaire supérieur - B2'} };
+    const LVL = { ar:{A1:'A1 Beginner مبتدئ',A2:'A2 Elementary أساسي','A2+':'A2+ Pre-Intermediate ما قبل المتوسط',B1:'B1 Intermediate متوسط','B1+':'B1+ Intermediate Plus متوسط متقدم',B2:'B2 Upper-Intermediate فوق المتوسط'},
+      en:{A1:'A1 Beginner',A2:'A2 Elementary','A2+':'A2+ Pre-Intermediate',B1:'B1 Intermediate','B1+':'B1+ Intermediate Plus',B2:'B2 Upper-Intermediate'},
+      fr:{A1:'A1 Débutant',A2:'A2 Élémentaire','A2+':'A2+ Pré-intermédiaire',B1:'B1 Intermédiaire','B1+':'B1+ Intermédiaire Plus',B2:'B2 Intermédiaire supérieur'} };
     Object.keys(LVL.ar).forEach(v => setOpt('#f-level option[value="'+v+'"]', (LVL[currentLang]||LVL.ar)[v]));
     setOpt('#f-level option[value="not_sure"]', t('oc_lvl_unsure'));
 
