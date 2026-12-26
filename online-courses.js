@@ -2130,7 +2130,7 @@
     body.innerHTML =
       '<div class="oc-pt-result">' +
         '<span class="oc-pt-result-eyebrow">' + t('oc_pt_your_level') + ' · ' + ptLangName(result.lang) + '</span>' +
-        '<div class="oc-pt-result-level">' + result.level + '</div>' +
+        '<div class="oc-pt-result-ring"><div class="oc-pt-result-level">' + result.level + '</div></div>' +
         '<p>' + desc + '</p>' +
         '<div class="oc-pt-scale">' + ['A1','A2','A2+','B1','B1+','B2'].map(l =>
           '<span class="' + (l === result.level ? 'active' : '') + '">' + l + '</span>').join('') + '</div>' +
