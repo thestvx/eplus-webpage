@@ -1083,7 +1083,8 @@
         levelTest: data.placement ? 'yes' : 'no',
         placementLevel: data.placement ? data.placement.level : '',
         placementScore: data.placement ? (data.placement.correct + '/' + data.placement.total) : '',
-        placementSkills: data.placement ? data.placement.skills : null
+        placementSkills: data.placement ? data.placement.skills : null,
+        regNumber: data.regNumber || ''
       },
       fee_amount: 0,
       status: 'مسجل مبدئياً',
@@ -1111,7 +1112,7 @@
 
 
   /* أنيميشن نجاح التسجيل: الطائرة الورقية تطير لوسط النافذة وتتحول لعلامة صح */
-  function playSuccessAnimation(btn, placement) {
+  function playSuccessAnimation(btn, placement, regNumber) {
     const overlay = $('#oc-success-overlay');
     const plane = $('#oc-success-plane');
     const dialog = $('.oc-modal-dialog');
@@ -1142,13 +1143,13 @@
       ], { duration: 950, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
       setTimeout(() => overlay.classList.add('done'), 880);
     }
-    setTimeout(() => {
-      closeModal();
-      setTimeout(() => {
-        overlay.classList.remove('show', 'done');
-        overlay.setAttribute('aria-hidden', 'true');
-      }, 350);
-    }, placement ? 5200 : 3000);
+    const regBox=$('#oc-success-reg');
+    if(regBox&&regNumber){ regBox.hidden=false;
+      regBox.innerHTML='<span>'+({ar:'رقم تسجيلك',en:'Your registration number',fr:"Votre numéro d'inscription"}[currentLang]||'')+'</span><strong dir="ltr">'+regNumber+'</strong>'+
+      '<small>'+({ar:'احتفظ بهذا الرقم، سيطلبه منك فريقنا عند التواصل.',en:'Keep this number, our team will ask for it.',fr:'Gardez ce numéro, notre équipe vous le demandera.'}[currentLang]||'')+'</small>'; }
+    const closeBtn=$('#oc-success-close');
+    if(closeBtn){ closeBtn.hidden=false; closeBtn.onclick=()=>{ closeModal();
+      setTimeout(()=>{ overlay.classList.remove('show','done'); overlay.setAttribute('aria-hidden','true'); },350); }; }
   }
 
   function initForm() {
@@ -1159,6 +1160,7 @@
       clearFeedback();
       const data = getFormData();
       if (!validateForm(data)) return;
+      data.regNumber='EP-'+Math.random().toString(36).slice(2,8).toUpperCase();
       const pending = ptPending();
       data.placement = (pending && pending.lang === data.language) ? pending : null;
       const btn = $('#form-submit');
@@ -1173,7 +1175,7 @@
             levelTest:data.placement?'yes':(lead.extra&&lead.extra.levelTest)||'no',
             placementLevel:data.placement?data.placement.level:((lead.extra||{}).placementLevel||''),
             placementScore:data.placement?(data.placement.correct+'/'+data.placement.total):((lead.extra||{}).placementScore||''),
-            placementSkills:data.placement?data.placement.skills:((lead.extra||{}).placementSkills||null)});
+            placementSkills:data.placement?data.placement.skills:((lead.extra||{}).placementSkills||null),regNumber:data.regNumber});
         } else {
           await submitRegistration(data);
         }
@@ -1183,7 +1185,7 @@
           ptSave(data.placement);
           updateTestButton();
         }
-        playSuccessAnimation(btn, data.placement);
+        playSuccessAnimation(btn, data.placement, data.regNumber);
       } catch (err) {
         console.error(err);
         showFeedback('error', t('oc_err_generic'));
