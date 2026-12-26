@@ -2028,7 +2028,7 @@
       '<div class="oc-pt-level-hero oc-pt-passed"><div class="oc-pt-level-badge pop"><i class="fa-solid fa-check"></i></div>'+
       '<h3>'+L[0]+' '+lvl+'</h3><p>'+ptState.scores[lvl]+' / '+ptState.questions.length+'</p>'+
       '<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-next">'+L[1]+': '+PT_SEQ[ptState.levelIdx]+'</button></div>';
-    $('#pt-level-next').addEventListener('click',()=>renderLevelIntro(false));
+    $('#pt-level-next').addEventListener('click',()=>{ ptState.qIdx=0; ptState.correct=0; ptState.questions=ptBuildQuestions(); renderWriteQuestion(); });
   }
   function renderLevelFailed(lvl,canRetry){
     const body=$('#test-body'); if(!body) return;
