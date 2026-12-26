@@ -1911,10 +1911,12 @@
     const L={ar:['اجتياز مستوى','10 أسئلة كتابة · تحتاج 8 إجابات صحيحة أو أكثر للاجتياز · 40 ثانية لكل سؤال','ابدأ','محاولة ثانية أخيرة لهذا المستوى'],
       en:['Pass level','10 writing questions · 8 or more correct to pass · 40 seconds per question','Start','One last retry for this level'],
       fr:['Valider le niveau','10 questions écrites · 8 bonnes réponses ou plus · 40 secondes par question','Commencer','Dernier essai pour ce niveau']}[currentLang];
+    const rules=L[1].split('·').map(s=>s.trim()).filter(Boolean);
     body.innerHTML=ptSegments()+
-      '<div class="oc-pt-level-hero"><div class="oc-pt-level-badge">'+lvl+'</div>'+
-      '<h3>'+L[0]+' '+lvl+'</h3><p>'+(isRetry?L[3]:L[1])+'</p>'+
-      '<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-start">'+L[2]+' '+lvl+'</button></div>';
+      '<div class="oc-pt-level-hero">'+
+      (isRetry?'<p class="oc-pt-retry-note">'+L[3]+'</p>':'')+
+      '<ul class="oc-pt-rules">'+rules.map(r=>'<li>'+r+'</li>').join('')+'</ul>'+
+      '<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-start">'+({ar:'ابدأ اجتياز الاختبار',en:'Start the test',fr:'Commencer le test'}[currentLang]||L[2])+'</button></div>';
     $('#pt-level-start').addEventListener('click',()=>{ ptState.qIdx=0; ptState.correct=0; ptState.questions=ptBuildQuestions(); renderWriteQuestion(); });
   }
 
