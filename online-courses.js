@@ -21,7 +21,7 @@
         id: 'basic', icon: 'fa-seedling', featured: false,
         price: '4,000 دج',
         period: { ar: 'شهرياً', en: 'per month', fr: 'par mois' },
-        name: { ar: 'STANDARD الباقة الأساسية', en: 'STANDARD', fr: 'STANDARD' },
+        name: { ar: 'الباقة الأساسية', en: 'STANDARD', fr: 'STANDARD' },
         desc: { ar: 'بداية ممتازة لبناء الأساس', en: 'A great start to build your foundation', fr: 'Un excellent départ pour bâtir les bases' },
         features: {
           ar: ['حصتان أسبوعياً (8 حصص شهرياً)', 'أفواج مصغرة: 8 طلبة لكل فوج', 'تطوير مهارات التواصل والمحادثة', 'محتوى تعليمي غني ومتنوع', 'تقييمات وشهادة إتمام المستوى'],
@@ -34,7 +34,7 @@
         badge: { ar: 'الموصى بها', en: 'Recommended', fr: 'Recommandé' },
         price: '7,000 دج',
         period: { ar: 'للمستوى', en: 'per level', fr: 'par niveau' },
-        name: { ar: 'PREMIUM الباقة المميزة', en: 'PREMIUM', fr: 'PREMIUM' },
+        name: { ar: 'الباقة المميزة', en: 'PREMIUM', fr: 'PREMIUM' },
         desc: { ar: 'التوازن المثالي بين القيمة والنتائج', en: 'The perfect balance of value and results', fr: 'Le meilleur équilibre entre prix et résultats' },
         features: {
           ar: ['جميع مزايا STANDARD وأكثر', '16 حصة لكل مستوى', 'برنامج مكثف لتسريع التعلم', 'ورشات لتعزيز الطلاقة والثقة', 'متابعة شخصية وموارد تعليمية حصرية'],
@@ -46,7 +46,7 @@
         id: 'vip', icon: 'fa-crown', featured: false,
         price: '2500 دج',
         period: { ar: 'للحصة', en: 'per session', fr: 'par séance' },
-        name: { ar: 'VIP الباقة الفردية', en: 'VIP', fr: 'VIP' },
+        name: { ar: 'الباقة الفردية VIP', en: 'VIP', fr: 'VIP' },
         desc: { ar: 'أقصى متابعة ومرونة', en: 'Maximum follow-up and flexibility', fr: 'Suivi maximal et flexibilité' },
         features: {
           ar: ['أستاذ خاص (One-to-One)', 'برنامج مصمم خصيصاً لأهدافك', 'مرونة في اختيار مواعيد الحصص', 'تجربة تعليمية مخصصة بالكامل', 'متابعة شخصية ودعم مستمر'],
@@ -502,7 +502,7 @@
     setOpt('#f-language option[value="english"]', t('oc_lang_en_name'));
     setOpt('#f-language option[value="french"]', t('oc_lang_fr_name'));
     setOpt('#f-language option[value="spanish"]', t('oc_lang_es_name'));
-    const LVL = { ar:{A1:'A1 Beginner مبتدئ',A2:'A2 Elementary أساسي','A2+':'A2+ Pre-Intermediate ما قبل المتوسط',B1:'B1 Intermediate متوسط','B1+':'B1+ Intermediate Plus متوسط متقدم',B2:'B2 Upper-Intermediate فوق المتوسط'},
+    const LVL = { ar:{A1:'مبتدئ (A1 Beginner)',A2:'أساسي (A2 Elementary)','A2+':'ما قبل المتوسط (A2+ Pre-Intermediate)',B1:'متوسط (B1 Intermediate)','B1+':'متوسط متقدم (B1+ Intermediate Plus)',B2:'فوق المتوسط (B2 Upper-Intermediate)'},
       en:{A1:'A1 Beginner',A2:'A2 Elementary','A2+':'A2+ Pre-Intermediate',B1:'B1 Intermediate','B1+':'B1+ Intermediate Plus',B2:'B2 Upper-Intermediate'},
       fr:{A1:'A1 Débutant',A2:'A2 Élémentaire','A2+':'A2+ Pré-intermédiaire',B1:'B1 Intermédiaire','B1+':'B1+ Intermédiaire Plus',B2:'B2 Intermédiaire supérieur'} };
     Object.keys(LVL.ar).forEach(v => setOpt('#f-level option[value="'+v+'"]', (LVL[currentLang]||LVL.ar)[v]));
