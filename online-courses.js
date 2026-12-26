@@ -1970,6 +1970,7 @@
   function ptQSeconds(lvl){ return ['A1','A2','A2+'].includes(lvl)?30:45; }
   function renderReadingScreen(q){
     const body=$('#test-body'); if(!body) return;
+    document.querySelector('.oc-pt-dialog')?.classList.remove('oc-pt-wide');
     const L={ar:['اقرأ النص بهدوء','عرض الأسئلة'],en:['Read the text calmly','Show the questions'],fr:['Lisez le texte calmement','Afficher les questions']}[currentLang];
     body.innerHTML=ptSegments()+
       '<div class="oc-pt-progress-head"><span class="oc-pt-qcount">'+L[0]+'</span>'+
@@ -1997,6 +1998,7 @@
     const pct=Math.round((ptState.qIdx/ptState.questions.length)*100);
     const secs=ptQSeconds(lvl);
     const split=ptIsBLevel(lvl) && !!q.passage;
+    document.querySelector('.oc-pt-dialog')?.classList.toggle('oc-pt-wide',split);
     const qHtml='<p class="oc-pt-prompt" dir="ltr">'+q.prompt+'</p>'+
       '<div class="oc-pt-options" role="radiogroup">'+
         q.options.map((opt,i)=>'<button type="button" class="oc-pt-option" role="radio" aria-checked="false" data-pt-opt="'+i+'" dir="ltr">'+
