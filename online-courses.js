@@ -172,7 +172,9 @@
       oc_pt_your_level: 'مستواك', oc_pt_banner: 'نتيجة اختبار تحديد المستوى محفوظة، وستظهر لك فور إرسال التسجيل.',
       oc_pt_level_a1: 'مبتدئ — تبدأ من الأساسيات وتبني أولى جملك بثقة.',
       oc_pt_level_a2: 'أساسي — تتواصل في المواقف اليومية البسيطة.',
+      oc_pt_level_a2plus: 'ما قبل المتوسط — تتواصل بثقة أكبر في المواقف اليومية.',
       oc_pt_level_b1: 'متوسط — تتعامل مع معظم مواقف السفر والعمل اليومية.',
+      oc_pt_level_b1plus: 'متوسط متقدم — تتعامل بطلاقة أكبر مع مواقف السفر والعمل.',
       oc_pt_level_b2: 'فوق المتوسط — تناقش وتعبّر عن رأيك بطلاقة جيدة.',
       oc_pt_level_c1: 'متقدّم — تستخدم اللغة بمرونة في الدراسة والعمل.',
       oc_pt_level_c2: 'إتقان — مستوى قريب من الناطق الأصلي.',
@@ -261,7 +263,9 @@
       oc_pt_your_level: 'Your level', oc_pt_banner: 'Your placement result is saved and will be revealed as soon as you submit.',
       oc_pt_level_a1: 'Beginner — you are building your first foundations.',
       oc_pt_level_a2: 'Elementary — you handle simple everyday situations.',
+      oc_pt_level_a2plus: 'Pre-Intermediate — you communicate with more confidence in everyday situations.',
       oc_pt_level_b1: 'Intermediate — you cope with most travel and daily work situations.',
+      oc_pt_level_b1plus: 'Intermediate Plus — you cope more fluently with travel and work situations.',
       oc_pt_level_b2: 'Upper-intermediate — you discuss and express opinions fluently.',
       oc_pt_level_c1: 'Advanced — you use the language flexibly for study and work.',
       oc_pt_level_c2: 'Mastery — near-native command of the language.',
@@ -350,7 +354,9 @@
       oc_pt_your_level: 'Votre niveau', oc_pt_banner: 'Votre résultat de test est enregistré et sera révélé dès l’envoi.',
       oc_pt_level_a1: 'Débutant — vous construisez vos premières bases.',
       oc_pt_level_a2: 'Élémentaire — vous gérez les situations quotidiennes simples.',
+      oc_pt_level_a2plus: 'Pré-intermédiaire — vous communiquez avec plus d\'aisance au quotidien.',
       oc_pt_level_b1: 'Intermédiaire — vous faites face à la plupart des situations de voyage et de travail.',
+      oc_pt_level_b1plus: 'Intermédiaire Plus — vous faites face avec plus d\'aisance aux situations de voyage et de travail.',
       oc_pt_level_b2: 'Intermédiaire supérieur — vous discutez et exprimez vos opinions avec aisance.',
       oc_pt_level_c1: 'Avancé — vous utilisez la langue avec souplesse, en études comme au travail.',
       oc_pt_level_c2: 'Maîtrise — un niveau proche du locuteur natif.',
@@ -2092,13 +2098,13 @@
   function renderTestResult(result, showRetake) {
     const body = $('#test-body');
     if (!body) return;
-    const desc = t('oc_pt_level_' + result.level.toLowerCase().replace('+','')) || '';
+    const desc = t('oc_pt_level_' + result.level.toLowerCase().replace('+','plus')) || '';
     body.innerHTML =
       '<div class="oc-pt-result">' +
         '<span class="oc-pt-result-eyebrow">' + t('oc_pt_your_level') + ' · ' + ptLangName(result.lang) + '</span>' +
         '<div class="oc-pt-result-level">' + result.level + '</div>' +
         '<p>' + desc + '</p>' +
-        '<div class="oc-pt-scale">' + ['A1','A2','B1+','A2+','B1','B2'].map(l =>
+        '<div class="oc-pt-scale">' + ['A1','A2','A2+','B1','B1+','B2'].map(l =>
           '<span class="' + (l === result.level ? 'active' : '') + '">' + l + '</span>').join('') + '</div>' +
         '<button type="button" class="ep-btn-primary oc-btn-primary oc-pt-register" id="pt-complete-btn">' +
           ({ar:'إتمام التسجيل',en:'Complete registration',fr:"Terminer l'inscription"}[currentLang]||'إتمام التسجيل') + '</button>' +
@@ -2111,7 +2117,7 @@
       if(lead){ const a=$('#f-firstname'),b=$('#f-lastname'),c=$('#f-phone');
         if(a)a.value=lead.firstname||''; if(b)b.value=lead.lastname||''; if(c)c.value=lead.phone||''; }
       const ls=$('#f-language'); if(ls) ls.value=result.lang;
-      const lv=$('#f-level'); if(lv) lv.value=['A1','A2','B1+','A2+','B1','B2'].includes(result.level)?result.level:'B2';
+      const lv=$('#f-level'); if(lv) lv.value=['A1','A2','A2+','B1','B1+','B2'].includes(result.level)?result.level:'B2';
     });
   }
 
