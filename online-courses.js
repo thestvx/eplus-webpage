@@ -160,9 +160,9 @@
       oc_hero_cta_primary: 'اشترك الآن', oc_hero_cta_secondary: 'تعرّف على الباقات',
       oc_pt_btn: 'اختبر مستواك', oc_pt_btn_ready: 'نتيجتك جاهزة', oc_pt_btn_level: 'مستواك:',
       oc_pt_eyebrow: 'اختبار تحديد المستوى', oc_pt_title: 'قياس دقيق لمستواك اللغوي',
-      oc_pt_intro: 'اختبار تكيّفي قصير بأسلوب IELTS يقيس القواعد والمفردات والقراءة والاستماع، ويتدرّج في الصعوبة حسب إجاباتك حتى يحدّد مستواك من A1 إلى C2.',
-      oc_pt_questions: 'سؤالاً', oc_pt_time: 'حوالي 5 دقائق', oc_pt_choose: 'اختر اللغة التي تريد اختبارها:',
-      oc_pt_gate_note: 'نتيجتك تُحفظ فور انتهاء الاختبار، وتظهر لك مباشرة بعد إتمام التسجيل.', oc_pt_strict: 'بروتوكول صارم: مغادرة شاشة الموقع أو تصوير الشاشة أثناء الاختبار يُغلق الاختبار فوراً ويعيده من البداية.', oc_pt_violation: 'تم إغلاق الاختبار لمخالفة البروتوكول (مغادرة الشاشة أو محاولة تصويرها). ابدأ من جديد.',
+      oc_pt_intro: 'اختبار اجتياز المستويات: تبدأ من A1 وتصعد مستوى بعد مستوى حتى B2، وتجتاز كل مستوى بـ8 إجابات صحيحة أو أكثر من 10 أسئلة.',
+      oc_pt_questions: 'أسئلة لكل مستوى', oc_pt_time: '30–45 ثانية لكل سؤال', oc_pt_choose: 'اختر اللغة التي تريد اختبارها:',
+      oc_pt_gate_note: 'نتيجتك تظهر لك فور انتهاء الاختبار، وتصل إلى فريقنا ليقترح عليك الباقة المناسبة.', oc_pt_strict: 'بروتوكول صارم: مغادرة شاشة الموقع أو تصوير الشاشة أثناء الاختبار يُغلق الاختبار فوراً ويعيده من البداية.', oc_pt_violation: 'تم إغلاق الاختبار لمخالفة البروتوكول (مغادرة الشاشة أو محاولة تصويرها). ابدأ من جديد.',
       oc_pt_question: 'السؤال', oc_pt_next: 'التالي', oc_pt_finish: 'إنهاء الاختبار',
       oc_pt_listen: 'استمع إلى المقطع', oc_pt_skill_grammar: 'قواعد', oc_pt_skill_vocab: 'مفردات',
       oc_pt_skill_reading: 'قراءة', oc_pt_skill_listening: 'استماع',
@@ -251,9 +251,9 @@
       oc_hero_cta_primary: 'Enroll now', oc_hero_cta_secondary: 'Explore packages',
       oc_pt_btn: 'Test your level', oc_pt_btn_ready: 'Your result is ready', oc_pt_btn_level: 'Your level:',
       oc_pt_eyebrow: 'Placement test', oc_pt_title: 'Find your real level',
-      oc_pt_intro: 'A short adaptive, IELTS-style test covering grammar, vocabulary, reading and listening. Difficulty adjusts to your answers to pinpoint your level from A1 to C2.',
-      oc_pt_questions: 'questions', oc_pt_time: 'About 5 minutes', oc_pt_choose: 'Choose the language to test:',
-      oc_pt_gate_note: 'Your result is saved as soon as you finish and revealed right after you register.', oc_pt_strict: 'Strict protocol: leaving the site screen or taking a screenshot during the test closes it immediately and restarts from the beginning.', oc_pt_violation: 'The test was closed for a protocol violation (leaving the screen or a screenshot attempt). Please start again.',
+      oc_pt_intro: 'A level-passing test: start at A1 and climb level by level up to B2, passing each level with 8 or more correct answers out of 10 questions.',
+      oc_pt_questions: 'questions per level', oc_pt_time: '30–45 seconds per question', oc_pt_choose: 'Choose the language to test:',
+      oc_pt_gate_note: 'Your result is shown as soon as you finish and sent to our team to suggest the right package.', oc_pt_strict: 'Strict protocol: leaving the site screen or taking a screenshot during the test closes it immediately and restarts from the beginning.', oc_pt_violation: 'The test was closed for a protocol violation (leaving the screen or a screenshot attempt). Please start again.',
       oc_pt_question: 'Question', oc_pt_next: 'Next', oc_pt_finish: 'Finish test',
       oc_pt_listen: 'Play the audio', oc_pt_skill_grammar: 'Grammar', oc_pt_skill_vocab: 'Vocabulary',
       oc_pt_skill_reading: 'Reading', oc_pt_skill_listening: 'Listening',
@@ -342,9 +342,9 @@
       oc_hero_cta_primary: "S'inscrire maintenant", oc_hero_cta_secondary: 'Découvrir les formules',
       oc_pt_btn: 'Testez votre niveau', oc_pt_btn_ready: 'Votre résultat est prêt', oc_pt_btn_level: 'Votre niveau :',
       oc_pt_eyebrow: 'Test de niveau', oc_pt_title: 'Découvrez votre vrai niveau',
-      oc_pt_intro: 'Un test adaptatif court, style IELTS : grammaire, vocabulaire, lecture et écoute. La difficulté s’ajuste à vos réponses pour déterminer votre niveau de A1 à C2.',
-      oc_pt_questions: 'questions', oc_pt_time: 'Environ 5 minutes', oc_pt_choose: 'Choisissez la langue à tester :',
-      oc_pt_gate_note: 'Votre résultat est enregistré dès la fin du test et révélé juste après votre inscription.', oc_pt_strict: 'Protocole strict : quitter l’écran du site ou faire une capture pendant le test le ferme immédiatement et le redémarre depuis le début.', oc_pt_violation: 'Le test a été fermé pour violation du protocole (sortie d’écran ou tentative de capture). Recommencez.',
+      oc_pt_intro: 'Un test de validation par niveaux : commencez en A1 et montez niveau par niveau jusqu’en B2, en validant chaque niveau avec 8 bonnes réponses ou plus sur 10 questions.',
+      oc_pt_questions: 'questions par niveau', oc_pt_time: '30–45 secondes par question', oc_pt_choose: 'Choisissez la langue à tester :',
+      oc_pt_gate_note: 'Votre résultat s’affiche dès la fin du test et est transmis à notre équipe pour vous proposer la formule adaptée.', oc_pt_strict: 'Protocole strict : quitter l’écran du site ou faire une capture pendant le test le ferme immédiatement et le redémarre depuis le début.', oc_pt_violation: 'Le test a été fermé pour violation du protocole (sortie d’écran ou tentative de capture). Recommencez.',
       oc_pt_question: 'Question', oc_pt_next: 'Suivant', oc_pt_finish: 'Terminer le test',
       oc_pt_listen: 'Écouter l’audio', oc_pt_skill_grammar: 'Grammaire', oc_pt_skill_vocab: 'Vocabulaire',
       oc_pt_skill_reading: 'Lecture', oc_pt_skill_listening: 'Écoute',
@@ -1788,7 +1788,7 @@
     body.innerHTML =
       '<p class="oc-pt-intro">' + t('oc_pt_intro') + '</p>' +
       '<div class="oc-pt-meta">' +
-        '<span><i class="fa-solid fa-list-check" aria-hidden="true"></i>' + PT_TOTAL + ' ' + t('oc_pt_questions') + '</span>' +
+        '<span><i class="fa-solid fa-list-check" aria-hidden="true"></i>' + '10 ' + t('oc_pt_questions') + '</span>' +
         '<span><i class="fa-regular fa-clock" aria-hidden="true"></i>' + t('oc_pt_time') + '</span>' +
         '<span><i class="fa-solid fa-layer-group" aria-hidden="true"></i>A1 → B2</span>' +
       '</div>' +
@@ -1802,7 +1802,7 @@
           '</button>').join('') +
       '</div>' +
       '<p class="oc-pt-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> ' + t('oc_pt_gate_note') + '</p>' +
-      '<p class="oc-pt-note oc-pt-strict"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> ' + t('oc_pt_strict') + '</p>';
+      '';
     $$('[data-pt-lang]', body).forEach(btn =>
       btn.addEventListener('click', () => { window._ptChosenLang=btn.dataset.ptLang; renderLeadForm(); }));
   }
