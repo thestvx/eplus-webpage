@@ -11,18 +11,18 @@ body{font-family:'Cairo',Tahoma,Arial,sans-serif}
 <body style="margin:0;background:#050b14;color:#101828">
 <div style="max-width:660px;margin:0 auto;background:#fff">
   <div style="background:#050b14;padding:38px 44px 30px;text-align:center;border-bottom:4px solid #c8a84b">
-    <img src="https://epluscenter.com/schoollogo/schoollogowhite.PNG" alt="E-PLUS" width="190" style="display:block;margin:0 auto">
+    <img src="https://epluscenter.com/schoollogo/schoollogowhite.PNG" alt="E-PLUS" width="190" style="width:280px;max-width:80%;height:auto;display:block;margin:0 auto">
     <div style="color:#c8a84b;font-weight:900;font-size:15px;margin-top:16px">دروس اللغات الأونلاين</div>
     <div style="color:#9db8ff;font-size:13px;margin-top:4px">وصل دفع · تأكيد تسجيل</div>
   </div>
   <div style="padding:40px 44px 6px;text-align:center">
-    <div style="width:104px;height:104px;margin:0 auto;border-radius:50%;border:2px dashed #c8a84b;display:grid;place-items:center">
-      <div style="width:86px;height:86px;border-radius:50%;background:#1333d1;display:grid;place-items:center;box-shadow:0 18px 40px rgba(19,51,209,.4)">
-        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    <div style="width:104px;height:104px;margin:0 auto;border-radius:50%;border:2px dashed #c8a84b;text-align:center">
+      <div style="width:86px;height:86px;border-radius:50%;background:#1333d1;text-align:center;box-shadow:0 18px 40px rgba(19,51,209,.4)">
+        <img src="https://img.icons8.com/ios-filled/100/ffffff/checkmark--v1.png" width="44" height="44" alt="" style="display:block;margin:21px auto">
       </div>
     </div>
     <h1 style="font-size:30px;font-weight:900;margin:24px 0 10px">تم تأكيد تسجيلك بنجاح</h1>
-    <p style="color:#475467;line-height:2;margin:0;font-size:16px">مرحباً <b style="color:#1333d1">{{first_name}}</b>، أهلاً بك في عائلة E-PLUS.<br>يسرّنا تأكيد استلام دفعتك وتسجيلك في دروس الأونلاين.</p>
+    <p style="color:#475467;line-height:2;margin:0;font-size:16px">السيد/ة <b style="color:#1333d1">{{first_name}}</b> المحترم/ة،<br>نؤكد لكم استلام دفعتكم وإتمام تسجيلكم في دروس اللغات الأونلاين لدى مركز E-PLUS.</p>
   </div>
   <div style="margin:30px 44px 6px;background:#1333d1;border-radius:20px;padding:26px;text-align:center;color:#fff">
     <div style="opacity:.85;font-weight:700;font-size:14px">رقم التسجيل الخاص بك</div>
@@ -43,8 +43,7 @@ body{font-family:'Cairo',Tahoma,Arial,sans-serif}
   </div>
   <div style="padding:26px 44px 38px;text-align:center">
     <a href="https://epluscenter.com/online-courses.html" style="display:inline-block;background:#c8a84b;color:#10131a;font-weight:900;text-decoration:none;padding:16px 42px;border-radius:999px;font-size:16px">صفحة الدروس الأونلاين</a>
-    <p style="color:#475467;line-height:2;font-size:14.5px;margin:22px 0 0">سيتواصل معك فريقنا قريباً لتحديد مواعيد حصصك.<br>لأي استفسار راسلنا أو اتصل بنا: <b dir="ltr">+213 474 431 676</b></p>
-  </div>
+    <p style="color:#475467;line-height:2;font-size:14.5px;margin:22px 0 0">سيتواصل معك فريقنا قريباً لتحديد مواعيد حصصك.<br><div style="margin-top:10px"><img src="https://img.icons8.com/ios-filled/100/c8a84b/phone.png" width="18" height="18" alt="" style="vertical-align:-4px"> <span dir="ltr" style="font-weight:700;color:#0b1220">+213 474 431 676</span> &nbsp;·&nbsp; <img src="https://img.icons8.com/ios-filled/100/c8a84b/globe--v1.png" width="18" height="18" alt="" style="vertical-align:-4px"> <a href="https://epluscenter.com" style="color:#1333d1;font-weight:700;text-decoration:none">epluscenter.com</a></div></div>
   <div style="background:#050b14;color:#9db8ff;text-align:center;padding:26px;font-size:13.5px;line-height:2">
     <span style="color:#fff;font-weight:900">E-PLUS</span> — Education Plus Center<br>
     <span dir="ltr">epluscenter.com</span> · رحلتـــك نحـــو النجـــاح تبدأ من هنـــا
@@ -72,7 +71,7 @@ Deno.serve(async (req) => {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: from || 'E-PLUS <noreply@mail.epluscenter.com>', to: [d.email], subject: 'وصل دفع وتأكيد تسجيل — E-PLUS', html })
+      body: JSON.stringify({ from: from || 'EPLUS - Online Courses <noreply@mail.epluscenter.com>', to: [d.email], subject: 'وصل دفع وتأكيد التسجيل — EPLUS Online Courses', html })
     });
     const out = await res.json().catch(() => ({}));
     return new Response(JSON.stringify({ ok: res.ok, resend: out }), { headers: { ...cors, 'Content-Type': 'application/json' } });
