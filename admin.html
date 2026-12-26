@@ -5697,16 +5697,25 @@
                 <option value="English">🇬🇧 الإنجليزية</option>
                 <option value="French">🇫🇷 الفرنسية</option>
                 <option value="Spanish">🇪🇸 الإسبانية</option>
-                <option value="German">🇩🇪 الألمانية</option>
-                <option value="Italian">🇮🇹 الإيطالية</option>
-                <option value="Turkish">🇹🇷 التركية</option>
               </select>
               <select class="inp" id="preg-online-fCefr" style="width:auto;min-width:120px;padding:8px 14px" onchange="pregApply('online')">
                 <option value="">كل المستويات</option>
-                <option value="A0">A0</option><option value="A1">A1</option>
-                <option value="A2">A2</option><option value="B1">B1</option>
-                <option value="B2">B2</option><option value="C1">C1</option>
-                <option value="C2">C2</option>
+                <option value="A1">A1</option><option value="A2">A2</option>
+                <option value="A2+">A2+</option><option value="B1">B1</option>
+                <option value="B1+">B1+</option><option value="B2">B2</option>
+              </select>
+              <select class="inp" id="preg-online-fPackage" style="width:auto;min-width:140px;padding:8px 14px" onchange="pregApply('online')">
+                <option value="">كل الباقات</option>
+                <option>الباقة الأساسية</option><option>الباقة المميزة</option><option>الباقة الفردية VIP</option>
+              </select>
+              <select class="inp" id="preg-online-fGroup" style="width:auto;min-width:140px;padding:8px 14px" onchange="pregApply('online')">
+                <option value="">كل الأفواج</option>
+                <option value="__none">بدون فوج</option>
+              </select>
+              <select class="inp" id="preg-online-fCall" style="width:auto;min-width:150px;padding:8px 14px" onchange="pregApply('online')">
+                <option value="">كل حالات المكالمة</option>
+                <option value="called">تم الاتصال به</option>
+                <option value="notcalled">لم يُتصل بعد</option>
               </select>
               <button class="tbl-action" onclick="pregResetFilters('online')" style="padding:8px 12px;font-size:12px;border-color:rgba(245,158,11,0.3);color:var(--warning)">🧹 مسح الفلاتر</button>
             </div>
@@ -31445,13 +31454,13 @@ let pregAllData = [];
 const pregState = {
   vip:     { search: '', status: '', fType: '', fLevel: '', page: 1 },
   ielts:   { search: '', status: '', fLevel: '', page: 1 },
-  online:  { search: '', status: '', fLang: '', fCefr: '', page: 1 },
+  online:  { search: '', status: '', fLang: '', fCefr: '', fPackage: '', fGroup: '', fCall: '', page: 1 },
   takwini: { search: '', status: '', fCourse: '', fLevel: '', fMode: '', page: 1 }
 };
 const PREG_FILTER_KEYS = {
   vip:     ['fType', 'fLevel'],
   ielts:   ['fLevel'],
-  online:  ['fLang', 'fCefr'],
+  online:  ['fLang', 'fCefr', 'fPackage', 'fGroup', 'fCall'],
   takwini: ['fCourse', 'fLevel', 'fMode']
 };
 let pregCurrentType = '';
@@ -31529,7 +31538,7 @@ function pregRows(typeKey) {
       const name = ((r.first_name || '') + ' ' + (r.last_name || '')).toLowerCase();
       const phone = String(r.phone || '').toLowerCase();
       const id = String(r.id || '').toLowerCase();
-      return name.includes(q) || phone.includes(q) || id.includes(q);
+      return name.includes(q) || phone.includes(q) || id.includes(q) || String(((r.extra||{}).regNumber)||'').toLowerCase().includes(q);
     });
   }
   if (st.status) rows = rows.filter(r => r.status === st.status);
@@ -31541,7 +31550,10 @@ function pregRows(typeKey) {
     if (st.fLevel) rows = rows.filter(r => (ex(r).eduLevel || '') === st.fLevel);
   } else if (typeKey === 'online') {
     if (st.fLang) rows = rows.filter(r => (ex(r).langType || '') === st.fLang);
-    if (st.fCefr) rows = rows.filter(r => (ex(r).langLevel || '') === st.fCefr);
+    if (st.fCefr) rows = rows.filter(r => ((ex(r).placementLevel || ex(r).langLevel) || '') === st.fCefr);
+    if (st.fPackage) rows = rows.filter(r => (ex(r).package || '') === st.fPackage);
+    if (st.fGroup) rows = rows.filter(r => st.fGroup === '__none' ? !ex(r).group : (ex(r).group || '') === st.fGroup);
+    if (st.fCall) rows = rows.filter(r => st.fCall === 'called' ? !!ex(r).called : !ex(r).called);
   } else if (typeKey === 'takwini') {
     if (st.fCourse) rows = rows.filter(r => (ex(r).course || '') === st.fCourse);
     if (st.fLevel) rows = rows.filter(r => (ex(r).courseLevel || '') === st.fLevel);
@@ -31665,6 +31677,9 @@ async function pregLoadData() {
       const b = document.getElementById('nav-badge-' + tk);
       if (b) b.textContent = pregAllData.filter(r => r.type === tk).length;
     });
+    const _gs=document.getElementById('preg-online-fGroup');
+    if(_gs){ const cur=_gs.value; const groups=[...new Set(pregAllData.filter(r=>r.type==='online'&&(r.extra||{}).group).map(r=>r.extra.group))];
+      _gs.innerHTML='<option value="">كل الأفواج</option><option value="__none">بدون فوج</option>'+groups.map(g=>'<option>'+pregEsc(g)+'</option>').join(''); _gs.value=cur; }
     Object.keys(PREG_TITLES).forEach(tk => {
       pregUpdateStats(tk, pregRows(tk));
       pregRenderTable(tk);
