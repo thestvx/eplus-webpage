@@ -46,6 +46,23 @@ Deno.serve(async (req) => {
   if (cors) return cors;
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
 
+  const _preBody = await req.clone().json().catch(() => ({}));
+  if (_preBody.action === 'list-table-reception') {
+    const user = await verifyFirebaseToken(bearerToken(req));
+    if (!user) return json({ error: 'forbidden' }, 403);
+    const allowed = ['registrations','program_registrations','language_registrations','summer_camp_registrations','language_cards'];
+    const table = String(_preBody.table || '');
+    if (!allowed.includes(table)) return json({ error: 'table not allowed' }, 400);
+    // verify account exists in adminAccounts (admin or reception)
+    const fsRes = await fetch('https://firestore.googleapis.com/v1/projects/eplus-center-39/databases/(default)/documents/settings/adminAccounts', { headers: { Authorization: 'Bearer ' + bearerToken(req) } });
+    if (!fsRes.ok) return json({ error: 'forbidden' }, 403);
+    const fsDoc = await fsRes.json();
+    const fields = fsDoc.fields || {};
+    if (!fields[user.uid]) return json({ error: 'forbidden' }, 403);
+    const { data, error } = await supabase.from(table).select('*').limit(5000);
+    if (error) return json({ error: error.message }, 400);
+    return json({ ok: true, data });
+  }
   const uid = await adminGate(bearerToken(req));
   if (!uid) return json({ error: 'forbidden' }, 403);
 
