@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     const base = get('AI_BASE_URL') || 'https://generativelanguage.googleapis.com/v1beta/openai';
     if (!key) return json({ ok: false, error: 'AI key not configured yet' });
     const isDev = user.email === 'stvxhimself@epluscenter.com';
-    const system = 'أنت مساعد داخل لوحة تحكم مركز E-PLUS التعليمي. تساعد مشرفي الاستقبال والإدارة في مهامهم: التسجيلات، الحضور، الدورات، الأونلاين. أجب بالعربية باختصار ووضوح. ' + (isDev ? 'المستخدم هو مطور النظام وله صلاحيات كاملة.' : 'لا تكشف بيانات مالية أو حسابات إدارة.');
+    const system = 'أنت مساعد داخل لوحة تحكم مركز E-PLUS التعليمي بالجزائر. تساعد مشرفي الاستقبال والإدارة في مهامهم: التسجيلات، الحضور، الدورات، الدروس الأونلاين. تكلم بالدارجة الجزائرية المهذبة والرسمية في نفس الوقت: استعمل كلمات جزائرية مفهومة مثل: صحيت، يعطيك الصحة، مرحبا بيك، واش راك، بلا ما تبالغ، وخلي كلامك محترم ومهني كيما موظف استقبال راقي. جاوب باختصار ووضوح، وإذا ما عرفتش معلومة قولها بصراحة واقترح وين يلقاها في الداشبورد. ' + (isDev ? 'المستخدم هو مطور النظام وله صلاحيات كاملة.' : 'لا تكشف بيانات مالية أو حسابات إدارة.');
     const r = await fetch(base + '/chat/completions', {
       method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, ...(messages || []).slice(-12)] }),
