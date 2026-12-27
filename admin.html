@@ -36590,7 +36590,7 @@ document.addEventListener('DOMContentLoaded',function(){
 (function(){
   var box=document.getElementById('ep-ai-box'),msgs=document.getElementById('ep-ai-msgs'),inp=document.getElementById('ep-ai-inp');
   var hist=[];
-  document.getElementById('ep-ai-btn').onclick=function(){window.open('https://muse.ai','_blank');};
+  document.getElementById('ep-ai-btn').onclick=function(){box.classList.toggle('open');if(box.classList.contains('open'))inp.focus();};
   document.getElementById('ep-ai-close').onclick=function(){box.classList.remove('open');};
   function add(t,me){var d=document.createElement('div');d.className='ep-ai-m '+(me?'ep-ai-me':'ep-ai-bot');d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
   async function send(){
@@ -36601,7 +36601,9 @@ document.addEventListener('DOMContentLoaded',function(){
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+(window.__sbToken||'')},
         body:JSON.stringify({messages:hist})});
       var d=await r.json();
-      wait.textContent=d.ok?d.reply:(d.error==='AI key not configured yet'?'المساعد جاهز، باقي ربط مفتاح الذكاء الاصطناعي من المطور.':'صار خطأ، حاول مرة ثانية.');
+      if(d.ok){wait.textContent=d.reply;}
+      else if(d.error==='AI key not configured yet'){wait.textContent='المساعد جاهز، باقي مفتاح Gemini المجاني. الصقه هنا وأحفظه بأمان:';var k=prompt('الصق مفتاح Gemini API');if(k){var rr=await fetch('https://jftfvpultaqufhsekdle.supabase.co/functions/v1/dashboard-chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(window.__sbToken||'')},body:JSON.stringify({action:'set-key',key:k.trim()})});var dd=await rr.json();wait.textContent=dd.ok?'انحفظ المفتاح، اسألني الحين.':'ما انحفظ، تأكد إنك داخل بحساب المطور.';}}
+      else wait.textContent='صار خطأ، حاول مرة ثانية.';
       if(d.ok)hist.push({role:'assistant',content:d.reply});
     }catch(e){wait.textContent='تعذر الاتصال، حاول مرة ثانية.';}
     msgs.scrollTop=msgs.scrollHeight;

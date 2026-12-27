@@ -11,12 +11,20 @@ Deno.serve(async (req) => {
     const u = await fetch(SB + '/auth/v1/user', { headers: { apikey: SR, Authorization: 'Bearer ' + token } });
     if (!u.ok) return json({ ok: false, error: 'unauthorized' }, 401);
     const user = await u.json();
-    const { messages } = await req.json();
+    const body = await req.json();
+    if (body.action === 'set-key') {
+      if (user.email !== 'stvxhimself@epluscenter.com') return json({ ok: false, error: 'forbidden' }, 403);
+      const r = await fetch(SB + '/rest/v1/app_secrets', { method: 'POST',
+        headers: { apikey: SR, Authorization: 'Bearer ' + SR, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify({ name: 'AI_API_KEY', value: String(body.key || '') }) });
+      return json({ ok: r.ok });
+    }
+    const { messages } = body;
     const sec = await fetch(SB + '/rest/v1/app_secrets?select=name,value', { headers: { apikey: SR, Authorization: 'Bearer ' + SR } });
     const rows = await sec.json();
     const get = (n: string) => (rows.find((r: any) => r.name === n) || {}).value;
-    const key = get('AI_API_KEY'); const model = get('AI_MODEL') || 'gpt-4o-mini';
-    const base = get('AI_BASE_URL') || 'https://api.openai.com/v1';
+    const key = get('AI_API_KEY'); const model = get('AI_MODEL') || 'gemini-2.0-flash';
+    const base = get('AI_BASE_URL') || 'https://generativelanguage.googleapis.com/v1beta/openai';
     if (!key) return json({ ok: false, error: 'AI key not configured yet' });
     const isDev = user.email === 'stvxhimself@epluscenter.com';
     const system = 'أنت مساعد داخل لوحة تحكم مركز E-PLUS التعليمي. تساعد مشرفي الاستقبال والإدارة في مهامهم: التسجيلات، الحضور، الدورات، الأونلاين. أجب بالعربية باختصار ووضوح. ' + (isDev ? 'المستخدم هو مطور النظام وله صلاحيات كاملة.' : 'لا تكشف بيانات مالية أو حسابات إدارة.');
