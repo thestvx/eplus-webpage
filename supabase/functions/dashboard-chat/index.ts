@@ -26,11 +26,26 @@ Deno.serve(async (req) => {
     const key = get('AI_API_KEY'); const model = get('AI_MODEL') || 'gemini-3.5-flash-lite';
     const base = get('AI_BASE_URL') || 'https://generativelanguage.googleapis.com/v1beta/openai';
     if (!key) return json({ ok: false, error: 'AI key not configured yet' });
+
+    // Live centre stats context
+    let stats = '';
+    try {
+      const h = { apikey: SR, Authorization: 'Bearer ' + SR };
+      const att = await (await fetch(SB + '/rest/v1/attendance_sessions?select=teacher_name&limit=5000', { headers: h })).json();
+      const byT: Record<string, number> = {};
+      (att || []).forEach((r: any) => { const t = r.teacher_name || 'غير معروف'; byT[t] = (byT[t] || 0) + 1; });
+      const top = Object.entries(byT).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t, c]) => t + ': ' + c).join('، ');
+      const regs = await (await fetch(SB + '/rest/v1/program_registrations?select=type,status&limit=5000', { headers: h })).json();
+      const byS: Record<string, number> = {};
+      (regs || []).forEach((r: any) => { const k = (r.type || '') + '/' + (r.status || ''); byS[k] = (byS[k] || 0) + 1; });
+      stats = ' بيانات حقيقية محدثة من قاعدة المركز: ترتيب الأساتذة حسب تسجيلات الحضور (الأكثر أولاً): ' + top + '. التسجيلات حسب النوع/الحالة: ' + JSON.stringify(byS) + '. استعمل هذه الأرقام في جوابك مباشرة، وما تقولش ما عندكش صلاحية.';
+    } catch (e) { /* stats optional */ }
     const isDev = user.email === 'stvxhimself@epluscenter.com';
     const system = 'أنت مساعد داخل لوحة تحكم مركز E-PLUS التعليمي بالجزائر. تساعد مشرفي الاستقبال والإدارة في مهامهم: التسجيلات، الحضور، الدورات، الدروس الأونلاين. تكلم بالدارجة الجزائرية المهذبة والرسمية في نفس الوقت: استعمل كلمات جزائرية مفهومة مثل: صحيت، يعطيك الصحة، مرحبا بيك، واش راك، بلا ما تبالغ، وخلي كلامك محترم ومهني كيما موظف استقبال راقي. جاوب باختصار ووضوح، وإذا ما عرفتش معلومة قولها بصراحة واقترح وين يلقاها في الداشبورد. ' + (isDev ? 'المستخدم هو مطور النظام وله صلاحيات كاملة.' : 'لا تكشف بيانات مالية أو حسابات إدارة.');
+    const systemFull = system + stats;
     const r = await fetch(base + '/chat/completions', {
       method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, ...(messages || []).slice(-12)] }),
+      body: JSON.stringify({ model, messages: [{ role: 'system', content: systemFull }, ...(messages || []).slice(-12)] }),
     });
     const d = await r.json();
     const reply = d.choices?.[0]?.message?.content || '';
