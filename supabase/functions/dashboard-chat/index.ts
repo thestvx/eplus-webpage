@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     const sec = await fetch(SB + '/rest/v1/app_secrets?select=name,value', { headers: { apikey: SR, Authorization: 'Bearer ' + SR } });
     const rows = await sec.json();
     const get = (n: string) => (rows.find((r: any) => r.name === n) || {}).value;
-    const key = get('AI_API_KEY'); const model = get('AI_MODEL') || 'gemini-2.0-flash';
+    const key = get('AI_API_KEY'); const model = get('AI_MODEL') || 'gemini-2.5-flash';
     const base = get('AI_BASE_URL') || 'https://generativelanguage.googleapis.com/v1beta/openai';
     if (!key) return json({ ok: false, error: 'AI key not configured yet' });
     const isDev = user.email === 'stvxhimself@epluscenter.com';
