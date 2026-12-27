@@ -36420,10 +36420,22 @@ document.addEventListener('DOMContentLoaded',function(){
   var moneyRe=/(\d[\d\s.,]*\s*(?:دج|DZD|DA))|((?:دج|DZD)\s*\d[\d\s.,]*)/g;
   var hidden=localStorage.getItem(KEY)!=='0';
   function maskNode(node){
-    if(!node.nodeValue||!moneyRe.test(node.nodeValue))return;
+    if(!node.nodeValue)return;
+    var src=node.__epOrig!==undefined?node.__epOrig:node.nodeValue;
+    if(!moneyRe.test(src))return;
     moneyRe.lastIndex=0;
     if(node.__epOrig===undefined)node.__epOrig=node.nodeValue;
-    node.nodeValue=hidden?node.__epOrig.replace(moneyRe,'*****'):node.__epOrig;
+    var show=node.__epShow===true||!hidden;
+    node.nodeValue=show?node.__epOrig:node.__epOrig.replace(moneyRe,'*****');
+    if(node.parentElement&&!node.__epEye){
+      var eye=document.createElement('button');
+      eye.type='button'; eye.className='ep-money-eye-inline'; eye.title='إظهار/إخفاء هذا المبلغ';
+      eye.style.cssText='display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-start:5px;padding:0;border:none;border-radius:50%;background:rgba(19,51,209,.1);color:#1333d1;cursor:pointer;vertical-align:middle';
+      eye.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      eye.addEventListener('click',function(ev){ ev.stopPropagation(); node.__epShow=!(node.__epShow===true); maskNode(node); });
+      node.parentElement.insertBefore(eye,node.nextSibling);
+      node.__epEye=eye;
+    }
   }
   function scan(root){
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
@@ -36433,7 +36445,7 @@ document.addEventListener('DOMContentLoaded',function(){
     nodes.forEach(maskNode);
   }
   function apply(){ btn.innerHTML=hidden?EYE_OFF:EYE; scan(document.body); }
-  btn.addEventListener('click',function(){ hidden=!hidden; localStorage.setItem(KEY,hidden?'1':'0'); apply(); });
+  btn.addEventListener('click',function(){ hidden=!hidden; document.querySelectorAll('.ep-money-eye-inline').forEach(function(e){}); localStorage.setItem(KEY,hidden?'1':'0'); apply(); });
   document.body.appendChild(btn);
   var busy=false;
   new MutationObserver(function(muts){
