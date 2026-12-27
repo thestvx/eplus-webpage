@@ -58,6 +58,11 @@ Deno.serve(async (req) => {
 
   const action = String(body.action || '');
 
+  if (action === 'list-support-registrations') {
+    const { data, error } = await supabase.from('registrations').select('*').order('created_at', { ascending: false }).limit(5000);
+    if (error) return json({ error: error.message }, 400);
+    return json({ ok: true, data });
+  }
   switch (action) {
     case 'list-admins':
       return rpc('admin_list_admins', { p_admin_uid: uid });

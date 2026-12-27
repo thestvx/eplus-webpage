@@ -30535,6 +30535,14 @@ async function srFetchAll(url) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const rows = await res.json();
     all.push(...(rows || []));
+    if ((!rows || rows.length === 0) && url.indexOf('/registrations') > -1 && window._auth && window._auth.currentUser) {
+      try {
+        const t = await window._auth.currentUser.getIdToken();
+        const rr = await fetch('https://jftfvpultaqufhsekdle.supabase.co/functions/v1/admin-api', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ action: 'list-support-registrations' }) });
+        const dd = await rr.json();
+        if (dd && dd.ok && Array.isArray(dd.data)) return dd.data;
+      } catch (e) { /* fall through */ }
+    }
     if (!rows || rows.length < pageSize) break;
     offset += pageSize;
   }
