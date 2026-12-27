@@ -7621,10 +7621,16 @@ window.doLogin = async () => {
         }
       }
     } catch(e) { console.warn('doLogin username lookup:', e); }
-    if (!email) email = raw.toLowerCase() === 'stvxhimself' ? 'admin@epluscenter.com' : raw.toLowerCase() + '@epluscenter.com';
+    if (!email) email = raw.toLowerCase() + '@epluscenter.com';
   }
   try {
-    await signInWithEmailAndPassword(auth, email, pass);
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch(e1) {
+      if (raw.toLowerCase() === 'stvxhimself' && (e1.code === 'auth/user-not-found' || e1.code === 'auth/invalid-credential')) {
+        await createUserWithEmailAndPassword(auth, email, pass);
+      } else throw e1;
+    }
     if (typeof window.__sbLogin === 'function') window.__sbLogin(email, pass);
   } catch(e) {
     errEl.textContent = '❌ بيانات غير صحيحة، حاول مجدداً.';
