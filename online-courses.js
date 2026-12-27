@@ -2080,7 +2080,7 @@
       skills:{writing:{correct:ptState.totalCorrect,total:ptState.totalAsked}},
       scores:ptState.scores,date:new Date().toISOString(),revealed:true};
     ptSave(result); ptState=null; updateTestButton();
-    if(window._lrMode){ lrWriteResult(result); }
+    if(window._lrMode){ window.lrWriteResult(result); }
     else leadUpsert('اجتاز الاختبار',{langType:{english:'English',french:'French',spanish:'Spanish'}[result.lang]||result.lang,
       langLevel:result.level,levelTest:'yes',placementLevel:result.level,
       placementScore:result.correct+'/'+result.total,placementSkills:result.skills,source:'placement-test'}).catch(()=>{});
@@ -2159,12 +2159,12 @@
 
   function initPlacementTest() {
     /* ── وضع QR دورات اللغات: ?lr=ID&fn=&ln=&lang= ── */
-    function lrWriteResult(result){
+    window.lrWriteResult=function(result){
       const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmdGZ2cHVsdGFxdWZoc2VrZGxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NTI2NzMsImV4cCI6MjA5OTMyODY3M30.ep8b2omBGaN2qUB_XG8EE8XDhoRfAVAwnxOgEodEKBc';
       fetch('https://jftfvpultaqufhsekdle.supabase.co/rest/v1/language_registrations?id=eq.'+encodeURIComponent(window._lrMode.id),
         {method:'PATCH',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'return=minimal'},
          body:JSON.stringify({cefr_level:result.level,level_test:'نعم'})}).catch(()=>{});
-    }
+    };
     (function(){
       const q=new URLSearchParams(location.search);
       if(!q.get('lr'))return;
