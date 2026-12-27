@@ -881,6 +881,7 @@
           <h3 class="oc-pkg-name">${p.name[currentLang]}</h3>
           <p class="oc-pkg-for">${p.desc[currentLang]}</p>
           <div class="oc-pkg-price-wrap">
+            ${p.id==='pro'?'<div class="oc-pkg-old-price"><s>8,000 دج</s><span class="oc-pkg-off">'+({ar:'خصم',en:'Save',fr:'Remise'}[currentLang])+' 1,000 دج</span></div>':''}
             <div class="oc-pkg-price"><span class="oc-price-value">${p.price}</span></div>
             <span class="oc-pkg-period">${p.period[currentLang]}</span>
           </div>
