@@ -36435,7 +36435,12 @@ document.addEventListener('DOMContentLoaded',function(){
   function apply(){ btn.innerHTML=hidden?EYE_OFF:EYE; scan(document.body); }
   btn.addEventListener('click',function(){ hidden=!hidden; localStorage.setItem(KEY,hidden?'1':'0'); apply(); });
   document.body.appendChild(btn);
-  var t; new MutationObserver(function(){ clearTimeout(t); t=setTimeout(function(){ if(hidden)scan(document.body); },250); }).observe(document.body,{childList:true,subtree:true});
+  var busy=false;
+  new MutationObserver(function(muts){
+    if(!hidden||busy)return; busy=true;
+    muts.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1)scan(n); else if(n.nodeType===3)maskNode(n); }); });
+    busy=false;
+  }).observe(document.body,{childList:true,subtree:true,characterData:true});
   apply();
 })();
 </script>
