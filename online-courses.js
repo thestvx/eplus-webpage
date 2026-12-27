@@ -1914,6 +1914,7 @@
       en:['Pass level','10 writing questions · 8 or more correct to pass · 30 seconds per question in the first levels, 40 in the rest','Start','One last retry for this level'],
       fr:['Valider le niveau','10 questions écrites · 8 bonnes réponses ou plus · 30 secondes par question aux premiers niveaux, 40 ensuite','Commencer','Dernier essai pour ce niveau']}[currentLang];
     const rules=L[1].split('·').map(s=>s.trim()).filter(Boolean);
+    if(['B1','B1+','B2'].includes(lvl)) rules.push({ar:'فيه نصوص قراءة مع الأسئلة حقتها — تقرأ النص أولاً ثم تجاوب على أسئلته',en:'There are reading texts with their questions — read the text first, then answer its questions',fr:'Il y a des textes de lecture avec leurs questions — lisez le texte puis répondez'}[currentLang]);
     body.innerHTML=ptSegments()+
       '<div class="oc-pt-level-hero">'+
       (isRetry?'<h3 class="oc-pt-retry-title">'+({ar:'المحاولة الأخيرة',en:'Last attempt',fr:'Dernier essai'}[currentLang]||'')+'</h3><ul class="oc-pt-rules oc-pt-rules-retry"><li>'+L[3]+'</li></ul>':'')+
