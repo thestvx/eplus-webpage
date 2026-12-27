@@ -2078,7 +2078,8 @@
       skills:{writing:{correct:ptState.totalCorrect,total:ptState.totalAsked}},
       scores:ptState.scores,date:new Date().toISOString(),revealed:true};
     ptSave(result); ptState=null; updateTestButton();
-    leadUpsert('اجتاز الاختبار',{langType:{english:'English',french:'French',spanish:'Spanish'}[result.lang]||result.lang,
+    if(window._lrMode){ lrWriteResult(result); }
+    else leadUpsert('اجتاز الاختبار',{langType:{english:'English',french:'French',spanish:'Spanish'}[result.lang]||result.lang,
       langLevel:result.level,levelTest:'yes',placementLevel:result.level,
       placementScore:result.correct+'/'+result.total,placementSkills:result.skills,source:'placement-test'}).catch(()=>{});
     renderTestResult(result,true);
@@ -2155,6 +2156,35 @@
   }
 
   function initPlacementTest() {
+    /* ── وضع QR دورات اللغات: ?lr=ID&fn=&ln=&lang= ── */
+    function lrWriteResult(result){
+      const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmdGZ2cHVsdGFxdWZoc2VrZGxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NTI2NzMsImV4cCI6MjA5OTMyODY3M30.ep8b2omBGaN2qUB_XG8EE8XDhoRfAVAwnxOgEodEKBc';
+      fetch('https://jftfvpultaqufhsekdle.supabase.co/rest/v1/language_registrations?id=eq.'+encodeURIComponent(window._lrMode.id),
+        {method:'PATCH',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'return=minimal'},
+         body:JSON.stringify({cefr_level:result.level,level_test:'نعم'})}).catch(()=>{});
+    }
+    (function(){
+      const q=new URLSearchParams(location.search);
+      if(!q.get('lr'))return;
+      const langMap={'الإنجليزية':'english','الفرنسية':'french','الإسبانية':'spanish',English:'english',French:'french',Spanish:'spanish'};
+      window._lrMode={id:q.get('lr'),fn:q.get('fn')||'',ln:q.get('ln')||'',lang:langMap[q.get('lang')]||null};
+      setTimeout(()=>{
+        openTestModal();
+        const body=$('#test-body'); if(!body)return;
+        const m=window._lrMode;
+        const head='<div style="text-align:center;margin-bottom:16px"><div style="font-size:22px;font-weight:900">'+m.fn+' '+m.ln+'</div>'+
+          '<div dir="ltr" style="color:#1333d1;font-weight:800">'+m.id+'</div>'+
+          '<p class="oc-pt-intro">اختبار تحديد المستوى — يبدأ من A1 ويتدرج حسب إجاباتك، ونتيجتك تُسجَّل مباشرة في ملفك.</p></div>';
+        if(m.lang){
+          body.innerHTML=head+'<button type="button" class="ep-btn-primary oc-btn-primary" id="lr-start" style="width:100%">ابدأ اختبار تحديد المستوى</button>';
+          $('#lr-start').addEventListener('click',()=>startPlacementTest(m.lang));
+        }else{
+          renderTestIntro();
+          body.insertAdjacentHTML('afterbegin',head);
+          $$('[data-pt-lang]',body).forEach(btn=>btn.addEventListener('click',()=>startPlacementTest(btn.dataset.ptLang),{once:true}));
+        }
+      },600);
+    })();
     $('#hero-test-btn')?.addEventListener('click', openTestModal);
     $('#test-close')?.addEventListener('click', closeTestModal);
     $('#test-backdrop')?.addEventListener('click', closeTestModal);
