@@ -31618,7 +31618,7 @@ function pregRenderTable(typeKey) {
         + '<td>' + statusBadge + '</td>'
         + '<td style="font-size:12.5px;white-space:nowrap;font-weight:800">' + (e.group ? pregEsc(e.group) : '<span style="color:var(--text-muted);font-weight:700">بدون فوج</span>') + '</td>'
         + '<td style="white-space:nowrap">' + (e.callStatus==='answered' ? '<span style="display:inline-flex;padding:4px 12px;border-radius:99px;background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.3);font-size:11.5px;font-weight:800">رد على الاتصال</span>' : e.callStatus==='no_answer' ? '<span style="display:inline-flex;padding:4px 12px;border-radius:99px;background:rgba(245,158,11,0.12);color:#b45309;border:1px solid rgba(245,158,11,0.35);font-size:11.5px;font-weight:800">لم يرد</span>' : e.called ? '<span style="display:inline-flex;padding:4px 12px;border-radius:99px;background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.3);font-size:11.5px;font-weight:800">تم الاتصال به</span>' : '<span style="color:var(--text-muted);font-size:12px;font-weight:700">لم يُتصل بعد</span>') + '</td>'
-        + '<td style="white-space:nowrap;font-size:17px;letter-spacing:2px;color:#c8a84b">' + [1,2,3].map(function(n){return n<=(e.interest||0)?'★':'<span style="color:var(--border)">★</span>';}).join('') + '</td>'
+        + '<td style="white-space:nowrap;font-size:17px;letter-spacing:2px;color:#c8a84b">' + [1,2,3].map(function(n){return n<=(e.interest||0)?'★':'<span style="color:#c3cad9">★</span>';}).join('') + '</td>'
         + '</tr>';
     }
     return '<tr ondblclick="pregShowDetail(\'' + typeKey + '\',\'' + r.id + '\')" style="cursor:pointer" title="انقر مرتين لعرض التفاصيل">'
@@ -31872,14 +31872,31 @@ async function pregUnregister(typeKey, id) {
   }
 }
 
+function pregOnlineGroups(){
+  let saved=[]; try{ saved=JSON.parse(localStorage.getItem('ep-online-groups')||'[]'); }catch(err){}
+  const fromRows=pregAllData.filter(x=>x.type==='online'&&(x.extra||{}).group).map(x=>x.extra.group);
+  const all=[...new Set([...saved,...fromRows])];
+  try{ localStorage.setItem('ep-online-groups',JSON.stringify(all)); }catch(err){}
+  return all;
+}
+function pregDeleteGroup(g){
+  let saved=pregOnlineGroups().filter(x=>x!==g);
+  try{ localStorage.setItem('ep-online-groups',JSON.stringify(saved)); }catch(err){}
+  document.querySelectorAll('[data-preg-group-chip]').forEach(function(c){ if(c.dataset.pregGroupChip===g)c.remove(); });
+  srShowToast('حُذف الفوج من القائمة المحفوظة','success');
+}
 function pregGroupControls(r){
   const e=r.extra||{};
-  const groups=[...new Set(pregAllData.filter(x=>x.type==='online'&&(x.extra||{}).group).map(x=>x.extra.group))];
+  const groups=pregOnlineGroups();
   return '<span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
     + '<select id="preg-group-select" class="inp" style="padding:7px 10px;font-size:12px"><option value="">بدون فوج</option>'
     + groups.map(g=>'<option'+(g===e.group?' selected':'')+'>'+pregEsc(g)+'</option>').join('') + '</select>'
     + '<input id="preg-group-new" class="inp" placeholder="فوج جديد…" style="padding:7px 10px;font-size:12px;width:110px">'
-    + '<button class="tbl-action" onclick="pregSaveGroup(\''+r.id+'\')" style="padding:7px 14px;font-size:12px;font-weight:800">حفظ الفوج</button></span>';
+    + '<button class="tbl-action" onclick="pregSaveGroup(\''+r.id+'\')" style="padding:7px 14px;font-size:12px;font-weight:800">حفظ الفوج</button></span>'
+    + (groups.length?'<span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'
+      + groups.map(g=>'<span data-preg-group-chip="'+pregEsc(g)+'" style="display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:99px;background:rgba(19,51,209,.08);border:1px solid rgba(19,51,209,.25);font-size:12px;font-weight:800">'+pregEsc(g)
+        +'<button type="button" title="حذف الفوج" onclick="pregDeleteGroup(\''+pregEsc(g).replace(/'/g,"\\'")+'\')" style="width:20px;height:20px;border:none;border-radius:50%;background:#1333d1;color:#fff;font-size:11px;font-weight:900;cursor:pointer;display:grid;place-items:center">✕</button></span>').join('')
+      + '</span>':'');
 }
 async function pregPatchExtra(id, patch){
   const r=pregAllData.find(x=>String(x.id)===String(id)); if(!r) return false;
@@ -31901,8 +31918,8 @@ function pregMarkCalled(id){
       +'<div style="background:#1333d1;color:#fff;padding:16px 20px;display:flex;align-items:center"><h3 style="margin:0;font-size:17px;font-weight:900;flex:1">حالة الاتصال</h3>'
       +'<button type="button" id="preg-call-x" style="width:34px;height:34px;border:none;border-radius:10px;background:#fff;color:#1333d1;font-weight:900;cursor:pointer">✕</button></div>'
       +'<div style="padding:20px"><div style="display:flex;gap:10px">'+opt('no_answer','اتصلنا ولم يرد')+opt('answered','اتصلنا ورد')+'</div>'
-      +'<div style="margin-top:20px;text-align:center;opacity:'+(status==='answered'?'1':'.35')+'"><div style="font-size:13px;font-weight:900;margin-bottom:8px">نسبة الاهتمام</div>'
-      +[1,2,3].map(function(n){return '<button type="button" data-interest="'+n+'" style="border:none;background:none;cursor:pointer;font-size:42px;line-height:1;padding:0 4px;color:'+(n<=interest?'#c8a84b':'var(--border)')+'">★</button>';}).join('')
+      +(status==='answered'?'<div style="margin-top:20px;text-align:center">':'<div style="display:none">')<div style="font-size:13px;font-weight:900;margin-bottom:8px">نسبة الاهتمام</div>'
+      +[1,2,3].map(function(n){return '<button type="button" data-interest="'+n+'" style="border:none;background:none;cursor:pointer;font-size:42px;line-height:1;padding:0 4px;color:'+(n<=interest?'#c8a84b':'#c3cad9')+'">★</button>';}).join('')
       +'</div><button type="button" id="preg-call-save" style="width:100%;margin-top:22px;padding:13px;border:none;border-radius:12px;background:#1333d1;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer">حفظ حالة الاتصال</button></div></div>';
     m.querySelector('#preg-call-x').onclick=function(){m.remove();};
     m.querySelectorAll('[data-call-status]').forEach(function(b){b.onclick=function(){status=b.dataset.callStatus; if(status!=='answered')interest=0; draw();};});
@@ -31919,6 +31936,7 @@ function pregMarkCalled(id){
 async function pregSaveGroup(id){
   const sel=document.getElementById('preg-group-select'), inp=document.getElementById('preg-group-new');
   const group=(inp&&inp.value.trim())||(sel?sel.value:'');
+  if(group){ const all=pregOnlineGroups(); if(!all.includes(group)){ all.push(group); try{localStorage.setItem('ep-online-groups',JSON.stringify(all));}catch(err){} } }
   try{ await pregPatchExtra(id,{group:group}); srShowToast(group?('أُضيف إلى فوج: '+group):'أُزيل من الفوج','success'); pregCloseDetail(); await pregLoadData(); }
   catch(e){ srShowToast('فشل حفظ الفوج: '+e.message,'error'); }
 }
