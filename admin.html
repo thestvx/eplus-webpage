@@ -36505,6 +36505,66 @@ document.addEventListener('DOMContentLoaded',function(){
   apply();
 })();
 </script>
+
+<script>
+/* Supabase Auth mirror: بعد دخول Firebase نسجل دخول Supabase بنفس البيانات
+   حتى تُقفل قراءة البيانات على الأدمن المسجل فقط */
+(function(){
+  var SB='https://jftfvpultaqufhsekdle.supabase.co';
+  var ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpmdGZ2cHVsdGFxdWZoc2VrZGxlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NTI2NzMsImV4cCI6MjA5OTMyODY3M30.ep8b2omBGaN2qUB_XG8EE8XDhoRfAVAwnxOgEodEKBc';
+  window.__sbToken=localStorage.getItem('ep-sb-token')||null;
+  var origFetch=window.fetch;
+  window.fetch=function(url,opts){
+    try{
+      if(window.__sbToken && typeof url==='string' && url.indexOf(SB+'/rest/v1/')===0){
+        opts=opts||{}; var h=new Headers(opts.headers||{});
+        h.set('Authorization','Bearer '+window.__sbToken);
+        if(!h.get('apikey'))h.set('apikey',ANON);
+        opts.headers=h;
+      }
+    }catch(e){}
+    return origFetch(url,opts);
+  };
+  async function sbAuth(path,body){
+    var r=await origFetch(SB+path,{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    return {ok:r.ok,data:await r.json().catch(function(){return{}})};
+  }
+  window.__sbLogin=async function(email,pass){
+    var res=await sbAuth('/auth/v1/token?grant_type=password',{email:email,password:pass});
+    if(!res.ok || !res.data.access_token){
+      var up=await sbAuth('/auth/v1/signup',{email:email,password:pass});
+      if(up.data && up.data.access_token) res=up;
+      else res=await sbAuth('/auth/v1/token?grant_type=password',{email:email,password:pass});
+    }
+    if(res.data && res.data.access_token){
+      window.__sbToken=res.data.access_token;
+      localStorage.setItem('ep-sb-token',res.data.access_token);
+      if(res.data.refresh_token)localStorage.setItem('ep-sb-refresh',res.data.refresh_token);
+      console.log('[SB] admin session ready');
+    }
+  };
+  /* تجديد الجلسة عند فتح الداشبورد */
+  (async function(){
+    var rt=localStorage.getItem('ep-sb-refresh'); if(!rt)return;
+    var res=await sbAuth('/auth/v1/token?grant_type=refresh_token',{refresh_token:rt});
+    if(res.data && res.data.access_token){
+      window.__sbToken=res.data.access_token;
+      localStorage.setItem('ep-sb-token',res.data.access_token);
+      if(res.data.refresh_token)localStorage.setItem('ep-sb-refresh',res.data.refresh_token);
+    }
+  })();
+  /* ربط زر الدخول: بعد نجاح Firebase نمرر نفس البيانات */
+  document.addEventListener('click',function(ev){
+    if(ev.target.closest && ev.target.closest('.btn-login')){
+      var raw=(document.getElementById('email-user-inp')||{}).value||'';
+      var pass=(document.getElementById('password-inp')||{}).value||'';
+      raw=raw.trim().toLowerCase();
+      var email=raw.indexOf('@')>-1?raw:raw+'@epluscenter.com';
+      setTimeout(function(){ if(pass)window.__sbLogin(email,pass); },1200);
+    }
+  },true);
+})();
+</script>
 </body>
 </html>
 
