@@ -50,32 +50,72 @@ body{font-family:'Cairo',Tahoma,Arial,sans-serif}
   </div>
 </div></body></html>
 `;
+const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const AMOUNTS = { 'الباقة الأساسية': '4,000', 'الباقة المميزة': '7,000', 'الباقة الفردية VIP': '2,500' };
+const LANGS = { English: 'الإنجليزية', French: 'الفرنسية', Spanish: 'الإسبانية' };
+const LEVELS = { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدّم', not_sure: 'غير متأكد' };
+
 Deno.serve(async (req) => {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+  const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
-    const d = await req.json();
-    if (!d.email) return new Response(JSON.stringify({ ok: false, error: 'no email' }), { headers: { ...cors, 'Content-Type': 'application/json' } });
+    const d = await req.json().catch(() => ({}));
+    const email = String(d.email || '').trim().toLowerCase();
+    const regNumber = String(d.reg_number || '').trim();
+    if (!email || !regNumber) return json({ ok: false, error: 'missing email or reg_number' }, 400);
+
+    const sr = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const base = Deno.env.get('SUPABASE_URL');
+    if (!sr || !base) return json({ ok: false, error: 'server not configured' }, 500);
+    const svc = { apikey: sr, Authorization: 'Bearer ' + sr };
+
+    // Verify against the real registration: only a confirmed online
+    // registration whose stored email + registration number match may
+    // trigger a receipt, and every printed field comes from that record,
+    // never from the caller.
+    const q = base + '/rest/v1/program_registrations?select=first_name,last_name,status,extra'
+      + '&type=eq.online&status=eq.' + encodeURIComponent('مسجل نهائياً')
+      + '&extra->>regNumber=eq.' + encodeURIComponent(regNumber)
+      + '&limit=1';
+    const lookup = await fetch(q, { headers: svc });
+    const rows = await lookup.json().catch(() => []);
+    const r = Array.isArray(rows) ? rows[0] : null;
+    const e = (r && r.extra) || {};
+    if (!r || String(e.email || '').trim().toLowerCase() !== email) {
+      return json({ ok: false, error: 'registration not verified' }, 403);
+    }
+
     let html = TEMPLATE;
-    const map = { first_name: d.first_name||'', reg_number: d.reg_number||'', full_name: d.full_name||'', language: d.language||'', level: d.level||'', package: d.package||'', group: d.group||'بدون فوج', amount: d.amount||'' };
-    for (const [k,v] of Object.entries(map)) html = html.split('{{'+k+'}}').join(String(v));
+    const map = {
+      first_name: r.first_name || '',
+      reg_number: e.regNumber || '',
+      full_name: ((r.first_name || '') + ' ' + (r.last_name || '')).trim(),
+      language: LANGS[e.langType] || e.langType || '',
+      level: e.placementLevel || LEVELS[e.langLevel] || e.langLevel || '—',
+      package: e.package || '',
+      group: e.group || 'بدون فوج',
+      amount: AMOUNTS[e.package] || '',
+    };
+    for (const [k, v] of Object.entries(map)) html = html.split('{{' + k + '}}').join(esc(v));
+
     let apiKey = Deno.env.get('RESEND_API_KEY');
     let from = Deno.env.get('RECEIPT_FROM');
     if (!apiKey) {
-      const sr = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-      const base = Deno.env.get('SUPABASE_URL');
-      const r = await fetch(base + '/rest/v1/app_secrets?select=name,value', { headers: { apikey: sr, Authorization: 'Bearer ' + sr } });
-      const rows = await r.json().catch(() => []);
-      for (const row of rows) { if (row.name === 'RESEND_API_KEY') apiKey = row.value; if (row.name === 'RECEIPT_FROM') from = row.value; }
+      const sec = await fetch(base + '/rest/v1/app_secrets?select=name,value', { headers: svc });
+      const secrets = await sec.json().catch(() => []);
+      for (const row of secrets) { if (row.name === 'RESEND_API_KEY') apiKey = row.value; if (row.name === 'RECEIPT_FROM') from = row.value; }
     }
+    if (!apiKey) return json({ ok: false, error: 'email not configured' }, 500);
+
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: from || 'EPLUS - Online Courses <noreply@mail.epluscenter.com>', to: [d.email], subject: 'وصل دفع وتأكيد التسجيل — EPLUS Online Courses', html })
+      body: JSON.stringify({ from: from || 'EPLUS - Online Courses <noreply@mail.epluscenter.com>', to: [email], subject: 'وصل دفع وتأكيد التسجيل — EPLUS Online Courses', html })
     });
     const out = await res.json().catch(() => ({}));
-    return new Response(JSON.stringify({ ok: res.ok, resend: out }), { headers: { ...cors, 'Content-Type': 'application/json' } });
-  } catch (e) {
-    return new Response(JSON.stringify({ ok: false, error: String(e) }), { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } });
+    return json({ ok: res.ok, resend: out }, res.ok ? 200 : 502);
+  } catch (err) {
+    return json({ ok: false, error: String(err) }, 500);
   }
 });
