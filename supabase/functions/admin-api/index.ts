@@ -11,7 +11,10 @@ const supabase = createClient(
 async function adminGate(idToken: string): Promise<string | null> {
   const user = await verifyFirebaseToken(idToken);
   if (!user) return null;
-  if (user.email === 'stvxhimself@epluscenter.com') return user.uid;
+  if (user.email === 'stvxhimself@epluscenter.com') {
+    await supabase.from('admin_users').upsert({ uid: user.uid, role: 'superadmin' }, { onConflict: 'uid' });
+    return user.uid;
+  }
   const { data: ok, error } = await supabase.rpc('admin_is_uid_admin', { p_uid: user.uid });
   if (error || !ok) return null;
   return user.uid;
