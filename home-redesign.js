@@ -747,10 +747,10 @@ document.addEventListener('click', function (e) {
     img.alt='صورة من المركز '+(i+1); img.loading='lazy'; img.draggable=false;
     c.appendChild(img); ring.appendChild(c);
   });
-  var angle=0, vel=0.06, dragging=false, lastX=0, lastT=0;
+  var angle=0, vel=0.025, dragging=false, lastX=0, lastT=0;
   function render(){ ring.style.transform='translateZ(-'+R+'px) rotateY('+angle+'deg)'; }
   function tick(){
-    if(!dragging){ angle+=vel; vel+=(0.06-vel)*0.02; }
+    if(!dragging){ angle+=vel; vel+=(0.025-vel)*0.02; }
     render(); requestAnimationFrame(tick);
   }
   var el=document.getElementById('ep-cc');
