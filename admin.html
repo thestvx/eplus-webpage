@@ -36566,6 +36566,50 @@ document.addEventListener('DOMContentLoaded',function(){
   /* الربط يتم من doLogin بعد نجاح Firebase فقط وبالإيمايل الحقيقي المرتبط بالحساب */
 })();
 </script>
+
+<style>
+#ep-ai-btn{position:fixed;bottom:22px;inset-inline-start:22px;z-index:9998;width:56px;height:56px;border-radius:50%;background:#1333d1;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(19,51,209,.4)}
+#ep-ai-box{position:fixed;bottom:90px;inset-inline-start:22px;z-index:9998;width:min(380px,calc(100vw - 32px));height:520px;max-height:calc(100vh - 120px);background:#fff;border-radius:20px;box-shadow:0 24px 70px rgba(5,11,20,.35);display:none;flex-direction:column;overflow:hidden;font-family:inherit}
+#ep-ai-box.open{display:flex}
+#ep-ai-head{background:#1333d1;color:#fff;padding:16px 18px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+#ep-ai-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f4f6fd}
+.ep-ai-m{max-width:85%;padding:10px 14px;border-radius:16px;line-height:1.7;font-size:14px;white-space:pre-wrap}
+.ep-ai-me{align-self:flex-start;background:#1333d1;color:#fff;border-bottom-right-radius:4px}
+.ep-ai-bot{align-self:flex-end;background:#fff;color:#16233f;border:1px solid #e2e8f8;border-bottom-left-radius:4px}
+#ep-ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid #e2e8f8;background:#fff}
+#ep-ai-inp{flex:1;border:1.5px solid #d7def2;border-radius:12px;padding:11px 14px;font-family:inherit;font-size:14px;outline:none}
+#ep-ai-send{background:#1333d1;color:#fff;border:none;border-radius:12px;padding:0 18px;font-weight:900;cursor:pointer;font-family:inherit}
+</style>
+<button id="ep-ai-btn" aria-label="مساعد الداشبورد"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+<div id="ep-ai-box">
+  <div id="ep-ai-head"><span>مساعد E-PLUS</span><button id="ep-ai-close" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer">✕</button></div>
+  <div id="ep-ai-msgs"><div class="ep-ai-m ep-ai-bot">أهلاً، أنا مساعدك داخل الداشبورد. اسألني عن أي شغلة في مهامك وأساعدك.</div></div>
+  <div id="ep-ai-form"><input id="ep-ai-inp" placeholder="اكتب سؤالك..."><button id="ep-ai-send">إرسال</button></div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('ep-ai-box'),msgs=document.getElementById('ep-ai-msgs'),inp=document.getElementById('ep-ai-inp');
+  var hist=[];
+  document.getElementById('ep-ai-btn').onclick=function(){box.classList.toggle('open');if(box.classList.contains('open'))inp.focus();};
+  document.getElementById('ep-ai-close').onclick=function(){box.classList.remove('open');};
+  function add(t,me){var d=document.createElement('div');d.className='ep-ai-m '+(me?'ep-ai-me':'ep-ai-bot');d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+  async function send(){
+    var t=inp.value.trim(); if(!t)return; inp.value=''; add(t,true); hist.push({role:'user',content:t});
+    var wait=add('جارِ التفكير...',false);
+    try{
+      var r=await fetch('https://jftfvpultaqufhsekdle.supabase.co/functions/v1/dashboard-chat',{method:'POST',
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+(window.__sbToken||'')},
+        body:JSON.stringify({messages:hist})});
+      var d=await r.json();
+      wait.textContent=d.ok?d.reply:(d.error==='AI key not configured yet'?'المساعد جاهز، باقي ربط مفتاح الذكاء الاصطناعي من المطور.':'صار خطأ، حاول مرة ثانية.');
+      if(d.ok)hist.push({role:'assistant',content:d.reply});
+    }catch(e){wait.textContent='تعذر الاتصال، حاول مرة ثانية.';}
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+  document.getElementById('ep-ai-send').onclick=send;
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+})();
+</script>
 </body>
 </html>
 

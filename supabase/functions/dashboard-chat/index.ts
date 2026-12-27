@@ -1,0 +1,31 @@
+// Dashboard assistant chat — verifies Supabase session, calls AI provider with key from app_secrets
+const SB = Deno.env.get('SUPABASE_URL')!;
+const SR = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
+  try {
+    const auth = req.headers.get('Authorization') || '';
+    const token = auth.replace('Bearer ', '');
+    const u = await fetch(SB + '/auth/v1/user', { headers: { apikey: SR, Authorization: 'Bearer ' + token } });
+    if (!u.ok) return json({ ok: false, error: 'unauthorized' }, 401);
+    const user = await u.json();
+    const { messages } = await req.json();
+    const sec = await fetch(SB + '/rest/v1/app_secrets?select=name,value', { headers: { apikey: SR, Authorization: 'Bearer ' + SR } });
+    const rows = await sec.json();
+    const get = (n: string) => (rows.find((r: any) => r.name === n) || {}).value;
+    const key = get('AI_API_KEY'); const model = get('AI_MODEL') || 'gpt-4o-mini';
+    const base = get('AI_BASE_URL') || 'https://api.openai.com/v1';
+    if (!key) return json({ ok: false, error: 'AI key not configured yet' });
+    const isDev = user.email === 'stvxhimself@epluscenter.com';
+    const system = 'أنت مساعد داخل لوحة تحكم مركز E-PLUS التعليمي. تساعد مشرفي الاستقبال والإدارة في مهامهم: التسجيلات، الحضور، الدورات، الأونلاين. أجب بالعربية باختصار ووضوح. ' + (isDev ? 'المستخدم هو مطور النظام وله صلاحيات كاملة.' : 'لا تكشف بيانات مالية أو حسابات إدارة.');
+    const r = await fetch(base + '/chat/completions', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, ...(messages || []).slice(-12)] }),
+    });
+    const d = await r.json();
+    const reply = d.choices?.[0]?.message?.content || '';
+    return json({ ok: !!reply, reply, error: reply ? undefined : 'AI provider error' });
+  } catch (e) { return json({ ok: false, error: String(e) }, 500); }
+});
