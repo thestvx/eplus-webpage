@@ -36541,6 +36541,23 @@ document.addEventListener('DOMContentLoaded',function(){
         opts.headers=h;
       }
     }catch(e){}
+    try{
+      var method=((opts&&opts.method)||'GET').toUpperCase();
+      var m = typeof url==='string' && url.match(/\/rest\/v1\/(registrations|program_registrations|language_registrations|summer_camp_registrations|language_cards|support_finance_tx|support_finance_balance|calibration_history|calibration_settings|attendance_control_state)(\?|$)/);
+      if(method==='GET' && m && !window.__sbToken && window._auth && window._auth.currentUser){
+        return (async function(){
+          try{
+            var t0=await window._auth.currentUser.getIdToken();
+            var rr0=await origFetch(SB+'/functions/v1/admin-api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t0},body:JSON.stringify({action:'list-table',table:m[1]})});
+            var dd0=await rr0.json();
+            if(dd0&&dd0.ok&&Array.isArray(dd0.data)){
+              return new Response(JSON.stringify(dd0.data),{status:200,headers:{'Content-Type':'application/json'}});
+            }
+          }catch(e){}
+          return origFetch(url,opts);
+        })();
+      }
+    }catch(e){}
     var p = origFetch(url,opts);
     try{
       var method=((opts&&opts.method)||'GET').toUpperCase();
