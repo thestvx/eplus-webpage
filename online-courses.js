@@ -2062,14 +2062,14 @@
   }
   function renderLevelFailed(lvl,canRetry){
     const body=$('#test-body'); if(!body) return;
-    const L={ar:['لم تجتز مستوى','تحتاج 8 إجابات صحيحة أو أكثر','حاول مرة أخرى','إنهاء وعرض نتيجتي'],
-      en:['You did not pass','You need 8 or more correct answers','Try once more','Finish and see my result'],
-      fr:['Niveau non validé','Il faut 8 bonnes réponses ou plus','Réessayer une fois','Terminer et voir mon résultat']}[currentLang];
+    const L={ar:['أحسنت المحاولة! مستواك الحالي قريب من','كل إجابة تقرّبك أكثر — واصل وستصل','حاول مرة أخرى','إنهاء وعرض نتيجتي'],
+      en:['Great effort! Your current level is close to','Every answer brings you closer — keep going','Try once more','Finish and see my result'],
+      fr:['Bel effort ! Votre niveau actuel est proche de','Chaque réponse vous rapproche — continuez','Réessayer une fois','Terminer et voir mon résultat']}[currentLang];
     body.innerHTML=ptSegments()+
-      '<div class="oc-pt-level-hero"><div class="oc-pt-level-badge fail"><i class="fa-solid fa-xmark"></i></div>'+
+      '<div class="oc-pt-level-hero"><div class="oc-pt-level-badge pop"><i class="fa-solid fa-seedling"></i></div>'+
       '<h3>'+L[0]+' '+lvl+'</h3><p>'+ptState.correct+' / '+ptState.questions.length+' · '+L[1]+'</p>'+
-      (canRetry?'<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-retry">'+L[2]+'</button>':'')+
-      '<button type="button" class="oc-pt-retake" id="pt-level-finish">'+L[3]+'</button></div>';
+      '<button type="button" class="ep-btn-primary oc-btn-primary" id="pt-level-finish">'+L[3]+'</button>'+
+      (canRetry?'<button type="button" class="oc-pt-retake" id="pt-level-retry">'+L[2]+'</button>':'')+'</div>';
     if(canRetry) $('#pt-level-retry').addEventListener('click',()=>renderLevelIntro(true));
     $('#pt-level-finish').addEventListener('click',finishPlacementTest);
   }
