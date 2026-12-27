@@ -34,6 +34,6 @@ Deno.serve(async (req) => {
     });
     const d = await r.json();
     const reply = d.choices?.[0]?.message?.content || '';
-    return json({ ok: !!reply, reply, error: reply ? undefined : 'AI provider error' });
+    return json({ ok: !!reply, reply, error: reply ? undefined : ('provider '+r.status+': '+JSON.stringify(d).slice(0,220)) });
   } catch (e) { return json({ ok: false, error: String(e) }, 500); }
 });
