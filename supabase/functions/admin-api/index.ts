@@ -63,6 +63,14 @@ Deno.serve(async (req) => {
     if (error) return json({ error: error.message }, 400);
     return json({ ok: true, data });
   }
+  if (action === 'list-table') {
+    const allowed = ['registrations','program_registrations','language_registrations','summer_camp_registrations','language_cards','support_finance_tx','support_finance_balance','calibration_history','calibration_settings','attendance_control_state'];
+    const table = String(body.table || '');
+    if (!allowed.includes(table)) return json({ error: 'table not allowed' }, 400);
+    const { data, error } = await supabase.from(table).select('*').limit(5000);
+    if (error) return json({ error: error.message }, 400);
+    return json({ ok: true, data });
+  }
   switch (action) {
     case 'list-admins':
       return rpc('admin_list_admins', { p_admin_uid: uid });

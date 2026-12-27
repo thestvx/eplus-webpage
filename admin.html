@@ -36541,7 +36541,28 @@ document.addEventListener('DOMContentLoaded',function(){
         opts.headers=h;
       }
     }catch(e){}
-    return origFetch(url,opts);
+    var p = origFetch(url,opts);
+    try{
+      var method=((opts&&opts.method)||'GET').toUpperCase();
+      var m = typeof url==='string' && url.match(/\/rest\/v1\/(registrations|program_registrations|language_registrations|summer_camp_registrations|language_cards|support_finance_tx|support_finance_balance|calibration_history|calibration_settings|attendance_control_state)(\?|$)/);
+      if(method==='GET' && m && !window.__sbToken && window._auth && window._auth.currentUser){
+        return p.then(async function(res){
+          try{
+            var clone=res.clone(); var rows=await clone.json();
+            if(Array.isArray(rows) && rows.length===0){
+              var t=await window._auth.currentUser.getIdToken();
+              var rr=await origFetch(SB+'/functions/v1/admin-api',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({action:'list-table',table:m[1]})});
+              var dd=await rr.json();
+              if(dd&&dd.ok&&Array.isArray(dd.data)&&dd.data.length){
+                return new Response(JSON.stringify(dd.data),{status:200,headers:{'Content-Type':'application/json'}});
+              }
+            }
+          }catch(e){}
+          return res;
+        });
+      }
+    }catch(e){}
+    return p;
   };
   async function sbAuth(path,body){
     var r=await origFetch(SB+path,{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json'},body:JSON.stringify(body)});
