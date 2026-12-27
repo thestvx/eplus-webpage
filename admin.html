@@ -5733,7 +5733,7 @@
         </div>
         <div class="panel" style="padding:0;overflow:auto">
           <table class="tbl" id="preg-online-table" style="min-width:860px">
-            <thead><tr><th>#</th><th>الاسم الكامل</th><th>الهاتف</th><th>اللغة</th><th>الباقة</th><th>المستوى</th><th>حالة التسجيل</th><th>حالة الفوج</th><th>حالة المكالمة</th></tr></thead>
+            <thead><tr><th>#</th><th>الاسم الكامل</th><th>الهاتف</th><th>اللغة</th><th>المستوى</th><th>حالة التسجيل</th><th>حالة الفوج</th><th>حالة المكالمة</th><th>نسبة الاهتمام</th></tr></thead>
             <tbody id="preg-online-tbody"></tbody>
           </table>
         </div>
@@ -31614,11 +31614,11 @@ function pregRenderTable(typeKey) {
         + (e.regNumber ? '<div style="font-size:11.5px;color:var(--text-muted);direction:ltr;text-align:right;font-weight:800">' + pregEsc(e.regNumber) + '</div>' : '') + '</td>'
         + '<td style="direction:ltr;text-align:right;font-family:monospace;white-space:nowrap">' + pregEsc(r.phone || '') + '</td>'
         + '<td style="font-size:12.5px;font-weight:700;white-space:nowrap">' + pregEsc(PREG_ONLINE_LANG[e.langType] || e.langType || '—') + '</td>'
-        + '<td style="font-size:12.5px;white-space:nowrap">' + (e.package ? pregEsc(e.package) + (e.billing ? ' <span style="color:var(--text-muted);font-size:11.5px">(' + pregEsc(e.billing) + ')</span>' : '') : '—') + '</td>'
         + '<td style="white-space:nowrap">' + pregOnlineLevelBadge(e) + '</td>'
         + '<td>' + statusBadge + '</td>'
         + '<td style="font-size:12.5px;white-space:nowrap;font-weight:800">' + (e.group ? pregEsc(e.group) : '<span style="color:var(--text-muted);font-weight:700">بدون فوج</span>') + '</td>'
-        + '<td style="white-space:nowrap">' + (e.called ? '<span style="display:inline-flex;padding:4px 12px;border-radius:99px;background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.3);font-size:11.5px;font-weight:800">تم الاتصال به</span>' : '<span style="color:var(--text-muted);font-size:12px;font-weight:700">لم يُتصل بعد</span>') + '</td>'
+        + '<td style="white-space:nowrap">' + (e.callStatus==='answered' ? '<span style="display:inline-flex;padding:4px 12px;border-radius:99px;background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.3);font-size:11.5px;font-weight:800">رد على الاتصال</span>' : e.callStatus==='no_answer' ? '<span style="display:inline-flex;padding:4px 12px;border-radius:99px;background:rgba(245,158,11,0.12);color:#b45309;border:1px solid rgba(245,158,11,0.35);font-size:11.5px;font-weight:800">لم يرد</span>' : e.called ? '<span style="display:inline-flex;padding:4px 12px;border-radius:99px;background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.3);font-size:11.5px;font-weight:800">تم الاتصال به</span>' : '<span style="color:var(--text-muted);font-size:12px;font-weight:700">لم يُتصل بعد</span>') + '</td>'
+        + '<td style="white-space:nowrap;font-size:17px;letter-spacing:2px;color:#c8a84b">' + [1,2,3].map(function(n){return n<=(e.interest||0)?'★':'<span style="color:var(--border)">★</span>';}).join('') + '</td>'
         + '</tr>';
     }
     return '<tr ondblclick="pregShowDetail(\'' + typeKey + '\',\'' + r.id + '\')" style="cursor:pointer" title="انقر مرتين لعرض التفاصيل">'
@@ -31724,7 +31724,7 @@ function pregShowDetail(typeKey, id) {
   } else {
     actions += '<button class="tbl-action" onclick="pregUnregister(\'' + typeKey + '\',\'' + r.id + '\')" style="border-color:rgba(220,38,38,0.3);color:#dc2626;font-weight:800;padding:8px 20px;font-size:12px">↩️ إلغاء التأكيد</button>';
   }
-  if (typeKey === 'online') actions += '<button class="tbl-action" onclick="pregMarkCalled(\'' + r.id + '\')" style="border-color:rgba(19,51,209,0.35);color:#1333d1;font-weight:800;padding:8px 20px;font-size:12px">' + (e.called ? '↩️ إلغاء الاتصال' : '📞 تم الاتصال به') + '</button>';
+  if (typeKey === 'online') actions += '<button class="tbl-action" onclick="pregMarkCalled(\'' + r.id + '\')" style="border-color:rgba(19,51,209,0.35);color:#1333d1;font-weight:800;padding:8px 20px;font-size:12px">' + 'حالة الاتصال' + '</button>';
   actions += '<button class="tbl-action" onclick="pregEdit(\'' + typeKey + '\',\'' + r.id + '\')" style="padding:8px 20px;font-size:12px">✏️ تعديل</button>';
   actions += '<button class="tbl-action del" onclick="pregDelete(\'' + typeKey + '\',\'' + r.id + '\')" style="padding:8px 20px;font-size:12px">🗑️ حذف</button>';
 
@@ -31887,10 +31887,34 @@ async function pregPatchExtra(id, patch){
   if(!res.ok) throw new Error('HTTP '+res.status);
   return true;
 }
-async function pregMarkCalled(id){
+function pregMarkCalled(id){
   const r=pregAllData.find(x=>String(x.id)===String(id)); if(!r) return;
-  try{ await pregPatchExtra(id,{called:!(r.extra||{}).called}); srShowToast('تم تحديث حالة المكالمة','success'); pregCloseDetail(); await pregLoadData(); }
-  catch(e){ srShowToast('فشل التحديث: '+e.message,'error'); }
+  const e=r.extra||{}; let status=e.callStatus||'', interest=e.interest||0;
+  let m=document.getElementById('preg-call-modal');
+  if(!m){ m=document.createElement('div'); m.id='preg-call-modal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(5,11,20,.62);backdrop-filter:blur(4px);z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px';
+    document.body.appendChild(m); }
+  function draw(){
+    const opt=function(v,label){const on=status===v;
+      return '<button type="button" data-call-status="'+v+'" style="flex:1;padding:14px 10px;border-radius:14px;border:2px solid '+(on?'#1333d1':'var(--border)')+';background:'+(on?'rgba(19,51,209,.08)':'transparent')+';color:var(--text);font-family:inherit;font-size:14px;font-weight:900;cursor:pointer">'+label+'</button>';};
+    m.innerHTML='<div style="width:100%;max-width:420px;background:var(--card,#fff);border-radius:20px;overflow:hidden;box-shadow:0 30px 70px rgba(5,11,20,.45)">'
+      +'<div style="background:#1333d1;color:#fff;padding:16px 20px;display:flex;align-items:center"><h3 style="margin:0;font-size:17px;font-weight:900;flex:1">حالة الاتصال</h3>'
+      +'<button type="button" id="preg-call-x" style="width:34px;height:34px;border:none;border-radius:10px;background:#fff;color:#1333d1;font-weight:900;cursor:pointer">✕</button></div>'
+      +'<div style="padding:20px"><div style="display:flex;gap:10px">'+opt('no_answer','اتصلنا ولم يرد')+opt('answered','اتصلنا ورد')+'</div>'
+      +'<div style="margin-top:20px;text-align:center;opacity:'+(status==='answered'?'1':'.35')+'"><div style="font-size:13px;font-weight:900;margin-bottom:8px">نسبة الاهتمام</div>'
+      +[1,2,3].map(function(n){return '<button type="button" data-interest="'+n+'" style="border:none;background:none;cursor:pointer;font-size:42px;line-height:1;padding:0 4px;color:'+(n<=interest?'#c8a84b':'var(--border)')+'">★</button>';}).join('')
+      +'</div><button type="button" id="preg-call-save" style="width:100%;margin-top:22px;padding:13px;border:none;border-radius:12px;background:#1333d1;color:#fff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer">حفظ حالة الاتصال</button></div></div>';
+    m.querySelector('#preg-call-x').onclick=function(){m.remove();};
+    m.querySelectorAll('[data-call-status]').forEach(function(b){b.onclick=function(){status=b.dataset.callStatus; if(status!=='answered')interest=0; draw();};});
+    m.querySelectorAll('[data-interest]').forEach(function(b){b.onclick=function(){ if(status!=='answered'){status='answered';} interest=+b.dataset.interest; draw(); };});
+    m.querySelector('#preg-call-save').onclick=async function(){
+      if(!status){ srShowToast('اختر حالة الاتصال أولاً','error'); return; }
+      try{ await pregPatchExtra(id,{called:true,callStatus:status,interest:interest});
+        srShowToast('تم حفظ حالة الاتصال','success'); m.remove(); pregCloseDetail(); await pregLoadData(); }
+      catch(err){ srShowToast('فشل الحفظ: '+err.message,'error'); }
+    };
+  }
+  draw();
 }
 async function pregSaveGroup(id){
   const sel=document.getElementById('preg-group-select'), inp=document.getElementById('preg-group-new');
