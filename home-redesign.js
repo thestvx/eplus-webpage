@@ -732,3 +732,31 @@ document.addEventListener('click', function (e) {
     b.classList.toggle('active', b.getAttribute('data-lang') === lang);
   });
 }, true);
+
+/* Circular Carousel — gallery photos from Drive */
+(function(){
+  var IDS=['1-N_wLm-48KTBzwtLAwGBGl0FN1hQ3fOT', '1-VsbHxYzJUP3udaKm66u69HZdqsxxMRs', '10xZkUo3y-_X8AZ7u5XNS8Y3nss7QmJpx', '11xHq1PGxXFqAIZjezOVxO3Y2ZYx5J6gR', '12N3ZsONzuHKg6n0W21TJlsS-SQknYVRU', '12NlD0nDtfF6zQeNkc1NXToQ3DflBJEy3', '13CtiMASqR3ZOc1hGJ-z4cKdjoqBCuXel', '13SbTByHilIzbXFRChGrlZg2GKU6vCMLg', '13kTDi8U7lTA0CQX-6Jaw1337mu-sE2ax', '14O1zOCtELiM9uhTCLhfFaKVP38zTLixu', '14O_7V1bR7H-xBMJgTeDlda4CBSEXE9bn', '14bWSGt22LcOFRG_JnR_Ey9dWhsY8FHYu', '15V0rTILdb-3CB8NDtbyVHILma8BZdIQ9', '15VNCDw-2vPLFJluDu6ojXTCeMh-CSfIY', '15wVkXeHYMxxAQptoGTk81jsUBNGRx5t2', '16mgm13FpILQmMXpT7OKZQZt_Eyd88Vvs', '171pMO2Zj-_j6iWVZr_HygbKI-H92m8dp', '17C0tbcT2P7g4kUpsbdd1PGt-ptUvBN31', '17mPMR0OrZAwO-qSQtI0nDJLiliW_UhED', '188e7NyBE3sJ8epAhAhjuh6FcRfXidnPR', '19QSxUIIwrEdv8yudLCCb8hHHbKCP_2N-', '19ZWLEqrjMjrQnAbXYdT2MCHh7BFKnsVf', '19sRQXLvxcpv2uQbb1zpiglYyQarB-BmK', '1AQsF66Y78fiityuVGuKd6NvwuQ_aqmNC', '1AixU29InnN-w4ufRX8yN0fzvT6qBW_BW', '1CNzWvADLkEV4kZPfZEq1A9dxWtEq84S0', '1CSKAAOKucU2e5SZklgeiXl5AjavFpewC', '1CkH77YfvEMtaL35gdpJUlx9FL10u7vRf', '1DvzwOtz92ufoBrpBIzRcTCR6UceCI5hF', '1EMxtLki63q9kK2gQotqjhDebhaHde9nN', '1Fnczk9aWe4rXtG6b74P-Eb8qmh0k6S17', '1GteB1gkh6l4kGsfpUs1gdMloP3ioBY2J', '1JxHZ03G06nFyN8KzlXi-Ip5VPdTc-2OW', '1LrHlo4sNxPybjkIzO-BTBMiceb_mv55E', '1MgRRqXSiXm5Vzig5gAVl-U-N-PnP6Hxe', '1MwjgBdW9a7H6CkNndqgly6tIZ267r5zw', '1N-72RYy8oajXJNnxP9jKXCZw5AS-SdXf', '1NG04b6dkB6a28T5pcbQCGpvnG6JFgU9P', '1NZGTMldA5BetG3QlQbczak5GwfCivTaR', '1NaqAiD0O5onNAkdvr165Mfy04zWEeKlF', '1O0YXq7kthQ80AJ5rON3nLJr-VdFyGxzw', '1Of3ln1nfTzIuDHvYMCWm0XunTV4WQ5Ds', '1OyIQJh-9K7BnIo5p-9Gm2cUuDw3c3fA2', '1PRSVJd4SIV5g53IMIWX0KoGpl2b8zkWX', '1Pr2ywPZZW2xgZmBgbjFbh5gbivOdfY15', '1QStwJw4t2gU2TabPH3Xp4QvUR_6j4jJ2', '1SlTXMJ5Brwf04AvFs5OfxpaPsplcb2OG', '1U31PZPMlCEQhVkeDQvqBPWNhID-0PUFw', '1UslKRAg5N0T6uzTSaXpv8QI6Lxn47dMP', '1WuEpU0GAe6M_iicCfn7Bdavy2Dv5yWNX', '1XjPp__CIPYQNyoaxDT91DCeZhU0QUB4h', '1XvCE957-8kmy2xGIf5imaPIeQDeqWze3', '1YtbjWFuPT5j9PRwz6bMeluPiRQ_2r96w', '1ZRQIlOrz8FFfnHlrFlUjw6NU8GwwzEb7', '1ZgA12kAbBIw2ObFHOcrgEf4Ke30ryusK', '1ZkvtcRU4b2olrhOiHoQqbjnmN-VCJhYP', '1_u68I8Wb7but7tqeSVri6AQ7tnFsBz9a', '1bucQ4c9npNYyLVzVnZETn4pfwo0xFWnx', '1cYLiiD6Luv0LlRws6pWuhK6v0xiDDdmT', '1cfFHPaeUUHvzB0NQZJy2RI6UXyEb0p00', '1dr6gixp2QvbDnzI2pvCl-IDYPLs_lG88', '1eAe1lSN1Lism_YpgWuMwbuhl9fVTA9S3', '1fCXOBTtjtR2mcCcGGmLwumHnMHC7rA49', '1hCADTtviJmKcqxc-VktuH_HiQjIlGmva', '1hDyrQsDcMTHoNEZi22fh5AykGgleBG6a', '1i6etts_DCz2QklFPRv83_MwhpuWi70Ac', '1iGBamZAcu8w0-rrAPMaHfZ-S09theHuM', '1iQ45gusAj7-IUpJx_hJw5HlaZNgM48at', '1ilS23nArhl8R4H0d_9BVMdAICluK_sBt', '1k04doa-6_qZnwzkcIXCLBTfrtdm1HxEV', '1kEn2tMp3NMRBKnNddr4HLyTI-R1Fmou6', '1kbgyACJdzwi7mupFZUGfEhMx-gZcGqa-', '1kqpwxw04_7jFcSYmvBw8f2AEpwSCBa2_', '1lwWU1lBQWCPqm8yW9Dscos4RquvpHj23', '1mU7GDiebQ2zmb1ZQEtG9JrWdcwx98wQW', '1nCpRu6fXMNhNQJSvik-S45__7J6HAqX6', '1pxnBMF_SpVAfAuciE7kxnFi1B91Q4GHm', '1qDy_9QvnRZ61D9j7SAzT1NQZkZe8D_41', '1rDwBc0G8HxX2bMmsj1OXwYv4Bp1zfXpH', '1rOjAgxnIifJReghtnSLNa76Pal-Ap7Rf', '1s0mnwV9i9igPOUc1VJ8ulMXLyqJc7Xin', '1skSUsl7o-wJBw9pDE-tTn8AhGRnb1w03', '1snQQYX4VoHdfe3hqVmgSFASOe7yul-2v', '1tfKG2o--RqOJ5yVkN3l1VlTtnMIrhK5O', '1v8QJkIGTMgMWBNtKIHP9DnDtBKRLrZ8-', '1wDNzdtqOg0pVt1EATcDn-io62MV_gSoP', '1wtDPRTr3CVIfTbSCOZR6gVYBst_M10vn', '1xBsM9zjdstxhmfap8buGs4wTvXljSWQ3', '1xLqlEJWSNz4Ng5OhG5wj1ZmlJwkw0t7l', '1yEjL15JaPw2k7lEAHSG74ttqZQxh8vZA', '1yLjI8n8KqdKHONhtSDi-3Vj6t8y5M85L', '1yZWenWgHYDh7bMOk1Rj4wNMnhe3ZopXT', '1zpn7C4gRFP2RCVbd5H6U1KAXjbGzv0R4'];
+  var ring=document.getElementById('ep-cc-ring'); if(!ring)return;
+  var N=IDS.length, step=360/N;
+  var R=Math.max(700, Math.round(160/Math.tan(Math.PI/N)));
+  IDS.forEach(function(id,i){
+    var c=document.createElement('div'); c.className='ep-cc-card';
+    c.style.transform='rotateY('+(i*step)+'deg) translateZ('+R+'px)';
+    var img=document.createElement('img');
+    img.src='https://drive.google.com/thumbnail?id='+id+'&sz=w700';
+    img.alt='صورة من المركز '+(i+1); img.loading='lazy'; img.draggable=false;
+    c.appendChild(img); ring.appendChild(c);
+  });
+  var angle=0, vel=0.06, dragging=false, lastX=0, lastT=0;
+  function render(){ ring.style.transform='translateZ(-'+R+'px) rotateY('+angle+'deg)'; }
+  function tick(){
+    if(!dragging){ angle+=vel; vel+=(0.06-vel)*0.02; }
+    render(); requestAnimationFrame(tick);
+  }
+  var el=document.getElementById('ep-cc');
+  el.addEventListener('pointerdown',function(e){dragging=true;lastX=e.clientX;lastT=performance.now();vel=0;el.setPointerCapture(e.pointerId);});
+  el.addEventListener('pointermove',function(e){ if(!dragging)return; var dx=e.clientX-lastX; lastX=e.clientX; angle+=dx*0.12; vel=dx*0.12; });
+  function end(){ if(!dragging)return; dragging=false; }
+  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+  render(); requestAnimationFrame(tick);
+})();
