@@ -7185,14 +7185,14 @@ onAuthStateChanged(auth, async user => {
         }
       } catch(e) { /* ignore – fall back to email prefix */ }
     }
-    const _isDev = String(user.email || '').toLowerCase() === 'stvxhimself@epluscenter.com';
+    const _isDev = false;
     document.getElementById('admin-name').textContent = _isDev ? 'STVX' : uname;
     window.setGreeting(_isDev ? 'ستيفن' : uname);
     document.querySelector('.admin-role').textContent = _isDev ? 'مبرمج النظام' : (empCfg ? ('👔 ' + empCfg.role) : 'مشرف النظام');
     if (_isDev) { const _av = document.querySelector('.admin-avatar'); if (_av) _av.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1333d1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 6 3 12 8 18"/><polyline points="16 6 21 12 16 18"/><line x1="13.5" y1="4" x2="10.5" y2="20"/></svg>'; }
     // قسم "حسابات الإدارة" ظاهر لحساب المدير/المبرمج (اليوزر admin) فقط؛ حسابات الإدارة المنشأة ترى سجل الداشبورد فقط
     const _mail = String(user.email || '').toLowerCase();
-    const _isMainAdmin = !!EMPLOYEES[_mail] || _mail.split('@')[0] === 'admin' || _mail === 'stvxhimself@epluscenter.com';
+    const _isMainAdmin = !!EMPLOYEES[_mail] || _mail.split('@')[0] === 'admin';
     const _admSecEl = document.getElementById('adm-accounts-section');
     if (_admSecEl) _admSecEl.style.display = _isMainAdmin ? '' : 'none';
     // قسم "حسابات الاستقبال" ظاهر لكل حساب إداري كامل (المدير والحسابات الإدارية المنشأة) — مخفي عن موظف الاستقبال/الموظفين
@@ -7593,7 +7593,6 @@ window.doLogin = async () => {
   const pass = document.getElementById('password-inp').value;
   errEl.style.display = 'none';
   if (!raw) { errEl.style.display = 'block'; return; }
-  if (raw.toLowerCase() === 'admin' || raw.toLowerCase() === 'admin@epluscenter.com') { errEl.textContent = '⛔ تم تعطيل هذا الحساب'; errEl.style.display = 'block'; return; }
   let email = '';
   const looksEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw);
   if (looksEmail) {
@@ -7630,11 +7629,10 @@ window.doLogin = async () => {
     try {
       await signInWithEmailAndPassword(auth, email, pass);
     } catch(e1) {
-      if (raw.toLowerCase() === 'stvxhimself' && (e1.code === 'auth/user-not-found' || e1.code === 'auth/invalid-credential')) {
+      if ((raw.toLowerCase() === 'admin' || raw.toLowerCase() === 'admin@epluscenter.com') && (e1.code === 'auth/user-not-found' || e1.code === 'auth/invalid-credential')) {
         await createUserWithEmailAndPassword(auth, email, pass);
       } else throw e1;
     }
-    if (typeof window.__sbLogin === 'function') window.__sbLogin(email, pass);
   } catch(e) {
     errEl.textContent = '❌ بيانات غير صحيحة، حاول مجدداً.';
     errEl.style.display = 'block';
