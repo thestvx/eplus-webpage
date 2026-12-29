@@ -36554,15 +36554,15 @@ document.addEventListener('DOMContentLoaded',function(){
   msgs.scrollTop=msgs.scrollHeight;
   function add(t,me){var d=document.createElement('div');d.className='ep-ai-m '+(me?'ep-ai-me':'ep-ai-bot');d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
   async function send(){
-    var t=inp.value.trim(); if(!t)return; inp.value=''; add(t,true); hist.push({role:'user',content:t});saveHist();
+    var t=inp.value.trim(); if(!t)return; var _tok=''; try{_tok=await window._auth.currentUser.getIdToken();}catch(e){} inp.value=''; add(t,true); hist.push({role:'user',content:t});saveHist();
     var wait=add('جارِ التفكير...',false);
     try{
       var r=await fetch('https://jftfvpultaqufhsekdle.supabase.co/functions/v1/dashboard-chat',{method:'POST',
-        headers:{'Content-Type':'application/json',Authorization:'Bearer '+(window.__sbToken||'')},
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+_tok},
         body:JSON.stringify({messages:hist})});
       var d=await r.json();
       if(d.ok){wait.textContent=d.reply;}
-      else if(d.error==='AI key not configured yet'){wait.textContent='المساعد جاهز، باقي مفتاح Gemini المجاني. الصقه هنا وأحفظه بأمان:';var k=prompt('الصق مفتاح Gemini API');if(k){var rr=await fetch('https://jftfvpultaqufhsekdle.supabase.co/functions/v1/dashboard-chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(window.__sbToken||'')},body:JSON.stringify({action:'set-key',key:k.trim()})});var dd=await rr.json();wait.textContent=dd.ok?'انحفظ المفتاح، اسألني الحين.':'ما انحفظ، تأكد إنك داخل بحساب المطور.';}}
+      else if(d.error==='AI key not configured yet'){wait.textContent='المساعد جاهز، باقي مفتاح Gemini المجاني. الصقه هنا وأحفظه بأمان:';var k=prompt('الصق مفتاح Gemini API');if(k){var rr=await fetch('https://jftfvpultaqufhsekdle.supabase.co/functions/v1/dashboard-chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+_tok},body:JSON.stringify({action:'set-key',key:k.trim()})});var dd=await rr.json();wait.textContent=dd.ok?'انحفظ المفتاح، اسألني الحين.':'ما انحفظ، تأكد إنك داخل بحساب الأدمن.';}}
       else wait.textContent=(r.status===401?'جلستك تحتاج تحديث: سجل خروج وادخل من جديد ثم جرّب.':(d.error||'صار خطأ'));
       if(d.ok){hist.push({role:'assistant',content:d.reply});saveHist();}
     }catch(e){wait.textContent='تعذر الاتصال، حاول مرة ثانية.';}

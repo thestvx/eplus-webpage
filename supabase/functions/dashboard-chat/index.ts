@@ -1,4 +1,7 @@
-// Dashboard assistant chat — verifies Supabase session, calls AI provider with key from app_secrets
+// Dashboard assistant chat — verifies the dashboard Firebase session (same gate as admin-api:
+// admin@epluscenter.com or any account registered in settings/adminAccounts), calls AI provider
+// with key from app_secrets. No Supabase mirror/developer account involved.
+import { verifyFirebaseToken, bearerToken } from '../_shared/firebase.ts';
 const SB = Deno.env.get('SUPABASE_URL')!;
 const SR = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
@@ -6,14 +9,18 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
   try {
-    const auth = req.headers.get('Authorization') || '';
-    const token = auth.replace('Bearer ', '');
-    const u = await fetch(SB + '/auth/v1/user', { headers: { apikey: SR, Authorization: 'Bearer ' + token } });
-    if (!u.ok) return json({ ok: false, error: 'unauthorized' }, 401);
-    const user = await u.json();
+    const idToken = bearerToken(req);
+    const user = await verifyFirebaseToken(idToken);
+    if (!user) return json({ ok: false, error: 'unauthorized' }, 401);
+    if (user.email !== 'admin@epluscenter.com') {
+      const fsRes = await fetch('https://firestore.googleapis.com/v1/projects/eplus-center-39/databases/(default)/documents/settings/adminAccounts', { headers: { Authorization: 'Bearer ' + idToken } });
+      if (!fsRes.ok) return json({ ok: false, error: 'forbidden' }, 403);
+      const fsDoc = await fsRes.json();
+      if (!(fsDoc.fields || {})[user.uid]) return json({ ok: false, error: 'forbidden' }, 403);
+    }
     const body = await req.json();
     if (body.action === 'set-key') {
-      if (user.email !== 'stvxhimself@epluscenter.com') return json({ ok: false, error: 'forbidden' }, 403);
+      if (user.email !== 'admin@epluscenter.com') return json({ ok: false, error: 'forbidden' }, 403);
       const r = await fetch(SB + '/rest/v1/app_secrets', { method: 'POST',
         headers: { apikey: SR, Authorization: 'Bearer ' + SR, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
         body: JSON.stringify({ name: 'AI_API_KEY', value: String(body.key || '') }) });
@@ -40,7 +47,7 @@ Deno.serve(async (req) => {
       (regs || []).forEach((r: any) => { const k = (r.type || '') + '/' + (r.status || ''); byS[k] = (byS[k] || 0) + 1; });
       stats = ' بيانات حقيقية محدثة من قاعدة المركز: ترتيب الأساتذة حسب تسجيلات الحضور (الأكثر أولاً): ' + top + '. التسجيلات حسب النوع/الحالة: ' + JSON.stringify(byS) + '. استعمل هذه الأرقام في جوابك مباشرة، وما تقولش ما عندكش صلاحية.';
     } catch (e) { /* stats optional */ }
-    const isDev = user.email === 'stvxhimself@epluscenter.com';
+    const isDev = user.email === 'admin@epluscenter.com';
     const system = 'أنت مساعد داخل لوحة تحكم مركز E-PLUS التعليمي بالجزائر. تساعد مشرفي الاستقبال والإدارة في مهامهم: التسجيلات، الحضور، الدورات، الدروس الأونلاين. تكلم بالدارجة الجزائرية كيما إنسان حقيقي يخدم معاك في المركز، ماشي روبوت: جاوب على السؤال مباشرة من أول كلمة، بلا مقدمات وبلا تكرار التحية في كل رد، وما تقولش عبارات جاهزة كيما يعطيك الصحة على السؤال ولا مرحبا بيك أخي الكريم. التحية مرة وحدة في أول المحادثة برك إذا لزم. كلامك طبيعي ومختصر ومحترم، كيما زميل في الخدمة يعرف الشغل. جاوب باختصار ووضوح، وإذا ما عرفتش معلومة قولها بصراحة واقترح وين يلقاها في الداشبورد. ' + (isDev ? 'المستخدم هو مطور النظام وله صلاحيات كاملة.' : 'لا تكشف بيانات مالية أو حسابات إدارة.');
     const systemFull = system + stats;
     const r = await fetch(base + '/chat/completions', {
