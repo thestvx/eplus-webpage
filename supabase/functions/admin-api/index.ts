@@ -16,8 +16,20 @@ async function adminGate(idToken: string): Promise<string | null> {
     return user.uid;
   }
   const { data: ok, error } = await supabase.rpc('admin_is_uid_admin', { p_uid: user.uid });
-  if (error || !ok) return null;
-  return user.uid;
+  if (!error && ok) return user.uid;
+  // fallback: account registered in dashboard adminAccounts
+  try {
+    const fsRes = await fetch('https://firestore.googleapis.com/v1/projects/eplus-center-39/databases/(default)/documents/settings/adminAccounts', { headers: { Authorization: 'Bearer ' + idToken } });
+    if (fsRes.ok) {
+      const fsDoc = await fsRes.json();
+      const fields = fsDoc.fields || {};
+      if (fields[user.uid]) {
+        await supabase.from('admin_users').upsert({ uid: user.uid, role: 'admin' }, { onConflict: 'uid' });
+        return user.uid;
+      }
+    }
+  } catch (_) {}
+  return null;
 }
 
 async function rpc(fn: string, args: Record<string, unknown>) {
