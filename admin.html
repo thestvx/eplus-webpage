@@ -28926,6 +28926,9 @@ function attRestoreDb(attId, periodId, refund) {
   // ── تقدّم اشتراك التلميذ من قسم الاشتراكات الشهرية (used_sessions / total_sessions) ──
   // نفس حساب بطاقة الاشتراك: Σ periods.used_sessions / (sub.total_sessions || months*8)
   function _subxSubProgress(studentId, subjectName, teacherName) {
+    var _ck = studentId+'|'+subjectName+'|'+teacherName; window._subxProgCache = window._subxProgCache || {}; if (_ck in window._subxProgCache) return window._subxProgCache[_ck]; var _r = _subxSubProgressRaw(studentId, subjectName, teacherName); window._subxProgCache[_ck] = _r; return _r;
+  }
+  function _subxSubProgressRaw(studentId, subjectName, teacherName) {
     var sid = String(studentId || '');
     if (!sid) return null;
     var subj = String(subjectName || '').trim();
@@ -29275,7 +29278,7 @@ function attRestoreDb(attId, periodId, refund) {
     h += '<th style="padding:8px 10px;text-align:center;font-weight:800;border-bottom:2px solid var(--border)">النوع</th>';
     h += '<th style="padding:8px 10px;text-align:center;font-weight:800;border-bottom:2px solid var(--border)">إجراءات</th>';
     h += '</tr></thead><tbody>';
-    rows.forEach(r => {
+    rows.slice(0, window._subxLogsShown || 200).forEach(r => {
       const typeLabel = r.type === 'grace_session' ? '<span style="color:#d97706">⚠️ حصّة مجانية</span>' : r.type === 'trial_session' ? '<span style="color:#f59e0b">🟠 حصة تجريبية</span>' : '<span style="color:#059669">✅ حضور</span>';
       h += '<tr style="border-bottom:1px solid var(--border)">';
       h += '<td style="padding:7px 10px;white-space:nowrap">' + escX(r.date) + '</td>';
@@ -29291,6 +29294,7 @@ function attRestoreDb(attId, periodId, refund) {
     });
     h += '</tbody></table></div>';
     h += '<div style="text-align:center;margin-top:10px;font-size:11px;color:var(--text-muted)">إجمالي السجلات: ' + rows.length + '</div>';
+    if (rows.length > (window._subxLogsShown || 200)) h += '<div style="text-align:center;margin-top:8px"><button onclick="window._subxLogsShown=(window._subxLogsShown||200)+400;subxLogsFilter()" style="background:#1333d1;color:#fff;border:none;border-radius:8px;padding:8px 22px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">عرض المزيد</button></div>';
     c.innerHTML = h;
   };
 
