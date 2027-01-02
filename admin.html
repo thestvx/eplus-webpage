@@ -28778,10 +28778,15 @@ function attRestoreDb(attId, periodId, refund) {
     try {
       const { _db: fdb, _firestore: fs } = window;
       if (!fdb || !fs) { document.getElementById('subx-logs-body').innerHTML = '<div style="text-align:center;padding:12px;color:#dc2626">Firebase غير متاح</div>'; return; }
-      // تحديث بيانات الاشتراكات كي يطابق تقدّم الحصص (used_sessions) قسمَ الاشتراكات
-      if (typeof subxLoadAll === 'function') { try { await subxLoadAll(); } catch (e) { console.warn('[SUBSCRIPTIONS] refresh subs for logs failed', e); } }
-      // المستويات الدراسية تأتي من تسجيلات الدعم المدرسي (نموذج التسجيلات)
-      try { await loadRegs(); } catch (e) { console.warn('[SUBSCRIPTIONS] load regs for log levels failed', e); }
+      // تحميل متوازٍ + كاش: لا نعيد جلب كل شيء عند كل فتح
+      var _now = Date.now();
+      var _jobs = [];
+      if (typeof subxLoadAll === 'function' && !(window._subxSubsAt && _now - window._subxSubsAt < 60000)) _jobs.push(subxLoadAll().then(function(){ window._subxSubsAt = Date.now(); }).catch(function(e){ console.warn('[SUBSCRIPTIONS] refresh subs for logs failed', e); }));
+      if (!(window._subxRegsAt && _now - window._subxRegsAt < 60000)) _jobs.push(loadRegs().then(function(){ window._subxRegsAt = Date.now(); }).catch(function(e){ console.warn('[SUBSCRIPTIONS] load regs for log levels failed', e); }));
+      var _snapP = (window._subxLogsSnap && _now - window._subxLogsSnap.at < 60000) ? Promise.resolve(window._subxLogsSnap.snap) : fs.getDocs(fs.collection(fdb, 'support_attendance')).then(function(sn){ window._subxLogsSnap = { at: Date.now(), snap: sn }; return sn; });
+      _jobs.push(_snapP);
+      var _res = await Promise.all(_jobs);
+      var snap = _res[_res.length - 1];
       const regById = {}, regByName = {};
       const regPool = (regs || []).concat(typeof regStatsData !== 'undefined' && Array.isArray(regStatsData) ? regStatsData : []);
       regPool.forEach(function (rr) {
@@ -28789,7 +28794,6 @@ function attRestoreDb(attId, periodId, refund) {
         const nm = _norm(studentFullName(rr));
         if (nm) regByName[nm] = rr;
       });
-      const snap = await fs.getDocs(fs.collection(fdb, 'support_attendance'));
       const rows = [];
       snap.forEach(d => {
         const r = d.data();
